@@ -367,7 +367,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/cbam/CbamReportSection.tsx",
-      "sha256": "95cec8f55a34fd6ee969ba374d49af17086dcb037b3a83567b48b2d193e0a318"
+      "sha256": "94968c51c959da3717251ca6f5a857e9672e550af21a36a71f8a60c00754f863"
     },
     {
       "repo": "FE",
@@ -392,7 +392,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/export/ComplianceDetailModal.tsx",
-      "sha256": "d47bb0214f74be5ae8377f423c07df49775e083563575d68a8edd7c1c072851d"
+      "sha256": "1c46c4d482cbff83e193453ba4913eca54f63905e44ea60d271283fc7f0ae3bd"
     },
     {
       "repo": "FE",
@@ -632,12 +632,12 @@
     {
       "repo": "FE",
       "path": "components/dashboard/reports/ReportClient.tsx",
-      "sha256": "57e729c9fae13fbd989cb466ae4b61707409685f56c4f8c421bccb2f00559db8"
+      "sha256": "c4e7df719d8cf0e8826952922293b5a12efbf1046619799189168d25823510fd"
     },
     {
       "repo": "FE",
       "path": "components/dashboard/reports/ReportPreviewModal.tsx",
-      "sha256": "5bd076f62be26304c0373f85751f64f991bc8150768964bf5f02c5105394b5e7"
+      "sha256": "0e5e85bb45fc2cb0244f0c43a06076395b11147f28478b9f895e1cac05ca7f71"
     },
     {
       "repo": "FE",
@@ -1282,12 +1282,12 @@
     {
       "repo": "FE",
       "path": "lib/reportsApi.ts",
-      "sha256": "a276018413981cad794183f45f4af654863702ecb846e3b3b7b9c2d85e8f889f"
+      "sha256": "d876a91b1a4710166ef8f6ef2db9da9272ed4abccd84e81cd10ac983bccb6c36"
     },
     {
       "repo": "FE",
       "path": "lib/reports/cbamTemplate.ts",
-      "sha256": "7a38ecf4896ff4b9ac2f42aa0772d97653d8c03d965742e929a0c1cd1b14281f"
+      "sha256": "5a3fa6b3452bd3db97ae836e1478ae5ba69b02cfbe85f40271dab2795baeaf78"
     },
     {
       "repo": "FE",
@@ -1332,7 +1332,7 @@
     {
       "repo": "FE",
       "path": "lib/reports/tradeDocumentsXlsx.ts",
-      "sha256": "de6b5bb2703bec206c1fd0abeab6f1d3cf9cf70739fabf9c04ac9d4872d5d4b1"
+      "sha256": "ccd36ca1e88cb81fea9445538305fd32723e8350bba0e0ffe912b625073a555b"
     },
     {
       "repo": "FE",
@@ -1442,7 +1442,7 @@
     {
       "repo": "FE",
       "path": "lib/weave-v2/exportV2Api.ts",
-      "sha256": "ebb39118a518ec52b563b94ea32ef4bb83250878f14477501ca06f4b4bb630fe"
+      "sha256": "96eebf72a78f4fc94483086d1f791979a6914000d1e13c94e04b9f570263acd8"
     },
     {
       "repo": "FE",
@@ -1452,7 +1452,7 @@
     {
       "repo": "FE",
       "path": "lib/weave-v2/reportBuilder.ts",
-      "sha256": "ec349d9c36bf93f7a42d4a2c3b7f2220ccdd4a29f0478c7618e16e054ca0493a"
+      "sha256": "809cea2c48e5219549d35a5b6acfbba6606232dadee3acaae82bf2324b656c4c"
     },
     {
       "repo": "FE",
@@ -1477,7 +1477,7 @@
     {
       "repo": "FE",
       "path": "locales/vi/common.json",
-      "sha256": "d871f5bb73ef0a51f28a3b53be3010bbc1c8abc2f1c0b199cdb073ebc30bfef8"
+      "sha256": "884bc6e9a178810c7edda23b4062f6d23a75211282e2967b48db7d5bab73df0b"
     },
     {
       "repo": "FE",
@@ -2112,7 +2112,7 @@
     {
       "repo": "BE",
       "path": "src/modules/reports/service.js",
-      "sha256": "8887b1741440110e8111d2acc37e32750fcfcbc13bd9211a10365a0b1d3813c5"
+      "sha256": "1c38121d8cf7569a052a0d6d9dbe83463810453d8e45aa89ecd59bf380132b2e"
     },
     {
       "repo": "BE",
@@ -3217,7 +3217,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/export/ExportPortal.tsx",
-      "sha256": "1153078a1b9cb8cdae1f3e1f208261ddd49665803e674965530a49750788590a"
+      "sha256": "f667c019c309910aeb4757353f816c64a1d4a19b7e13eccf186a5647eb6a3878"
     },
     {
       "repo": "FE",
@@ -3445,6 +3445,12 @@
       "date": "2026-11-28",
       "reason": "Re-check (28/11/2026) of fixes made by Antigravity: DQL subject existence uses the real G2 tables (LOI-021); data-gap suggestions are saved as Missing items for the selected framework (LOI-022); batch internal approval asks for confirmation and skips needs_information/rejected/already-approved (LOI-020); empty data-level filter shows a message (LOI-044).",
       "filesUpdated": 2,
+      "filesRemoved": []
+    },
+    {
+      "date": "2026-11-28",
+      "reason": "P7 export/report testing (28/11/2026): trade documents export real data client-side instead of the retired 410 endpoint, no simulated KPI/SHA-256 claims; DPP lock collects GTIN/URL/operator/facility; compliance export explains why it is blocked; full company report includes activity and real audit_trail, no \"verified\" claims, SKU not parsed as date; Pre-Audit Pack opens /audit; PCF preview pie sums to 100% and lists data gaps; CBAM quarter dates in UTC, invoices filtered by quarter, add-invoice buttons restored.",
+      "filesUpdated": 12,
       "filesRemoved": []
     }
   ],

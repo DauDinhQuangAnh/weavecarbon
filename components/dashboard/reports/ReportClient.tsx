@@ -5,6 +5,7 @@ import StatCard from "@/components/app/StatCard";
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useDashboardTitle } from "@/contexts/DashboardContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -1214,17 +1215,25 @@ const ReportsPage: React.FC = () => {
               <h3 className="font-semibold text-slate-950">Pre-Audit Pack — Chia sẻ cho kiểm toán viên</h3>
             </div>
             <p className="text-sm leading-6 text-slate-600">
-              Tính năng tạo gói bằng chứng bất biến và liên kết chia sẻ do máy chủ ký chưa được phát hành.
-              Nút được khóa để không tạo cảm giác rằng dữ liệu đã được kiểm toán hoặc xác minh bởi bên thứ ba.
+              Chọn sản phẩm, kiểm tra chứng từ và tạo Audit Pack ở trang Audit Pack. Gói là hồ sơ nội bộ
+              chuẩn bị cho kiểm toán, không phải kết luận đã được bên thứ ba xác minh.
             </p>
-            <Button
-              type="button"
-              className="h-10 w-full rounded-xl bg-emerald-800 text-white hover:bg-emerald-900"
-              disabled
-            >
-              <Shield className="mr-2 h-4 w-4" />
-              Tạo Audit Pack link (7 ngày)
-            </Button>
+            {isDemoRuntime ? (
+              <Button type="button" className="h-10 w-full rounded-xl bg-emerald-800 text-white" disabled>
+                <Shield className="mr-2 h-4 w-4" />
+                Mở Pre-Audit Pack
+              </Button>
+            ) : (
+              <Button
+                asChild
+                className="h-10 w-full rounded-xl bg-emerald-800 text-white hover:bg-emerald-900"
+              >
+                <Link href="/audit">
+                  <Shield className="mr-2 h-4 w-4" />
+                  Mở Pre-Audit Pack
+                </Link>
+              </Button>
+            )}
           </CardContent>
         </Card>
 

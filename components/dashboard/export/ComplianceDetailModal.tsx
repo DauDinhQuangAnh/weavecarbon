@@ -723,6 +723,11 @@ const ComplianceDetailModal: React.FC<ComplianceDetailModalProps> = ({
               {t("close")}
             </Button>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              {!appRoutes.isDemo && compliance.status !== "ready" && compliance.status !== "verified" ? (
+                <p className="text-xs text-amber-700 sm:max-w-xs" role="status">
+                  {t("exportReportBlocked")}
+                </p>
+              ) : null}
               <Button
                 variant="outline"
                 className="w-full sm:w-auto"

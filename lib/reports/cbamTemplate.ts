@@ -155,7 +155,7 @@ export async function buildCbamWorkbook(data: CbamReportData): Promise<Workbook>
   // ── Sheet 3: B. Điện (Scope 2) ────────────────────────────────────────────
   {
     const s = addWorksheet(wb, "B. Điện (Scope 2)");
-    const r = addTitleBlock(s, "B. Hóa đơn điện — Scope 2", "Hệ số EVN (Bộ TN&MT). CO₂e = kWh × EF", 7);
+    const r = addTitleBlock(s, "B. Hóa đơn điện — Scope 2", "Hệ số lưới điện ghi theo từng hóa đơn (nguồn ở cột Nguồn EF). CO₂e = kWh × EF", 7);
     const cols: TemplateColumn<CbamElectricityRow>[] = [
       { header: "Kỳ", width: 12, value: (e) => e.billing_period },
       { header: "Cơ sở", width: 22, value: (e) => e.facility_name },

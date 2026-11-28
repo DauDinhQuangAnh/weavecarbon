@@ -48,9 +48,14 @@ import {
 } from "@/components/ui/dialog";
 import { DEMO_PACK_V2 } from "@/lib/weave-v2/demoPackV2";
 import { DEFAULT_EXPORT_CONFIG_V2, buildDppPayloadV2, getAllCarbonBreakdownsV2, type DppPayloadV2, type ExportConfigV2 } from "@/lib/weave-v2/exportLogisticsDocs";
-import { createDppLockV2, downloadExportDocumentV2, fetchExportConfigurationV2, saveExportConfigurationV2 } from "@/lib/weave-v2/exportV2Api";
+import { createDppLockV2, fetchExportConfigurationV2, saveExportConfigurationV2 } from "@/lib/weave-v2/exportV2Api";
 import { exportFullStandardReport } from "@/lib/reportsApi";
-import { exportBrandedTradeDocumentXlsx } from "@/lib/reports/tradeDocumentsXlsx";
+import {
+  buildRealTradeDocumentCsv,
+  exportBrandedTradeDocumentXlsx,
+  exportRealTradeDocumentXlsx,
+  realTradeDocumentFileName
+} from "@/lib/reports/tradeDocumentsXlsx";
 import { fetchAllProducts, type ProductRecord } from "@/lib/productsApi";
 import { fetchComplianceMarkets } from "@/lib/exportComplianceApi";
 import { isDemoPath } from "@/lib/demo/routes";
@@ -62,6 +67,33 @@ import ComplianceDetailModal from "./ComplianceDetailModal";
 import ShipmentExportPortal from "./ShipmentExportPortal";
 import { DEMO_EXPORT_COPY } from "@/lib/demo/exportPortalDemoCopy";
 import { MARKET_REGULATIONS, type MarketCode, type MarketCompliance } from "./types";
+
+// GS1 check digit (GTIN-8/12/13/14), cùng quy tắc với backend.
+const isValidGtinV2 = (value: string) => {
+  const digits = value.replace(/\s/g, "");
+  if (!/^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(digits)) return false;
+  const body = digits.slice(0, -1);
+  const sum = [...body].reverse().reduce((total, digit, index) => total + Number(digit) * (index % 2 === 0 ? 3 : 1), 0);
+  return (10 - (sum % 10)) % 10 === Number(digits[digits.length - 1]);
+};
+
+const isPublicHttpsUrlV2 = (value: string) => {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    return url.protocol === "https:" && host !== "localhost" && !host.endsWith(".local") && !host.endsWith(".internal")
+      && !/^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+  } catch {
+    return false;
+  }
+};
+
+const DPP_LOCK_ERROR_MESSAGES: Record<string, string> = {
+  VALID_GTIN_REQUIRED: "Cần mã GTIN (GS1) hợp lệ, đúng chữ số kiểm tra. WeaveCarbon không tự sinh mã giả.",
+  PUBLIC_DPP_URL_REQUIRED: "Cần URL hộ chiếu số công khai dạng https (không chấp nhận localhost/mạng nội bộ).",
+  DPP_ACTOR_IDENTIFIERS_REQUIRED: "Cần nhập mã nhà vận hành và mã cơ sở sản xuất.",
+  AUTHORITATIVE_CARBON_REQUIRED: "Sản phẩm chưa có phép tính carbon do máy chủ xác nhận. Hãy hoàn tất và xuất bản đánh giá carbon trước."
+};
 
 const downloadText = (filename: string, content: string, mime: string) => {
   const blob = new Blob([content], { type: mime });
@@ -137,6 +169,7 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
   const [dpp, setDpp] = useState<DppPayloadV2 | null>(null);
   const [saving, setSaving] = useState(false);
   const [locking, setLocking] = useState(false);
+  const [dppIdentifiers, setDppIdentifiers] = useState({ gtin: "", decentralizedUrl: "", operatorId: "", facilityId: "" });
   const [selectedMarketCode, setSelectedMarketCode] = useState<MarketCode | null>(null);
   const [marketDetailOpen, setMarketDetailOpen] = useState(false);
   const [selectedDocPreview, setSelectedDocPreview] = useState<"commercial-invoice" | "packing-list" | "bill-of-lading">("commercial-invoice");
@@ -508,11 +541,31 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
         return;
       }
 
+      const ids = {
+        gtin: dppIdentifiers.gtin.trim(),
+        decentralizedUrl: dppIdentifiers.decentralizedUrl.trim(),
+        operatorId: dppIdentifiers.operatorId.trim(),
+        facilityId: dppIdentifiers.facilityId.trim()
+      };
+      if (!isValidGtinV2(ids.gtin)) {
+        toast.error(DPP_LOCK_ERROR_MESSAGES.VALID_GTIN_REQUIRED);
+        return;
+      }
+      if (!isPublicHttpsUrlV2(ids.decentralizedUrl)) {
+        toast.error(DPP_LOCK_ERROR_MESSAGES.PUBLIC_DPP_URL_REQUIRED);
+        return;
+      }
+      if (!ids.operatorId || !ids.facilityId) {
+        toast.error(DPP_LOCK_ERROR_MESSAGES.DPP_ACTOR_IDENTIFIERS_REQUIRED);
+        return;
+      }
+
       await handleSaveConfig();
       try {
-        const remoteLock = await createDppLockV2(
-          selectedProduct ? { productId: selectedProduct.id } : { sku: selectedSku.sku }
-        );
+        const remoteLock = await createDppLockV2({
+          ...(selectedProduct ? { productId: selectedProduct.id } : { sku: selectedSku.sku }),
+          ...ids
+        });
         setDpp({
           ...(remoteLock.payload as unknown as DppPayloadV2),
           payloadSha256: remoteLock.payloadSha256,
@@ -521,10 +574,14 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
         });
         toast.success("Đã khóa số liệu & sinh QR DPP");
       } catch (error) {
+        const code = (error as { code?: string } | null)?.code;
+        const mapped = code ? DPP_LOCK_ERROR_MESSAGES[code] : undefined;
         toast.error(
-          error instanceof Error && error.message.trim()
-            ? `Khóa số liệu thất bại: ${error.message}`
-            : "Khóa số liệu thất bại. Vui lòng thử lại."
+          mapped
+            ? `Khóa số liệu thất bại: ${mapped}`
+            : error instanceof Error && error.message.trim()
+              ? `Khóa số liệu thất bại: ${error.message}`
+              : "Khóa số liệu thất bại. Vui lòng thử lại."
         );
       }
     } finally {
@@ -706,7 +763,14 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
     }
 
     try {
-      await downloadExportDocumentV2(type);
+      // Endpoint tải chứng từ theo cấp công ty đã bị gỡ (có thể trộn sản phẩm của nhiều lô).
+      // Xuất đúng dữ liệu thật đang hiển thị ở bản xem trước, không thêm số liệu giả định.
+      downloadText(
+        realTradeDocumentFileName(type, cfg, "csv"),
+        buildRealTradeDocumentCsv(type, cfg, breakdowns),
+        "text/csv;charset=utf-8"
+      );
+      toast.success(`Đã tải ${DOCUMENT_TYPE_LABELS[type]} (CSV).`);
     } catch (error) {
       toast.error(
         error instanceof Error && error.message.trim()
@@ -720,11 +784,18 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
 
   const handleDownloadXlsx = async (type: "commercial-invoice" | "packing-list" | "bill-of-lading") => {
     // Bản Excel dựng sẵn dùng đơn giá/trọng lượng/hải trình mô phỏng → chỉ cho demo.
-    // Tài khoản thật tải chứng từ do backend sinh từ dữ liệu thật.
+    // Tài khoản thật chỉ xuất dữ liệu thật (SKU, HS, số lượng, carbon) và số chứng từ đã nhập.
     if (!isDemoRuntime) {
+      if (!useRealProducts) {
+        toast.error("Chưa có sản phẩm nào được đánh giá carbon. Vui lòng thêm và xuất bản ít nhất 1 sản phẩm trước khi tải chứng từ.");
+        return;
+      }
       setDownloadingXlsx(type);
       try {
-        await handleDownloadDocument(type);
+        await exportRealTradeDocumentXlsx(type, cfg, breakdowns);
+        toast.success(`Đã tải ${DOCUMENT_TYPE_LABELS[type]} (Excel).`);
+      } catch (error) {
+        toast.error(error instanceof Error && error.message ? error.message : "Xuất file Excel thất bại. Vui lòng thử lại.");
       } finally {
         setDownloadingXlsx(null);
       }
@@ -747,7 +818,7 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
       const result = await exportFullStandardReport("xlsx", {
         locale: "vi",
         requestedBy: isDemoRuntime ? "Vietnam Industrial Group" : null,
-        planLabel: "Enterprise / Standard",
+        planLabel: isDemoRuntime ? "Enterprise / Standard" : undefined,
       });
       toast.success(
         `Đã tải xuống Báo cáo Doanh nghiệp Đầy đủ (${result.total} bản ghi, ${result.datasets} phân hệ dữ liệu) định dạng chuẩn WeaveCarbon!`
@@ -1132,7 +1203,9 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
                     type: "commercial-invoice" as const,
                     badge: "Thương mại & CBAM",
                     kpiLabel: "Tổng giá trị & Thuế CBAM",
-                    kpiValue: `$${breakdowns.reduce((sum, item, idx) => sum + item.sku.units * (8.5 + (idx % 3) * 3.75), 0).toLocaleString("en-US", { maximumFractionDigits: 0 })} · Scope 1+2+3`,
+                    kpiValue: sim
+                      ? `$${breakdowns.reduce((sum, item, idx) => sum + item.sku.units * (8.5 + (idx % 3) * 3.75), 0).toLocaleString("en-US", { maximumFractionDigits: 0 })} · Scope 1+2+3`
+                      : `${breakdowns.reduce((sum, item) => sum + item.sku.units, 0).toLocaleString("vi-VN")} pcs · ${totals.toFixed(4)} tCO₂e`,
                     copy: copyText.invoiceCopy
                   },
                   {
@@ -1142,7 +1215,9 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
                     type: "packing-list" as const,
                     badge: "Kho vận & Container",
                     kpiLabel: "Quy cách & Thể tích",
-                    kpiValue: `${breakdowns.reduce((sum, item) => sum + Math.ceil(item.sku.units / 50), 0)} Thùng · ${(breakdowns.reduce((sum, item) => sum + Math.ceil(item.sku.units / 50), 0) * 0.045).toFixed(1)} CBM`,
+                    kpiValue: sim
+                      ? `${breakdowns.reduce((sum, item) => sum + Math.ceil(item.sku.units / 50), 0)} Thùng · ${(breakdowns.reduce((sum, item) => sum + Math.ceil(item.sku.units / 50), 0) * 0.045).toFixed(1)} CBM`
+                      : "Chưa có quy cách đóng gói",
                     copy: "Phục vụ bốc xếp cảng & kiểm đếm kho: Chi tiết dãy thùng (Carton Range), Net/Gross Weight, CBM và carbon bao bì phân bổ cụ thể theo container."
                   },
                   {
@@ -1152,7 +1227,9 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
                     type: "bill-of-lading" as const,
                     badge: "Hải trình & Hãng tàu",
                     kpiLabel: "Phát thải tàu biển Scope 3.4",
-                    kpiValue: `10,450 NM · ${(breakdowns.reduce((sum, item) => sum + item.sku.units, 0) * 0.00025 * 0.098).toFixed(3)} tCO₂e`,
+                    kpiValue: sim
+                      ? `10,450 NM · ${(breakdowns.reduce((sum, item) => sum + item.sku.units, 0) * 0.00025 * 0.098).toFixed(3)} tCO₂e`
+                      : "Chưa có dữ liệu chặng vận tải",
                     copy: copyText.ladingCopy
                   }
                 ].map((item) => {
@@ -1285,7 +1362,7 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
                         WeaveCarbon Digital Trade Dossier
                       </span>
                       <Badge className="bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-[10px] font-mono py-0">
-                        SHA-256 VERIFIED
+                        {sim ? "SHA-256 VERIFIED" : dpp?.payloadSha256 ? "SHA-256 ĐÃ KHÓA" : "TỰ KHAI BÁO · CHƯA KHÓA"}
                       </Badge>
                     </div>
                     <h4 className="text-base sm:text-lg font-bold text-white">
@@ -1602,6 +1679,34 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
                   </Button>
                 </div>
 
+                {!isDemoRuntime ? (
+                  <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 sm:grid-cols-2">
+                    <p className="text-xs text-slate-600 sm:col-span-2">
+                      Định danh bắt buộc để khóa hộ chiếu số. WeaveCarbon không tự sinh mã GTIN hay URL giả định.
+                    </p>
+                    <div className="space-y-1">
+                      <Label htmlFor="dpp-gtin" className="text-xs">Mã GTIN (GS1) *</Label>
+                      <Input id="dpp-gtin" inputMode="numeric" placeholder="8, 12, 13 hoặc 14 chữ số" value={dppIdentifiers.gtin}
+                        onChange={(event) => setDppIdentifiers((prev) => ({ ...prev, gtin: event.target.value }))} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="dpp-url" className="text-xs">URL hộ chiếu số công khai (https) *</Label>
+                      <Input id="dpp-url" type="url" placeholder="https://id.thuonghieu.com/01/..." value={dppIdentifiers.decentralizedUrl}
+                        onChange={(event) => setDppIdentifiers((prev) => ({ ...prev, decentralizedUrl: event.target.value }))} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="dpp-operator" className="text-xs">Mã nhà vận hành (EORI/MST) *</Label>
+                      <Input id="dpp-operator" value={dppIdentifiers.operatorId}
+                        onChange={(event) => setDppIdentifiers((prev) => ({ ...prev, operatorId: event.target.value }))} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="dpp-facility" className="text-xs">Mã cơ sở sản xuất *</Label>
+                      <Input id="dpp-facility" value={dppIdentifiers.facilityId}
+                        onChange={(event) => setDppIdentifiers((prev) => ({ ...prev, facilityId: event.target.value }))} />
+                    </div>
+                  </div>
+                ) : null}
+
                 {dpp ? (
                   <div className="space-y-4 pt-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -1791,15 +1896,26 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Badge variant="outline" className="rounded-md font-mono">SKU: {selectedSku.sku}</Badge>
-                    <Badge className="rounded-md bg-emerald-600 font-mono text-white hover:bg-emerald-600">
-                      <Lock className="mr-1 h-3 w-3" />
-                      ĐÃ KHÓA SỬA ĐỔI (SHA-256)
-                    </Badge>
+                    {sim || (dpp?.payloadSha256 && dpp.sku === selectedSku.sku) ? (
+                      <Badge className="rounded-md bg-emerald-600 font-mono text-white hover:bg-emerald-600">
+                        <Lock className="mr-1 h-3 w-3" />
+                        ĐÃ KHÓA SỬA ĐỔI (SHA-256)
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="rounded-md font-mono text-slate-600">
+                        CHƯA KHÓA SỐ LIỆU
+                      </Badge>
+                    )}
                   </div>
                   {selectedCarbon.gap > 0 ? (
                     <Badge className="rounded-md bg-red-500 font-mono text-white hover:bg-red-500">
                       <AlertTriangle className="mr-1 h-3 w-3" />
                       +20% PROXY (EU 2023/1773)
+                    </Badge>
+                  ) : !sim && (auditPayload.blockers.length > 0 || auditRows.some((row) => row.isDefault)) ? (
+                    <Badge className="rounded-md bg-amber-500 font-mono text-white hover:bg-amber-500">
+                      <AlertTriangle className="mr-1 h-3 w-3" />
+                      CHƯA ĐỦ DỮ LIỆU SƠ CẤP
                     </Badge>
                   ) : (
                     <Badge className="rounded-md bg-emerald-700 font-mono text-white hover:bg-emerald-700">

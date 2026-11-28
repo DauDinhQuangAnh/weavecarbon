@@ -22,7 +22,17 @@ export const fetchExportConfigurationV2 = () =>
 export const saveExportConfigurationV2 = (payload: Partial<ExportConfigV2>) =>
   api.put<ExportConfigV2>("/export/configuration", payload);
 
-export const createDppLockV2 = (payload: { productId?: string; product_id?: string; sku?: string }) =>
+export interface DppLockRequestV2 {
+  productId?: string;
+  product_id?: string;
+  sku?: string;
+  gtin?: string;
+  decentralizedUrl?: string;
+  operatorId?: string;
+  facilityId?: string;
+}
+
+export const createDppLockV2 = (payload: DppLockRequestV2) =>
   api.post<DppLockResponseV2>("/export/dpp-locks", payload);
 
 export const buildBuyerWebhookPayloadV2 = () =>

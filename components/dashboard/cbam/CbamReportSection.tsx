@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ProductProvider, useProducts } from '@/contexts/ProductContext';
 import { api } from '@/lib/apiClient';
 import { CBAM_RULESET, evaluateCbamApplicability, normalizeHsCode } from '@/lib/cbam/applicability';
+import { isBillingPeriodInQuarter } from '@/lib/cbam/billingPeriod';
 import { useAppRoutes } from '@/lib/demo/routes';
 import {
   Card,
@@ -56,12 +57,14 @@ import {
   Loader2,
   Package2,
   Pencil,
+  Plus,
   ShieldAlert,
   Trash2,
   Upload,
   XCircle,
   Zap,
 } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface ElectricityInvoice {
   id: string;
@@ -204,8 +207,8 @@ function CbamReportSectionContent() {
   const appRoutes = useAppRoutes();
 
   const [company, setCompany]         = useState<CompanyData | null>(null);
-  const [electricity, setElectricity] = useState<ElectricityInvoice[]>([]);
-  const [fuels, setFuels]             = useState<FuelInvoice[]>([]);
+  const [allElectricity, setElectricity] = useState<ElectricityInvoice[]>([]);
+  const [allFuels, setFuels]             = useState<FuelInvoice[]>([]);
   const [evidence, setEvidence]       = useState<EvidenceDoc[]>([]);
   const [calcs, setCalcs]             = useState<CarbonCalc[]>([]);
   const [exporting, setExporting]     = useState(false);
@@ -230,8 +233,20 @@ function CbamReportSectionContent() {
   const [selectedQuarter, setSelectedQuarter] = useState(Math.floor(new Date().getMonth() / 3) + 1);
 
   const reportingPeriod = `${selectedYear} Q${selectedQuarter}`;
-  const periodStart = new Date(selectedYear, (selectedQuarter - 1) * 3, 1).toISOString().slice(0, 10);
-  const periodEnd   = new Date(selectedYear, selectedQuarter * 3, 0).toISOString().slice(0, 10);
+  // Dùng UTC để ngày đầu/cuối quý không bị lệch 1 ngày ở múi giờ dương (UTC+7).
+  const periodStart = new Date(Date.UTC(selectedYear, (selectedQuarter - 1) * 3, 1)).toISOString().slice(0, 10);
+  const periodEnd   = new Date(Date.UTC(selectedYear, selectedQuarter * 3, 0)).toISOString().slice(0, 10);
+
+  // Báo cáo theo quý chỉ tính hóa đơn có kỳ thuộc quý đã chọn.
+  const electricity = useMemo(
+    () => allElectricity.filter((invoice) => isBillingPeriodInQuarter(invoice.billing_period, selectedYear, selectedQuarter)),
+    [allElectricity, selectedYear, selectedQuarter]
+  );
+  const fuels = useMemo(
+    () => allFuels.filter((invoice) => isBillingPeriodInQuarter(invoice.billing_period, selectedYear, selectedQuarter)),
+    [allFuels, selectedYear, selectedQuarter]
+  );
+  const invoicesOutsidePeriod = allElectricity.length - electricity.length + allFuels.length - fuels.length;
 
   // Reload only the invoice type that actually changed. A single-type mutation
   // (save/delete an electricity OR a fuel invoice) no longer refetches both lists.
@@ -275,6 +290,11 @@ function CbamReportSectionContent() {
   }, []);
 
   // ── Electricity CRUD ────────────────────────────────────────────────────────
+  const openAddElec = () => {
+    setElecEditing(null);
+    setElecForm(defaultElecForm);
+    setElecModalOpen(true);
+  };
   const openEditElec = (inv: ElectricityInvoice) => {
     setElecEditing(inv);
     setElecForm({ facility_name: inv.facility_name, billing_period: inv.billing_period, kwh: String(inv.kwh), emission_factor_kg_per_kwh: String(inv.emission_factor_kg_per_kwh), emission_factor_source: inv.emission_factor_source ?? '' });
@@ -284,12 +304,20 @@ function CbamReportSectionContent() {
     if (!elecForm.billing_period || !elecForm.kwh) return;
     setSaving(true);
     try {
-      const payload = { facility_name: elecForm.facility_name || 'Main Facility', billing_period: elecForm.billing_period, kwh: parseFloat(elecForm.kwh), emission_factor_kg_per_kwh: parseFloat(elecForm.emission_factor_kg_per_kwh) || 0.4290, emission_factor_source: elecForm.emission_factor_source };
+      const kwh = parseFloat(elecForm.kwh);
+      if (!Number.isFinite(kwh) || kwh <= 0) {
+        toast.error('Lượng điện (kWh) phải là số lớn hơn 0.');
+        return;
+      }
+      const payload = { facility_name: elecForm.facility_name || 'Main Facility', billing_period: elecForm.billing_period, kwh, emission_factor_kg_per_kwh: parseFloat(elecForm.emission_factor_kg_per_kwh) || 0.6592, emission_factor_source: elecForm.emission_factor_source };
       if (elecEditing) await api.put(`/electricity-invoices/${elecEditing.id}`, payload);
       else await api.post('/electricity-invoices', payload);
       setElecModalOpen(false);
+      toast.success(elecEditing ? 'Đã cập nhật hóa đơn điện.' : 'Đã thêm hóa đơn điện.');
       await loadInvoices('electricity');
-    } catch { /* ignore */ } finally { setSaving(false); }
+    } catch (error) {
+      toast.error(error instanceof Error && error.message ? error.message : 'Lưu hóa đơn điện thất bại.');
+    } finally { setSaving(false); }
   };
   const handleDeleteElec = async (id: string) => {
     if (!window.confirm('Xoá hóa đơn điện này? Chứng từ liên kết cũng sẽ bị xoá.')) return;
@@ -300,6 +328,11 @@ function CbamReportSectionContent() {
   };
 
   // ── Fuel CRUD ───────────────────────────────────────────────────────────────
+  const openAddFuel = () => {
+    setFuelEditing(null);
+    setFuelForm(defaultFuelForm);
+    setFuelModalOpen(true);
+  };
   const openEditFuel = (inv: FuelInvoice) => {
     setFuelEditing(inv);
     setFuelForm({ billing_period: inv.billing_period, fuel_type: inv.fuel_type, quantity_liters: String(inv.quantity_liters), emission_factor_kg_per_liter: inv.emission_factor_kg_per_liter ? String(inv.emission_factor_kg_per_liter) : '' });
@@ -309,13 +342,21 @@ function CbamReportSectionContent() {
     if (!fuelForm.billing_period || !fuelForm.quantity_liters) return;
     setSaving(true);
     try {
-      const payload: Record<string, unknown> = { billing_period: fuelForm.billing_period, fuel_type: fuelForm.fuel_type, quantity_liters: parseFloat(fuelForm.quantity_liters) };
+      const liters = parseFloat(fuelForm.quantity_liters);
+      if (!Number.isFinite(liters) || liters <= 0) {
+        toast.error('Lượng nhiên liệu (lít) phải là số lớn hơn 0.');
+        return;
+      }
+      const payload: Record<string, unknown> = { billing_period: fuelForm.billing_period, fuel_type: fuelForm.fuel_type, quantity_liters: liters };
       if (fuelForm.emission_factor_kg_per_liter) payload.emission_factor_kg_per_liter = parseFloat(fuelForm.emission_factor_kg_per_liter);
       if (fuelEditing) await api.put(`/fuel-invoices/${fuelEditing.id}`, payload);
       else await api.post('/fuel-invoices', payload);
       setFuelModalOpen(false);
+      toast.success(fuelEditing ? 'Đã cập nhật hóa đơn nhiên liệu.' : 'Đã thêm hóa đơn nhiên liệu.');
       await loadInvoices('fuel');
-    } catch { /* ignore */ } finally { setSaving(false); }
+    } catch (error) {
+      toast.error(error instanceof Error && error.message ? error.message : 'Lưu hóa đơn nhiên liệu thất bại.');
+    } finally { setSaving(false); }
   };
   const handleDeleteFuel = async (id: string) => {
     if (!window.confirm('Xoá hóa đơn nhiên liệu này? Chứng từ liên kết cũng sẽ bị xoá.')) return;
@@ -543,6 +584,11 @@ function CbamReportSectionContent() {
               sub={`Scope 3: ${totals.scope3.toFixed(1)} kg CO₂e`}
             />
           </div>
+          {invoicesOutsidePeriod > 0 && (
+            <p className="text-xs text-muted-foreground">
+              Đang hiển thị hóa đơn thuộc kỳ {reportingPeriod}. {invoicesOutsidePeriod} hóa đơn ở kỳ khác không được tính vào báo cáo này — đổi năm/quý để xem.
+            </p>
+          )}
 
           {/* Electricity invoices */}
           <Card>
@@ -550,13 +596,18 @@ function CbamReportSectionContent() {
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <CardTitle className="text-base">Hóa đơn điện — Scope 2</CardTitle>
-                  <CardDescription className="mt-0.5">Hệ số EVN từ Bộ TN&amp;MT 2024. Mỗi dòng truy vết về chứng từ gốc.</CardDescription>
+                  <CardDescription className="mt-0.5">Hệ số lưới điện VN 2023 (Cục Biến đổi khí hậu, CV 1726/2024). Mỗi dòng truy vết về chứng từ gốc.</CardDescription>
                 </div>
+                <div className="flex shrink-0 gap-2">
+                <Button size="sm" className="h-8 text-xs gap-1" onClick={openAddElec}>
+                  <Plus className="w-3 h-3" /> Thêm hóa đơn
+                </Button>
                 <Link href={appRoutes.toAppPath("/evidence")} className="shrink-0">
                   <Button size="sm" variant="outline" className="h-8 text-xs gap-1" asChild={false}>
                     <Upload className="w-3 h-3" /> Tải chứng từ
                   </Button>
                 </Link>
+                </div>
               </div>
             </CardHeader>
             <CardContent>
@@ -621,11 +672,16 @@ function CbamReportSectionContent() {
                   <CardTitle className="text-base">Hóa đơn nhiên liệu — Scope 1</CardTitle>
                   <CardDescription className="mt-0.5">Than, gas, sinh khối… Hệ số DEFRA 2024 / IPCC 2006.</CardDescription>
                 </div>
+                <div className="flex shrink-0 gap-2">
+                <Button size="sm" className="h-8 text-xs gap-1" onClick={openAddFuel}>
+                  <Plus className="w-3 h-3" /> Thêm hóa đơn
+                </Button>
                 <Link href={appRoutes.toAppPath("/evidence")} className="shrink-0">
                   <Button size="sm" variant="outline" className="h-8 text-xs gap-1" asChild={false}>
                     <Upload className="w-3 h-3" /> Tải chứng từ
                   </Button>
                 </Link>
+                </div>
               </div>
             </CardHeader>
             <CardContent>

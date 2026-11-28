@@ -1294,6 +1294,7 @@
       "close": "Đóng",
       "viewGuide": "Xem hướng dẫn CBAM",
       "exportReport": "Xuất báo cáo tuân thủ",
+      "exportReportBlocked": "Hồ sơ chưa đủ điều kiện để xuất báo cáo: cần đủ tài liệu bắt buộc đã được duyệt.",
       "notReadyError": "Hồ sơ chưa đủ điều kiện để xuất báo cáo. Vui lòng hoàn thiện các mục còn thiếu.",
       "generatingReport": "Đang tạo báo cáo tuân thủ...",
       "forms": {

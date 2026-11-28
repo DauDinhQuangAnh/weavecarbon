@@ -27,6 +27,8 @@ export interface ReportPayloadV2 {
   };
   breakdownRows: ReportBreakdownRowV2[];
   pieData: Array<{ name: string; value: number; color: string }>;
+  /** Phần dữ liệu còn thiếu/ước tính, hiển thị như cảnh báo trong bản xem trước. */
+  dataGaps?: string[];
   esgRows: Array<Record<string, string | number>>;
   cbamRows: Array<Record<string, string | number>>;
   cbamApplicability: CbamApplicabilityStatus;
@@ -141,11 +143,20 @@ export function buildReportPayloadV2(
 
   const breakdownRows = [...materialRows, ...energyRows, ...transportRows, ...scope1Rows];
   const totalPositive = Math.max(computed.total, 0.0001);
+  // Các lát cắt phải cộng lại bằng tổng PCF: vật liệu dùng hệ số mặc định chỉ tính ở "Khuyết dữ liệu"
+  // và phát thải trực tiếp tại cơ sở (Scope 1) có lát riêng.
   const pieData = [
-    { name: "Nguyên liệu", value: round((computed.materials / totalPositive) * 100, 1), color: "#06C167" },
+    { name: "Nguyên liệu", value: round((Math.max(computed.materials - computed.gap, 0) / totalPositive) * 100, 1), color: "#06C167" },
     { name: "Năng lượng", value: round((computed.energy / totalPositive) * 100, 1), color: WEAVE_V2_COLORS.success },
     { name: "Vận chuyển", value: round((computed.transport / totalPositive) * 100, 1), color: "#219E9A" },
+    { name: "Phát thải cơ sở (Scope 1)", value: round((computed.scope1 / totalPositive) * 100, 1), color: WEAVE_V2_COLORS.formula },
     { name: "Khuyết dữ liệu", value: round((computed.gap / totalPositive) * 100, 1), color: "#EF4444" }
+  ];
+  const dataGaps = [
+    ...(computed.gap > 0 ? ["Vật liệu dùng hệ số mặc định — khuyết dữ liệu Scope 3"] : []),
+    ...(sku.energy.length === 0 ? ["Chưa có dữ liệu năng lượng (Scope 2)"] : []),
+    ...(sku.transport.length === 0 ? ["Chưa có dữ liệu vận chuyển (Scope 3)"] : []),
+    ...(sku.evidence.length === 0 ? ["Chưa có chứng từ đính kèm"] : [])
   ];
   const cbamApplicability = evaluateCbamApplicability(sku.cnCode);
   const cbamReviewRequired = cbamApplicability === "REVIEW_ANNEX_I_MATCH";
@@ -179,6 +190,7 @@ export function buildReportPayloadV2(
     },
     breakdownRows,
     pieData,
+    dataGaps,
     esgRows: [
       { scope: "Scope 1", tCO2e: round(sku.scope1KgCo2eBatch / 1000, 4), source: "Facility fuel/process estimate" },
       { scope: "Scope 2", tCO2e: round((computed.energy * sku.units) / 1000, 4), source: "EVN grid bill allocation" },
