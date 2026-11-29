@@ -188,7 +188,8 @@ const SUPPORTED_MANUAL_REPORT_TYPES = new Set<ReportType>([
 "compliance",
 "sustainability"]);
 
-const CREATE_REPORT_FORMAT_OPTIONS = ["xlsx", "csv"] as const;
+// Báo cáo lưu trên máy chủ hiện được sinh dưới dạng CSV; không cho chọn XLSX để tránh nhận file khác định dạng đã chọn.
+const CREATE_REPORT_FORMAT_OPTIONS = ["csv"] as const;
 
 type CreateReportFormat = (typeof CREATE_REPORT_FORMAT_OPTIONS)[number];
 
@@ -502,7 +503,7 @@ const ReportsPage: React.FC = () => {
   }>({
     title: "",
     type: DEFAULT_CREATE_REPORT_TYPE,
-    format: "xlsx"
+    format: "csv"
   });
 
   const [deletingReportId, setDeletingReportId] = useState<string | null>(null);
@@ -829,7 +830,7 @@ const ReportsPage: React.FC = () => {
       setCreateForm((prev) => ({
         ...prev,
         type: preferredCreateReportType,
-        format: "xlsx"
+        format: "csv"
       }));
       setCreateError(null);
     }
@@ -908,7 +909,7 @@ const ReportsPage: React.FC = () => {
     setCreateForm({
       title: "",
       type: preferredCreateReportType,
-      format: "xlsx"
+      format: "csv"
     });
   };
 

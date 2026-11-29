@@ -1649,7 +1649,7 @@
       "sustainability": "Bền vững"
     },
     "createReport": "Tạo báo cáo",
-    "createReportDesc": "Gửi yêu cầu tạo báo cáo mới lên API.",
+    "createReportDesc": "Báo cáo được tạo trên máy chủ dưới dạng CSV và lưu trong danh sách Báo cáo đã lưu.",
     "deleteConfirm": "Bạn có chắc muốn xóa báo cáo \"{title}\" không? Hành động này sẽ xóa luôn file báo cáo.",
     "deleteFallbackTitle": "báo cáo này",
     "createForm": {

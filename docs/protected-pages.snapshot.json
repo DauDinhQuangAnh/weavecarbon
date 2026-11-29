@@ -632,7 +632,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/reports/ReportClient.tsx",
-      "sha256": "84ff79781d180b2a5820b4d03e24e8fda90e96910d813fefa0acadcf0c744094"
+      "sha256": "cdec12c7c3c6d5d63ff04a3151d3488e92009269b81dffa36551251c278bf160"
     },
     {
       "repo": "FE",
@@ -1477,7 +1477,7 @@
     {
       "repo": "FE",
       "path": "locales/vi/common.json",
-      "sha256": "884bc6e9a178810c7edda23b4062f6d23a75211282e2967b48db7d5bab73df0b"
+      "sha256": "c24f04d4b40f0e2516c568ee3aa002126f4dcdd80b4c0acdd026e55d8a27e0c9"
     },
     {
       "repo": "FE",
@@ -3463,6 +3463,12 @@
       "date": "2026-11-29",
       "reason": "User asked to finish LOI-051: /reports again offers per-dataset XLSX export (products, carbon calculations, audit log, members, targets, saved reports) and a saved-reports list with create, download and delete.",
       "filesUpdated": 1,
+      "filesRemoved": []
+    },
+    {
+      "date": "2026-11-29",
+      "reason": "Saved reports are generated as CSV on the server, so the create dialog only offers CSV (an XLSX choice produced a CSV file).",
+      "filesUpdated": 2,
       "filesRemoved": []
     }
   ],
