@@ -63,7 +63,10 @@ import {
   ClipboardCheck,
   Leaf,
   FileBarChart,
-  BadgeCheck } from
+  BadgeCheck,
+  Plus,
+  Trash2,
+  Target } from
 "lucide-react";
 
 import { toast } from "sonner";
@@ -576,6 +579,7 @@ const ReportsPage: React.FC = () => {
       }
       if (dataset === "products") return exportSourceCounts.products;
       if (dataset === "activity") return exportSourceCounts.activity;
+      if (dataset === "audit") return exportSourceCounts.audit;
       if (dataset === "users") return exportSourceCounts.users;
       if (dataset === "history") return exportSourceCounts.history;
       return 0;
@@ -981,6 +985,60 @@ const ReportsPage: React.FC = () => {
     [t]
   );
 
+  const [downloadingReportId, setDownloadingReportId] = useState<string | null>(null);
+
+  const handleDownloadReport = async (report: ReportItem) => {
+    if (!ensureReportActionAllowed()) {
+      return;
+    }
+    if (report.status !== "completed") {
+      const statusLabel =
+        report.status === "processing" ? t("status.processing") : t("status.failed");
+      toast.info(t("errors.reportFileNotReady", { status: statusLabel }));
+      await loadReports(false);
+      return;
+    }
+    setDownloadingReportId(report.id);
+    try {
+      if (isDemoRuntime && report.downloadUrl) {
+        await downloadDemoReportFromPath(report.downloadUrl, { locale });
+        return;
+      }
+      const res = await api.raw(`${REPORTS_ENDPOINT}/${report.id}/download`, { timeoutMs: 60_000 });
+      const blob = await res.blob();
+      const disposition = res.headers.get("content-disposition") || "";
+      const fromHeader = disposition.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i)?.[1];
+      const extension = ["csv", "pdf"].includes(report.format.trim().toLowerCase())
+        ? report.format.trim().toLowerCase()
+        : "xlsx";
+      const fallbackName = `${(report.title || "report").replace(/[^\w.-]+/g, "_").replace(/^_+|_+$/g, "") || "report"}.${extension}`;
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = fromHeader ? decodeURIComponent(fromHeader) : fallbackName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      URL.revokeObjectURL(objectUrl);
+    } catch (error) {
+      toast.error(error instanceof Error && error.message ? error.message : t("errors.downloadReportFailed"));
+    } finally {
+      setDownloadingReportId(null);
+    }
+  };
+
+  // Xuất XLSX theo từng nhóm dữ liệu thật của doanh nghiệp (mỗi nhóm một file).
+  const datasetExportGroups: Array<{ id: ReportDatasetType; label: string; description: string; icon: typeof Package }> = [
+    { id: "products", label: "Sản phẩm", description: "Danh mục sản phẩm, CO₂e/đơn vị và phép tính mới nhất", icon: Package },
+    { id: "activity", label: "Lần tính carbon", description: "Các phép tính carbon đã lưu (vật liệu, sản xuất, vận chuyển, đóng gói)", icon: Activity },
+    { id: "audit", label: "Nhật ký kiểm toán", description: "Thay đổi dữ liệu, người thực hiện và lý do", icon: Shield },
+    { id: "users", label: "Thành viên", description: "Thành viên, vai trò và trạng thái", icon: Users },
+    { id: "analytics", label: "Mục tiêu giảm phát thải", description: "Mục tiêu và phát thải thực tế theo tháng", icon: Target },
+    { id: "history", label: "Báo cáo đã tạo", description: "Danh sách báo cáo đã tạo và trạng thái", icon: History }
+  ];
+
+  const sortedReports = [...reports].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
   const reportSummaryCards = [
     {
       label: "Sản phẩm",
@@ -989,7 +1047,7 @@ const ReportsPage: React.FC = () => {
       iconClassName: "text-emerald-800"
     },
     {
-      label: "Hoạt động",
+      label: "Lần tính carbon",
       value: getDatasetSourceCount("activity"),
       icon: Activity,
       iconClassName: "text-emerald-700"
@@ -1001,7 +1059,7 @@ const ReportsPage: React.FC = () => {
       iconClassName: "text-emerald-700"
     },
     {
-      label: "Lịch sử tính",
+      label: "Báo cáo đã tạo",
       value: getDatasetSourceCount("history"),
       icon: History,
       iconClassName: "text-red-400"
@@ -1233,6 +1291,124 @@ const ReportsPage: React.FC = () => {
                   Mở Pre-Audit Pack
                 </Link>
               </Button>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-xl border border-slate-200 shadow-sm">
+          <CardContent className="space-y-4 p-5">
+            <div>
+              <h3 className="font-semibold text-slate-950">Xuất dữ liệu Excel theo nhóm</h3>
+              <p className="text-sm text-slate-600">Mỗi nhóm xuất một file XLSX từ dữ liệu thật của doanh nghiệp, kèm metadata.</p>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {datasetExportGroups.map((group) => {
+                const GroupIcon = group.icon;
+                const count = getDatasetSourceCount(group.id);
+                const isExporting = exportingDataset === group.id;
+                return (
+                  <button
+                    key={group.id}
+                    type="button"
+                    onClick={() => handleQuickExport(group.id, group.label)}
+                    disabled={isExporting}
+                    className={cn(
+                      "flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-emerald-300 hover:bg-emerald-50/40",
+                      count <= 0 && "opacity-70",
+                      isExporting && "pointer-events-none opacity-70"
+                    )}
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
+                      {isExporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <GroupIcon className="h-4 w-4" />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="truncate text-sm font-semibold text-slate-900">{group.label}</span>
+                        <Badge variant="outline" className="border-slate-200 bg-slate-50 text-slate-600">{count}</Badge>
+                      </span>
+                      <span className="mt-1 block text-xs text-slate-600">{isExporting ? t("exporting") : group.description}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-xl border border-slate-200 shadow-sm">
+          <CardContent className="space-y-4 p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="font-semibold text-slate-950">Báo cáo đã lưu</h3>
+                <p className="text-sm text-slate-600">Tạo báo cáo để lưu lại trên hệ thống, tải lại hoặc xóa khi không cần.</p>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  if (!ensureReportActionAllowed()) {
+                    return;
+                  }
+                  resetCreateForm();
+                  setCreateDialogOpen(true);
+                }}
+              >
+                <Plus className="mr-1.5 h-4 w-4" />
+                {t("createReport")}
+              </Button>
+            </div>
+            {sortedReports.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center">
+                <p className="text-sm font-semibold text-slate-900">Chưa có báo cáo đã lưu</p>
+                <p className="mt-1 text-xs text-slate-600">Bấm &quot;{t("createReport")}&quot; để tạo báo cáo đầu tiên.</p>
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                {sortedReports.map((report) => {
+                  const isDownloading = downloadingReportId === report.id;
+                  const isDeleting = deletingReportId === report.id;
+                  const statusLabel =
+                    report.status === "completed" ? t("ready") :
+                    report.status === "processing" ? t("status.processing") : t("status.failed");
+                  return (
+                    <div key={report.id} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-slate-900">{report.title}</p>
+                        <p className="text-xs text-slate-600">
+                          {report.typeLabel} · {report.format} · {report.date} · {t("records", { count: report.records })} · {statusLabel}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={isDownloading || isDeleting || report.status !== "completed"}
+                          onClick={() => void handleDownloadReport(report)}
+                        >
+                          {isDownloading ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Download className="mr-1 h-3.5 w-3.5" />}
+                          {t("download")}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={isDeleting}
+                          onClick={() => {
+                            if (!ensureReportActionAllowed()) {
+                              return;
+                            }
+                            setPendingDeleteReport({ id: report.id, title: report.title });
+                          }}
+                        >
+                          {isDeleting ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Trash2 className="mr-1 h-3.5 w-3.5" />}
+                          {t("delete")}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </CardContent>
         </Card>

@@ -632,7 +632,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/reports/ReportClient.tsx",
-      "sha256": "c4e7df719d8cf0e8826952922293b5a12efbf1046619799189168d25823510fd"
+      "sha256": "84ff79781d180b2a5820b4d03e24e8fda90e96910d813fefa0acadcf0c744094"
     },
     {
       "repo": "FE",
@@ -3456,6 +3456,12 @@
     {
       "date": "2026-11-29",
       "reason": "Export page: real accounts no longer show the \"Thuế CBAM\" label or the \"ISO 14067 & CBAM Compliant\" badge on trade documents (self-declared data).",
+      "filesUpdated": 1,
+      "filesRemoved": []
+    },
+    {
+      "date": "2026-11-29",
+      "reason": "User asked to finish LOI-051: /reports again offers per-dataset XLSX export (products, carbon calculations, audit log, members, targets, saved reports) and a saved-reports list with create, download and delete.",
       "filesUpdated": 1,
       "filesRemoved": []
     }
