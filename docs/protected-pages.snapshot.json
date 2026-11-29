@@ -3217,7 +3217,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/export/ExportPortal.tsx",
-      "sha256": "f667c019c309910aeb4757353f816c64a1d4a19b7e13eccf186a5647eb6a3878"
+      "sha256": "48c6b67fd651c66e120d3e18d563ab5bc199510d9d1ec2256864dd172feed3fc"
     },
     {
       "repo": "FE",
@@ -3451,6 +3451,12 @@
       "date": "2026-11-28",
       "reason": "P7 export/report testing (28/11/2026): trade documents export real data client-side instead of the retired 410 endpoint, no simulated KPI/SHA-256 claims; DPP lock collects GTIN/URL/operator/facility; compliance export explains why it is blocked; full company report includes activity and real audit_trail, no \"verified\" claims, SKU not parsed as date; Pre-Audit Pack opens /audit; PCF preview pie sums to 100% and lists data gaps; CBAM quarter dates in UTC, invoices filtered by quarter, add-invoice buttons restored.",
       "filesUpdated": 12,
+      "filesRemoved": []
+    },
+    {
+      "date": "2026-11-29",
+      "reason": "Export page: real accounts no longer show the \"Thuế CBAM\" label or the \"ISO 14067 & CBAM Compliant\" badge on trade documents (self-declared data).",
+      "filesUpdated": 1,
       "filesRemoved": []
     }
   ],

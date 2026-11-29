@@ -1187,7 +1187,7 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className="border-emerald-300 bg-emerald-50 text-emerald-800 font-semibold text-xs py-1 px-2.5">
                     <Sparkles className="mr-1.5 h-3.5 w-3.5 text-emerald-600" />
-                    ISO 14067 & CBAM Compliant
+                    {sim ? "ISO 14067 & CBAM Compliant" : "Tham chiếu ISO 14067 · tự khai báo"}
                   </Badge>
                 </div>
               </div>
@@ -1202,7 +1202,7 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
                     icon: FileText,
                     type: "commercial-invoice" as const,
                     badge: "Thương mại & CBAM",
-                    kpiLabel: "Tổng giá trị & Thuế CBAM",
+                    kpiLabel: sim ? "Tổng giá trị & Thuế CBAM" : "Tổng số lượng & carbon nhúng",
                     kpiValue: sim
                       ? `$${breakdowns.reduce((sum, item, idx) => sum + item.sku.units * (8.5 + (idx % 3) * 3.75), 0).toLocaleString("en-US", { maximumFractionDigits: 0 })} · Scope 1+2+3`
                       : `${breakdowns.reduce((sum, item) => sum + item.sku.units, 0).toLocaleString("vi-VN")} pcs · ${totals.toFixed(4)} tCO₂e`,
