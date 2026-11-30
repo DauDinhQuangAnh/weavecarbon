@@ -441,7 +441,7 @@
     },
     "recommendations": {
       "title": "Khuyến nghị",
-      "subtitle": "Đề xuất dựa trên phân tích AI",
+      "subtitle": "Từ dữ liệu của doanh nghiệp, bổ sung gợi ý AI",
       "trialLockedTitle": "Tính năng này chưa có trong gói Trial",
       "trialLockedDescription": "Nâng cấp lên Standard hoặc Export để nhận khuyến nghị AI cho xuất khẩu.",
       "upgradeCta": "Nâng cấp gói",

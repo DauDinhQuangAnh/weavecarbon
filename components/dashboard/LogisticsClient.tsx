@@ -1,5 +1,6 @@
 "use client";
 
+import { marketOfCountry } from "@/lib/logistics/marketOfCountry";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
@@ -67,6 +68,13 @@ import { isApiError } from "@/lib/apiClient";
 import { formatFixed, formatNumber } from "@/lib/format/number";
 
 const ProductQRCode = dynamic(() => import("./ProductQRCode"), { ssr: false });
+
+// Chặng cũ lưu tên giữ chỗ "Transit N" → hiển thị tiếng Việt thay vì chuỗi kỹ thuật.
+const displayLegLocation = (value: string | null | undefined) => {
+  const text = String(value ?? "").trim();
+  const match = text.match(/^transit\s*(\d+)$/i);
+  return match ? `Điểm trung chuyển ${match[1]}` : text || "—";
+};
 
 /* ─── DEFRA 2024 factors (kg CO₂e per tonne-km) ──────────────────────── */
 const DEFRA_FACTORS: Record<
@@ -388,10 +396,7 @@ const LogisticsClient: React.FC = () => {
         if (!match) return false;
       }
 
-      if (
-        marketFilter !== "all" &&
-        !s.destination.country?.toLowerCase().includes(marketFilter)
-      )
+      if (marketFilter !== "all" && marketOfCountry(s.destination.country) !== marketFilter)
         return false;
 
       return true;
@@ -1077,7 +1082,7 @@ const LogisticsClient: React.FC = () => {
                               </div>
                               <div className="min-w-0 flex-1">
                                 <p className="line-clamp-1 text-xs font-semibold text-slate-800 sm:text-sm">
-                                  {leg.originLocation} → {leg.destinationLocation}
+                                  {displayLegLocation(leg.originLocation)} → {displayLegLocation(leg.destinationLocation)}
                                 </p>
                                 <p className="text-xs text-slate-500">
                                   {formatNumber(leg.distanceKm, 0)} km · <span className="font-semibold text-emerald-700">{formatFixed(leg.co2e, 2)} kg CO₂e</span>
@@ -1093,7 +1098,7 @@ const LogisticsClient: React.FC = () => {
                                   <TooltipContent side="left" className="max-w-xs">
                                     <div className="space-y-1 text-xs">
                                       <p className="font-semibold text-slate-900">{defra.label}</p>
-                                      <p className="font-mono text-emerald-700">{defra.factor} kg CO₂e / tonne-km</p>
+                                      <p className="font-mono text-emerald-700">{leg.emissionFactorUsed && leg.emissionFactorUsed > 0 ? leg.emissionFactorUsed : defra.factor} kg CO₂e / tonne-km</p>
                                       <p className="text-slate-500 text-[11px]">{defra.citation}</p>
                                     </div>
                                   </TooltipContent>
@@ -1138,23 +1143,26 @@ const LogisticsClient: React.FC = () => {
                             {selectedDetail.legs.map((leg, idx) => {
                               const factorKey = pickDefraKey(leg.transportMode, leg.distanceKm);
                               const defra = getDefraFactor(leg.transportMode, leg.distanceKm);
-                              const weightKg = selectedShipment.totalWeightKg || 500;
-                              const tonneKm = (weightKg / 1000) * leg.distanceKm;
+                              // Hiển thị đúng hệ số đã dùng để tính CO₂e của chặng (lưu trên máy chủ);
+                              // không giả định khối lượng 500 kg khi lô chưa có khối lượng.
+                              const factorUsed = leg.emissionFactorUsed && leg.emissionFactorUsed > 0 ? leg.emissionFactorUsed : defra.factor;
+                              const weightKg = selectedShipment.totalWeightKg && selectedShipment.totalWeightKg > 0 ? selectedShipment.totalWeightKg : null;
+                              const tonneKm = weightKg !== null ? (weightKg / 1000) * leg.distanceKm : null;
                               return (
                                 <tr key={leg.id} className="hover:bg-slate-50/50 transition-colors">
                                   <td className="px-3.5 py-2.5 font-mono text-slate-500 whitespace-nowrap">{idx + 1}</td>
                                   <td className="px-3.5 py-2.5 font-medium text-slate-800">
                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                      <span>{leg.originLocation}</span>
+                                      <span>{displayLegLocation(leg.originLocation)}</span>
                                       <span className="text-slate-400">→</span>
-                                      <span>{leg.destinationLocation}</span>
+                                      <span>{displayLegLocation(leg.destinationLocation)}</span>
                                     </div>
                                   </td>
                                   <td className="px-3.5 py-2.5 text-slate-600 whitespace-nowrap">{getModeLabel(leg.transportMode)}</td>
                                   <td className="px-3.5 py-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">{factorKey}</td>
                                   <td className="px-3.5 py-2.5 text-right tabular-nums text-slate-700 whitespace-nowrap">{formatNumber(leg.distanceKm, 0)}</td>
-                                  <td className="px-3.5 py-2.5 text-right tabular-nums text-slate-600 whitespace-nowrap">{tonneKm.toFixed(2)}</td>
-                                  <td className="px-3.5 py-2.5 text-right tabular-nums text-slate-600 whitespace-nowrap">{defra.factor}</td>
+                                  <td className="px-3.5 py-2.5 text-right tabular-nums text-slate-600 whitespace-nowrap">{tonneKm !== null ? tonneKm.toFixed(3) : "—"}</td>
+                                  <td className="px-3.5 py-2.5 text-right tabular-nums text-slate-600 whitespace-nowrap">{factorUsed}</td>
                                   <td className="px-3.5 py-2.5 text-right font-semibold tabular-nums text-emerald-700 whitespace-nowrap">{leg.co2e.toFixed(2)}</td>
                                 </tr>
                               );

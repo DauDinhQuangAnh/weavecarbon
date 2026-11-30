@@ -263,9 +263,12 @@ const normalizeConfigSource = (value: unknown): ChatConfigSource => {
 const normalizeRecommendationImpact = (
   value: unknown
 ): AiCompanyRecommendation["impact"] => {
-  const normalized = asString(value, "").toLowerCase();
-  if (normalized === "high" || normalized === "low") {
-    return normalized;
+  const normalized = asString(value, "").trim().toLowerCase();
+  if (normalized === "high" || normalized === "cao") {
+    return "high";
+  }
+  if (normalized === "low" || normalized === "thấp") {
+    return "low";
   }
   return "medium";
 };
@@ -388,7 +391,9 @@ export const generateCompanyRecommendations = async (
     {
       company_id: payload.company_id || companyId,
       language: payload.language || "vi",
-    }
+    },
+    // Máy chủ trả khuyến nghị từ dữ liệu công ty ngay và chờ dịch vụ RAG tối đa 25 giây.
+    { timeoutMs: 40_000 }
   );
   const candidate = isObject(response) ? response : {};
   const recommendations = Array.isArray(candidate.recommendations)

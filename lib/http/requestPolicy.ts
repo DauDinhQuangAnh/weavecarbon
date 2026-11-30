@@ -15,7 +15,7 @@ export class HttpTimeoutError extends Error {
   readonly timeoutMs: number;
 
   constructor(timeoutMs: number) {
-    super(`Request timed out after ${timeoutMs}ms`);
+    super(`Máy chủ phản hồi quá lâu (quá ${Math.round(timeoutMs / 1000)} giây). Vui lòng thử lại.`);
     this.name = "HttpTimeoutError";
     this.timeoutMs = timeoutMs;
   }

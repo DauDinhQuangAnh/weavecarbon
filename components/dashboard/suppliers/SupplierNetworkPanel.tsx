@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { isApiError } from "@/lib/apiClient";
+import { toast } from "sonner";
 import { climateRiskApi, type ClimateAssessment } from "@/lib/climateRiskApi";
 import { industrialCoreApi, type IndustrialFacility } from "@/lib/industrialCoreApi";
 import {
@@ -44,12 +45,12 @@ const priorityClass: Record<string, string> = {
 function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return <label className="space-y-1 text-sm"><span className="font-medium">{label}</span>{children}{hint && <span className="block text-xs text-muted-foreground">{hint}</span>}</label>;
 }
-function EvidenceSelect({ value, onChange, evidence, disabled = false }: {
-  value: string; onChange: (value: string) => void; evidence: EvidenceDocumentV2[]; disabled?: boolean;
+function EvidenceSelect({ value, onChange, evidence, disabled = false, allowDemo = false }: {
+  value: string; onChange: (value: string) => void; evidence: EvidenceDocumentV2[]; disabled?: boolean; allowDemo?: boolean;
 }) {
   return <select required disabled={disabled} className={selectClass} value={value} onChange={(event) => onChange(event.target.value)}>
-    <option value="">Chọn bằng chứng đã khóa</option>
-    {evidence.length === 0 && <option value="demo-ev-default">Bằng chứng kiểm toán giả định (Demo SHA-256)</option>}
+    <option value="">{evidence.length === 0 && !allowDemo ? "Chưa có bằng chứng đã khóa — khóa chứng từ ở trang Chứng từ" : "Chọn bằng chứng đã khóa"}</option>
+    {evidence.length === 0 && allowDemo && <option value="demo-ev-default">Bằng chứng kiểm toán giả định (Demo SHA-256)</option>}
     {evidence.map((item) => <option key={item.id} value={item.id}>{item.documentName} · {item.status}</option>)}
   </select>;
 }
@@ -58,6 +59,16 @@ const emptyProfile = { supplierReference: "", legalName: "", tradingName: "", co
 const emptySite = { supplierRevisionId: "", siteReference: "", siteName: "", countryCode: "VN", latitude: "", longitude: "", precisionMeters: "100", locationBasis: "", evidenceDocumentId: "" };
 const emptyRelationship = { supplierRevisionId: "", relationshipReference: "", materialOrService: "", procurementCategory: "", spendPercent: "", productionDependencyPercent: "", singleSource: false, dependentSkuCount: "0", dependentRouteCount: "0", effectiveFrom: "", effectiveTo: "", evidenceDocumentId: "" };
 const emptyClimate = { supplierRevisionId: "", siteRevisionId: "", hazardType: "heat", scenarioKind: "historical", scenarioReference: "", horizonStart: "", horizonEnd: "", sourceKind: "ERA5_LAND", sourceUrl: "", datasetIdentifier: "", datasetVersion: "", spatialResolution: "", temporalResolution: "", gridReference: "", spatialMatchNotes: "", modelName: "", scenarioName: "", hazardMetric: "", metricValue: "", metricUnit: "", uncertaintyNotes: "", exposureRating: "3", vulnerabilityRating: "3", priorityBand: "medium", ratingRationale: "", evidenceDocumentId: "" };
+// Cường độ = kgCO₂e gộp ÷ lượng hoạt động; nếu người dùng không nhập thì tự tính.
+const carbonIntensityValue = (form: { grossKgCo2e: string; activityQuantity: string; intensityKgCo2e: string }): number | null => {
+  if (form.intensityKgCo2e) return Number(form.intensityKgCo2e);
+  const gross = Number(form.grossKgCo2e);
+  const quantity = Number(form.activityQuantity);
+  if (form.activityQuantity && Number.isFinite(gross) && Number.isFinite(quantity) && quantity > 0) {
+    return Math.round((gross / quantity) * 1e6) / 1e6;
+  }
+  return null;
+};
 const emptyCarbon = { subjectKind: "supplier", facilityRevisionId: "", supplierRevisionId: "", reportingPeriodStart: "", reportingPeriodEnd: "", grossKgCo2e: "", activityQuantity: "", activityUnit: "", intensityKgCo2e: "", boundary: "", methodologyReference: "", sourceKind: "supplier_specific", dataQualityLevel: "L2", evidenceDocumentId: "" };
 const emptyModel = { modelReference: "", carbonWeightPercent: "35", climateWeightPercent: "35", dependencyWeightPercent: "30", mediumThreshold: "40", highThreshold: "70", normalizationPolicy: "", rationale: "", approvalStatus: "draft", evidenceDocumentId: "" };
 const emptyCriticality = { subjectKind: "supplier", facilityRevisionId: "", supplierRevisionId: "", relationshipRevisionId: "", carbonSnapshotId: "", modelRevisionId: "", assessmentPeriodStart: "", assessmentPeriodEnd: "", normalizedCarbonScore: "", normalizedClimateScore: "", normalizedDependencyScore: "", carbonScoreRationale: "", climateScoreRationale: "", dependencyScoreRationale: "" };
@@ -139,7 +150,12 @@ export default function SupplierNetworkPanel({ demo = false }: { demo?: boolean 
     if (demo || saving) return;
     setSaving(true); setError(null);
     try { await action(); reset?.(); await load(); }
-    catch (cause) { setError(isApiError(cause) ? cause.message : "Không thể lưu bản ghi quản trị."); }
+    catch (cause) {
+      const message = isApiError(cause) ? cause.message : "Không thể lưu bản ghi quản trị.";
+      setError(message);
+      // Hộp thoại đang mở che vùng báo lỗi của trang → báo thêm bằng toast.
+      toast.error(message);
+    }
     finally { setSaving(false); }
   };
   const submit = (event: FormEvent, action: () => Promise<unknown>, reset?: () => void, demoHandler?: () => void) => {
@@ -501,7 +517,7 @@ export default function SupplierNetworkPanel({ demo = false }: { demo?: boolean 
           <Field label="Ngành"><Input required disabled={saving} value={profileForm.sector} onChange={(event) => setProfileForm({ ...profileForm, sector: event.target.value })} placeholder="Dệt may, Nhuộm..." /></Field>
           <Field label="Tầng (Tier)"><Input required disabled={saving} type="number" min="1" max="4" value={profileForm.supplierTier} onChange={(event) => setProfileForm({ ...profileForm, supplierTier: event.target.value })} /></Field>
           <Field label="Trạng thái"><select disabled={saving} className={selectClass} value={profileForm.lifecycleStatus} onChange={(event) => setProfileForm({ ...profileForm, lifecycleStatus: event.target.value })}><option value="prospective">Tiềm năng</option><option value="active">Đang hoạt động</option><option value="inactive">Ngừng hoạt động</option></select></Field>
-          <Field label="Bằng chứng"><EvidenceSelect disabled={saving} evidence={evidence} value={profileForm.evidenceDocumentId} onChange={(value) => setProfileForm({ ...profileForm, evidenceDocumentId: value })} /></Field>
+          <Field label="Bằng chứng"><EvidenceSelect allowDemo={demo} disabled={saving} evidence={evidence} value={profileForm.evidenceDocumentId} onChange={(value) => setProfileForm({ ...profileForm, evidenceDocumentId: value })} /></Field>
           <div className="md:col-span-2 pt-3 flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setOpenProfileDialog(false)}>Hủy</Button>
             <Button disabled={saving} className="bg-emerald-600 hover:bg-emerald-700 text-white">
@@ -564,7 +580,7 @@ export default function SupplierNetworkPanel({ demo = false }: { demo?: boolean 
           <Field label="Độ chính xác (m)"><Input required disabled={saving} type="number" min="1" max="100000" value={siteForm.precisionMeters} onChange={(event) => setSiteForm({ ...siteForm, precisionMeters: event.target.value })} /></Field>
           <Field label="Cơ sở vị trí"><Input required disabled={saving} value={siteForm.locationBasis} onChange={(event) => setSiteForm({ ...siteForm, locationBasis: event.target.value })} placeholder="Giấy chứng nhận đăng ký" /></Field>
           <div className="md:col-span-2">
-            <Field label="Bằng chứng"><EvidenceSelect disabled={saving} evidence={evidence} value={siteForm.evidenceDocumentId} onChange={(value) => setSiteForm({ ...siteForm, evidenceDocumentId: value })} /></Field>
+            <Field label="Bằng chứng"><EvidenceSelect allowDemo={demo} disabled={saving} evidence={evidence} value={siteForm.evidenceDocumentId} onChange={(value) => setSiteForm({ ...siteForm, evidenceDocumentId: value })} /></Field>
           </div>
           <div className="md:col-span-2 pt-3 flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setOpenSiteDialog(false)}>Hủy</Button>
@@ -615,7 +631,7 @@ export default function SupplierNetworkPanel({ demo = false }: { demo?: boolean 
             <label htmlFor="singleSourceCheck" className="text-sm font-medium text-slate-700">Nguồn cung duy nhất (Single Source)</label>
           </div>
           <div className="md:col-span-2">
-            <Field label="Bằng chứng"><EvidenceSelect disabled={saving} evidence={evidence} value={relationshipForm.evidenceDocumentId} onChange={(value) => setRelationshipForm({ ...relationshipForm, evidenceDocumentId: value })} /></Field>
+            <Field label="Bằng chứng"><EvidenceSelect allowDemo={demo} disabled={saving} evidence={evidence} value={relationshipForm.evidenceDocumentId} onChange={(value) => setRelationshipForm({ ...relationshipForm, evidenceDocumentId: value })} /></Field>
           </div>
           <div className="md:col-span-2 pt-3 flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => setOpenRelationshipDialog(false)}>Hủy</Button>
@@ -684,7 +700,7 @@ export default function SupplierNetworkPanel({ demo = false }: { demo?: boolean 
             <Field label="Vulnerability (1–5)"><Input required disabled={saving} type="number" min="1" max="5" value={climateForm.vulnerabilityRating} onChange={(event) => setClimateForm({ ...climateForm, vulnerabilityRating: event.target.value })} /></Field>
             <Field label="Ưu tiên tác giả"><select disabled={saving} className={selectClass} value={climateForm.priorityBand} onChange={(event) => setClimateForm({ ...climateForm, priorityBand: event.target.value })}><option value="low">Thấp</option><option value="medium">Trung bình</option><option value="high">Cao</option></select></Field>
           </div>
-          <Field label="Bằng chứng nguồn"><EvidenceSelect disabled={saving} evidence={evidence} value={climateForm.evidenceDocumentId} onChange={(value) => setClimateForm({ ...climateForm, evidenceDocumentId: value })} /></Field>
+          <Field label="Bằng chứng nguồn"><EvidenceSelect allowDemo={demo} disabled={saving} evidence={evidence} value={climateForm.evidenceDocumentId} onChange={(value) => setClimateForm({ ...climateForm, evidenceDocumentId: value })} /></Field>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Khớp không gian"><Textarea required disabled={saving} value={climateForm.spatialMatchNotes} onChange={(event) => setClimateForm({ ...climateForm, spatialMatchNotes: event.target.value })} rows={2} /></Field>
             <Field label="Bất định"><Textarea required disabled={saving} value={climateForm.uncertaintyNotes} onChange={(event) => setClimateForm({ ...climateForm, uncertaintyNotes: event.target.value })} rows={2} /></Field>
@@ -734,7 +750,7 @@ export default function SupplierNetworkPanel({ demo = false }: { demo?: boolean 
             />
           </div>
         </DialogHeader>
-        <form className="space-y-4 pt-2" onSubmit={(event) => submit(event, () => supplierNetworkApi.createCarbonSnapshot({ ...carbonForm, facilityRevisionId: carbonForm.subjectKind === "facility" ? carbonForm.facilityRevisionId : null, supplierRevisionId: carbonForm.subjectKind === "supplier" ? carbonForm.supplierRevisionId : null, grossKgCo2e: Number(carbonForm.grossKgCo2e), activityQuantity: carbonForm.activityQuantity ? Number(carbonForm.activityQuantity) : null, activityUnit: carbonForm.activityUnit || null, intensityKgCo2e: carbonForm.intensityKgCo2e ? Number(carbonForm.intensityKgCo2e) : null }), () => { setCarbonForm(emptyCarbon); setOpenCarbonDialog(false); }, () => {
+        <form className="space-y-4 pt-2" onSubmit={(event) => submit(event, () => supplierNetworkApi.createCarbonSnapshot({ ...carbonForm, facilityRevisionId: carbonForm.subjectKind === "facility" ? carbonForm.facilityRevisionId : null, supplierRevisionId: carbonForm.subjectKind === "supplier" ? carbonForm.supplierRevisionId : null, grossKgCo2e: Number(carbonForm.grossKgCo2e), activityQuantity: carbonForm.activityQuantity ? Number(carbonForm.activityQuantity) : null, activityUnit: carbonForm.activityUnit || null, intensityKgCo2e: carbonIntensityValue(carbonForm) }), () => { setCarbonForm(emptyCarbon); setOpenCarbonDialog(false); }, () => {
           const newCarbon = demoCache().addCarbonSnapshot({
             subjectKind: carbonForm.subjectKind as CarbonCriticalitySnapshot["subjectKind"],
             facilityRevisionId: carbonForm.subjectKind === "facility" ? carbonForm.facilityRevisionId : null,
@@ -760,11 +776,11 @@ export default function SupplierNetworkPanel({ demo = false }: { demo?: boolean 
             <Field label="kgCO₂e gộp"><Input required disabled={saving} type="number" min="0" step="0.000001" value={carbonForm.grossKgCo2e} onChange={(event) => setCarbonForm({ ...carbonForm, grossKgCo2e: event.target.value })} placeholder="125000" /></Field>
             <Field label="Lượng hoạt động"><Input disabled={saving} type="number" min="0" step="0.000001" value={carbonForm.activityQuantity} onChange={(event) => setCarbonForm({ ...carbonForm, activityQuantity: event.target.value })} /></Field>
             <Field label="Đơn vị hoạt động"><Input disabled={saving} value={carbonForm.activityUnit} onChange={(event) => setCarbonForm({ ...carbonForm, activityUnit: event.target.value })} placeholder="tấn SP" /></Field>
-            <Field label="Cường độ kgCO₂e"><Input disabled={saving} type="number" min="0" step="0.000001" value={carbonForm.intensityKgCo2e} onChange={(event) => setCarbonForm({ ...carbonForm, intensityKgCo2e: event.target.value })} /></Field>
+            <Field label="Cường độ kgCO₂e / đơn vị hoạt động"><Input disabled={saving} type="number" min="0" step="0.000001" value={carbonForm.intensityKgCo2e} placeholder={carbonIntensityValue({ ...carbonForm, intensityKgCo2e: "" })?.toString() ?? "Tự tính = kgCO₂e gộp ÷ lượng hoạt động"} onChange={(event) => setCarbonForm({ ...carbonForm, intensityKgCo2e: event.target.value })} /></Field>
             <Field label="Loại nguồn"><select disabled={saving} className={selectClass} value={carbonForm.sourceKind} onChange={(event) => setCarbonForm({ ...carbonForm, sourceKind: event.target.value })}>{carbonForm.subjectKind === "supplier" && <option value="supplier_specific">Supplier-specific</option>}{carbonForm.subjectKind === "facility" && <option value="facility_inventory">Facility inventory</option>}<option value="estimated">Ước tính</option><option value="proxy">Proxy</option></select></Field>
             <Field label="DQL (Data Quality)"><select disabled={saving} className={selectClass} value={carbonForm.dataQualityLevel} onChange={(event) => setCarbonForm({ ...carbonForm, dataQualityLevel: event.target.value })}>{[1, 2, 3, 4, 5].map((level) => <option key={level} value={`L${level}`}>L{level}</option>)}</select></Field>
             <Field label="Phương pháp"><Input required disabled={saving} value={carbonForm.methodologyReference} onChange={(event) => setCarbonForm({ ...carbonForm, methodologyReference: event.target.value })} placeholder="GHG Protocol Scope 1 & 2" /></Field>
-            <Field label="Bằng chứng"><EvidenceSelect disabled={saving} evidence={evidence} value={carbonForm.evidenceDocumentId} onChange={(value) => setCarbonForm({ ...carbonForm, evidenceDocumentId: value })} /></Field>
+            <Field label="Bằng chứng"><EvidenceSelect allowDemo={demo} disabled={saving} evidence={evidence} value={carbonForm.evidenceDocumentId} onChange={(value) => setCarbonForm({ ...carbonForm, evidenceDocumentId: value })} /></Field>
           </div>
           <Field label="Biên tính"><Textarea required disabled={saving} value={carbonForm.boundary} onChange={(event) => setCarbonForm({ ...carbonForm, boundary: event.target.value })} rows={2} placeholder="Toàn bộ phát thải trực tiếp và điện năng tiêu thụ..." /></Field>
           <div className="pt-3 flex justify-end gap-2">
@@ -812,7 +828,7 @@ export default function SupplierNetworkPanel({ demo = false }: { demo?: boolean 
             <Field label="Dependency %"><Input required disabled={saving} type="number" min="0" max="100" step="0.001" value={modelForm.dependencyWeightPercent} onChange={(event) => setModelForm({ ...modelForm, dependencyWeightPercent: event.target.value })} /></Field>
             <Field label="Ngưỡng medium"><Input required disabled={saving} type="number" min="0" max="100" step="0.0001" value={modelForm.mediumThreshold} onChange={(event) => setModelForm({ ...modelForm, mediumThreshold: event.target.value })} /></Field>
             <Field label="Ngưỡng high"><Input required disabled={saving} type="number" min="0" max="100" step="0.0001" value={modelForm.highThreshold} onChange={(event) => setModelForm({ ...modelForm, highThreshold: event.target.value })} /></Field>
-            <Field label="Bằng chứng"><EvidenceSelect disabled={saving} evidence={evidence} value={modelForm.evidenceDocumentId} onChange={(value) => setModelForm({ ...modelForm, evidenceDocumentId: value })} /></Field>
+            <Field label="Bằng chứng"><EvidenceSelect allowDemo={demo} disabled={saving} evidence={evidence} value={modelForm.evidenceDocumentId} onChange={(value) => setModelForm({ ...modelForm, evidenceDocumentId: value })} /></Field>
           </div>
           <Field label="Chính sách chuẩn hóa"><Textarea required disabled={saving} value={modelForm.normalizationPolicy} onChange={(event) => setModelForm({ ...modelForm, normalizationPolicy: event.target.value })} rows={2} /></Field>
           <Field label="Lý do"><Textarea required disabled={saving} value={modelForm.rationale} onChange={(event) => setModelForm({ ...modelForm, rationale: event.target.value })} rows={2} /></Field>

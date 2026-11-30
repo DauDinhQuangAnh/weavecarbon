@@ -891,8 +891,10 @@ const buildBoundaryHubs = (shipment: LogisticsShipmentDetail) => {
       modeForHub = previousMode;
       useOriginSideHub = false;
     } else if (previousMode !== "road") {
-      modeForHub = previousMode;
-      useOriginSideHub = false;
+      // Hai chặng không phải đường bộ liền nhau (vd. tàu → tàu) là điểm trung chuyển giữa đường,
+      // không phải cảng đích; không gán tên cảng cụ thể để tránh "Rotterdam → Rotterdam".
+      hubs.push(null);
+      continue;
     } else if (nextMode !== "road") {
       modeForHub = nextMode;
       useOriginSideHub = true;
@@ -1153,11 +1155,11 @@ export const toTransportLegs = (shipment: LogisticsShipmentDetail): TransportLeg
     const fallbackOriginName =
     index === 0 ?
     formatShipmentLocation(shipment.origin) :
-    boundaryLabelBefore || `Transit ${index}`;
+    boundaryLabelBefore || `Điểm trung chuyển ${index}`;
     const fallbackDestinationName =
     index === totalLegs - 1 ?
     formatShipmentLocation(shipment.destination) :
-    boundaryLabelAfter || `Transit ${index + 1}`;
+    boundaryLabelAfter || `Điểm trung chuyển ${index + 1}`;
 
     const originCandidate =
     shouldSynthesizeLegLabels ?

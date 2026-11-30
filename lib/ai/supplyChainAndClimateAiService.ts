@@ -129,19 +129,17 @@ export function screenSupplierEsgAndCarbon(supplier: {
   spendPercent?: number;
   hasCertifiedEvidence?: boolean;
 }): SupplierEsgScreeningResult {
-  const name = supplier.name.toLowerCase();
   const material = (supplier.materialSupplied || supplier.category || "").toLowerCase();
   const certs: string[] = [];
   const riskFlags: string[] = [];
 
-  // Check known certifications based on text metadata
-  if (name.includes("eco") || material.includes("organic") || supplier.hasCertifiedEvidence) {
-    certs.push("GOTS (Global Organic Textile)");
-    certs.push("OEKO-TEX Standard 100");
-  }
+  // Không suy ra chứng nhận từ tên công ty/vật liệu. Chỉ ghi nhận khi có chứng từ đã xác thực,
+  // hoặc ghi rõ "theo khai báo, chưa xác minh" khi chứng nhận được nêu trong mô tả vật liệu.
   if (supplier.hasCertifiedEvidence) {
-    certs.push("ISO 14064-1 Verification Statement");
+    certs.push("Chứng từ bên thứ ba đã xác thực");
   }
+  if (/\bgots\b/.test(material)) certs.push("GOTS (theo khai báo, chưa xác minh)");
+  if (/oeko-?tex/.test(material)) certs.push("OEKO-TEX (theo khai báo, chưa xác minh)");
 
   // Determine emission intensity & risk flags
   let intensity = 4.8; // default kgCO2e/kg material

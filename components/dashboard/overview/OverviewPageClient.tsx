@@ -775,7 +775,7 @@ const OverviewPage: React.FC = () => {
               showNoPermissionToast();
               return;
             }
-            navigate.push(appRoutes.toAppPath("/products"));
+            navigate.push(appRoutes.toAppPath("/assessment"));
           }}>
 
           <CardContent className="p-3 md:p-4">

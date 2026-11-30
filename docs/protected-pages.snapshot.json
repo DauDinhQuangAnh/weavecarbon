@@ -207,7 +207,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/LogisticsClient.tsx",
-      "sha256": "27ec9d3d505e67ae141fa5a716a1e8d5b1febac1604d3f3733a724121cd7aa1e"
+      "sha256": "25f336f13bd42a3c7ca410fe8f07ab88420da352bca0aa88bc95d21a57e949f7"
     },
     {
       "repo": "FE",
@@ -507,7 +507,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/overview/OverviewPageClient.tsx",
-      "sha256": "632ebfac8da5afede3e03f3b9d4955637ab9cd6a1d74fc60f90431b4826cc93b"
+      "sha256": "8db9974c71020edb128d955ad0c128354f2012bc547f053ae1fb075235b8be80"
     },
     {
       "repo": "FE",
@@ -1052,7 +1052,7 @@
     {
       "repo": "FE",
       "path": "lib/chatApi.ts",
-      "sha256": "843722292d2c0b0f9e22a5f2a463d219c962b47f20ac5ed3a0a29be7af781f39"
+      "sha256": "d781cf3943cc5df9c34be01caaf07b8580b26f961cf6309d8cc3d944d8f3d503"
     },
     {
       "repo": "FE",
@@ -1202,7 +1202,7 @@
     {
       "repo": "FE",
       "path": "lib/http/requestPolicy.ts",
-      "sha256": "4c8892bc6bb3596817b90c67f3ab19ca1afc716ae2c64e859f9301c48f82e010"
+      "sha256": "893490316c8967eca3a6ad552312d547e7b575418326de268a7441859d3eb48f"
     },
     {
       "repo": "FE",
@@ -1227,7 +1227,7 @@
     {
       "repo": "FE",
       "path": "lib/logisticsApi.ts",
-      "sha256": "4c725d851c27694324f517a17ba8cbab10602417534207afa59a883bdcc7c2e0"
+      "sha256": "de6a752d31c45d3c14c33bf3c45beea12dc428ec95416346e969c064737c9d78"
     },
     {
       "repo": "FE",
@@ -1477,7 +1477,7 @@
     {
       "repo": "FE",
       "path": "locales/vi/common.json",
-      "sha256": "c24f04d4b40f0e2516c568ee3aa002126f4dcdd80b4c0acdd026e55d8a27e0c9"
+      "sha256": "e6d06f1969556c38de09a4f87893a907801698316b70aefa2ab8054ee363d439"
     },
     {
       "repo": "FE",
@@ -2577,7 +2577,7 @@
     {
       "repo": "BE",
       "path": "src/services/chatService.js",
-      "sha256": "0a15d69868ca67ee42c68a22f0638e97aeb0951e6ec9c8a5ea8ecb1095998089"
+      "sha256": "a3736da47ac68f974bcd7be37b7ad5748800774ab87e9a6d34e2891256663bba"
     },
     {
       "repo": "BE",
@@ -2612,7 +2612,7 @@
     {
       "repo": "BE",
       "path": "src/services/dashboardService.js",
-      "sha256": "f225ebeb3f51b8fc8a38077afee75afe93307467bddb14ed988aae00a3f8fbed"
+      "sha256": "2edca7e8ec67228efcedfa2d0af9d19a7d881607e62997885e42960395eaeb16"
     },
     {
       "repo": "BE",
@@ -2762,7 +2762,7 @@
     {
       "repo": "BE",
       "path": "src/services/logisticsService.js",
-      "sha256": "3983d27cbe1322b6df9cbf0b2524f7624a9538ebe5c605cfb011e17a5fbb033a"
+      "sha256": "d7db2b2898f37e3403098126d5bce18b61b582f20c2e8c3374a78bcc551b86f6"
     },
     {
       "repo": "BE",
@@ -2837,7 +2837,7 @@
     {
       "repo": "BE",
       "path": "src/services/supplierNetworkControls.js",
-      "sha256": "813c8dddd5231a048770408270e30e3505a8ce27f8a9855388e0ec92e5a65fdf"
+      "sha256": "6b8a0da4da59d608e7881566a90c5e6b8a0f8bd1db68a975e14d804440e10683"
     },
     {
       "repo": "BE",
@@ -3469,6 +3469,12 @@
       "date": "2026-11-29",
       "reason": "Saved reports are generated as CSV on the server, so the create dialog only offers CSV (an XLSX choice produced a CSV file).",
       "filesUpdated": 2,
+      "filesRemoved": []
+    },
+    {
+      "date": "2026-11-30",
+      "reason": "P5 test findings (overview, suppliers, logistics): dashboard SKU total weighted by batch quantity; company recommendations start from the company data with RAG as a bounded add-on; supplier screening labelled rule-based without certificates inferred from names; overdue supplier requests derived from the deadline; supplier carbon intensity auto-computed and checked; logistics market filter, primary mode = longest leg, stored leg factor shown, transshipment labels; legacy unweighted shipment leg CO2e re-weighted (migration 055).",
+      "filesUpdated": 10,
       "filesRemoved": []
     }
   ],

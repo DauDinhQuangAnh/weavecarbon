@@ -87,7 +87,7 @@ export default function SuppliersPage() {
   // AI Dialogs & Inspectors
   const [showAiImport, setShowAiImport] = useState(false);
   const [showQuestionnaireModal, setShowQuestionnaireModal] = useState(false);
-  const [selectedQuestionnaireSector, setSelectedQuestionnaireSector] = useState('Luyện kim & gia công kim loại');
+  const [selectedQuestionnaireSector, setSelectedQuestionnaireSector] = useState('');
   const [generatedQuestionnaire, setGeneratedQuestionnaire] = useState<SupplierScope3Questionnaire | null>(null);
   const [inspectingEsgSupplier, setInspectingEsgSupplier] = useState<SupplierEsgScreeningResult | null>(null);
 
@@ -187,7 +187,8 @@ export default function SuppliersPage() {
   };
 
   const handleOpenQuestionnaireGen = (initialSector?: string) => {
-    const sec = initialSector || 'Luyện kim & gia công kim loại';
+    // Không mặc định ngành cụ thể (trước đây luôn là "Luyện kim"); không có vật liệu thì dùng mẫu tổng hợp.
+    const sec = initialSector || '';
     setSelectedQuestionnaireSector(sec);
     setGeneratedQuestionnaire(generateSupplierScope3Questionnaire(sec));
     setShowQuestionnaireModal(true);
@@ -204,7 +205,7 @@ export default function SuppliersPage() {
     }));
     setShowQuestionnaireModal(false);
     setOpen(true);
-    toast({ title: 'Đã nạp câu hỏi khảo sát AI vào biểu mẫu yêu cầu' });
+    toast({ title: 'Đã nạp câu hỏi khảo sát vào biểu mẫu yêu cầu' });
   };
 
   const copyQuestionnaireText = () => {
@@ -225,10 +226,14 @@ export default function SuppliersPage() {
     toast({ title: 'Đã nhận diện thông tin nhà cung ứng từ tài liệu AI' });
   };
 
+  // Yêu cầu chưa nhận phản hồi mà đã qua hạn được tính là quá hạn (so theo ngày địa phương).
+  const todayLocal = new Date().toLocaleDateString('sv-SE');
+  const effectiveStatus = (r: SupplierReq): Status =>
+    r.status !== 'received' && r.deadline && String(r.deadline).slice(0, 10) < todayLocal ? 'overdue' : r.status;
   const totalRequests = rows.length;
-  const waitingRequests = rows.filter((r) => r.status === 'waiting' || r.status === 'sent').length;
+  const waitingRequests = rows.filter((r) => ['waiting', 'sent'].includes(effectiveStatus(r))).length;
   const receivedRequests = rows.filter((r) => r.status === 'received').length;
-  const overdueRequests = rows.filter((r) => r.status === 'overdue').length;
+  const overdueRequests = rows.filter((r) => effectiveStatus(r) === 'overdue').length;
 
   return (
     <div className="flex-1 p-4 md:p-6 space-y-6">
@@ -254,7 +259,7 @@ export default function SuppliersPage() {
             className="border-emerald-300 bg-emerald-50/60 text-xs font-medium text-emerald-800 hover:bg-emerald-100 flex items-center gap-1.5 shadow-xs"
           >
             <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-            Soạn bộ câu hỏi Scope 3 (AI)
+            Soạn bộ câu hỏi Scope 3 (theo mẫu)
           </Button>
 
           {/* AI Document Import */}
@@ -315,10 +320,10 @@ export default function SuppliersPage() {
                     </Label>
                     <button
                       type="button"
-                      onClick={() => handleOpenQuestionnaireGen(form.material || 'Sản xuất công nghiệp')}
+                      onClick={() => handleOpenQuestionnaireGen(form.material || '')}
                       className="text-[11px] font-medium text-emerald-700 hover:underline inline-flex items-center gap-1"
                     >
-                      <Sparkles className="h-3 w-3" /> Gợi ý AI
+                      <Sparkles className="h-3 w-3" /> Gợi ý câu hỏi
                     </button>
                   </div>
                   <Input
@@ -386,7 +391,7 @@ export default function SuppliersPage() {
           <div>
             <CardTitle className="text-base font-semibold text-slate-900">Danh sách yêu cầu thu thập dữ liệu Scope 3</CardTitle>
             <p className="text-xs text-slate-500 mt-0.5">
-              Tích hợp AI đánh giá sơ bộ rủi ro ESG và ước tính cường độ carbon vật tư cung ứng
+              Sàng lọc sơ bộ rủi ro ESG và cường độ carbon tham khảo theo loại vật tư (quy tắc, chưa phải dữ liệu của nhà cung ứng)
             </p>
           </div>
           <Badge variant="outline" className="text-[11px] border-emerald-300 bg-emerald-50 text-emerald-800">
@@ -410,7 +415,7 @@ export default function SuppliersPage() {
                   <tr>
                     <th className="py-3 px-4">Nhà cung ứng</th>
                     <th className="py-3 px-3">Vật liệu cung cấp</th>
-                    <th className="py-3 px-3">Giám định ESG & Carbon (AI)</th>
+                    <th className="py-3 px-3">Sàng lọc ESG & Carbon (theo quy tắc)</th>
                     <th className="py-3 px-3">Dữ liệu yêu cầu</th>
                     <th className="py-3 px-3">Hạn phản hồi</th>
                     <th className="py-3 px-3">Trạng thái</th>
@@ -458,7 +463,7 @@ export default function SuppliersPage() {
                                 </span>
                               </div>
                               <span className="text-[10px] text-emerald-600 group-hover:underline block mt-0.5">
-                                Xem phân tích AI &rarr;
+                                Xem sàng lọc &rarr;
                               </span>
                             </button>
                           </div>
@@ -470,8 +475,8 @@ export default function SuppliersPage() {
                           {r.deadline || '—'}
                         </td>
                         <td className="py-3 px-3">
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${STATUS_COLOR[r.status]}`}>
-                            {STATUS_LABEL[r.status]}
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${STATUS_COLOR[effectiveStatus(r)]}`}>
+                            {STATUS_LABEL[effectiveStatus(r)]}
                           </span>
                         </td>
                         <td className="py-3 px-4 text-right">
@@ -503,7 +508,7 @@ export default function SuppliersPage() {
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-emerald-600" />
                 <DialogTitle className="text-base font-bold text-slate-900">
-                  Hồ sơ Giám định ESG & Carbon Chuỗi cung ứng (AI Screener)
+                  Sàng lọc sơ bộ ESG & Carbon nhà cung ứng (theo quy tắc)
                 </DialogTitle>
               </div>
             </DialogHeader>
@@ -527,20 +532,24 @@ export default function SuppliersPage() {
                   <p className="text-base font-bold text-slate-900 mt-1">
                     {inspectingEsgSupplier.scope3EstimatedIntensityKgCo2e} <span className="text-xs font-normal text-slate-500">kgCO₂e/kg</span>
                   </p>
-                  <span className="text-[10px] text-slate-400 mt-1 block">Dựa trên cơ sở dữ liệu vật tư GHG Protocol</span>
+                  <span className="text-[10px] text-slate-400 mt-1 block">Giá trị tham khảo theo loại vật tư, chưa phải số liệu của nhà cung ứng</span>
                 </div>
                 <div className="rounded-lg border p-3 bg-slate-50">
                   <span className="text-slate-500 block">Mức độ ưu tiên tương tác</span>
                   <p className="text-base font-bold text-amber-700 mt-1 capitalize">
-                    {inspectingEsgSupplier.priorityEngagement}
+                    {inspectingEsgSupplier.priorityEngagement === "immediate"
+                      ? "Ngay"
+                      : inspectingEsgSupplier.priorityEngagement === "scheduled"
+                        ? "Theo kế hoạch"
+                        : "Thông thường"}
                   </p>
-                  <span className="text-[10px] text-slate-400 mt-1 block">Theo ma trận rủi ro CBAM 2026</span>
+                  <span className="text-[10px] text-slate-400 mt-1 block">Theo điểm sàng lọc</span>
                 </div>
               </div>
 
               {/* Certifications */}
               <div>
-                <Label className="text-xs font-semibold text-slate-700">Chứng nhận sinh thái & môi trường phát hiện</Label>
+                <Label className="text-xs font-semibold text-slate-700">Chứng nhận môi trường</Label>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {inspectingEsgSupplier.certificationsDetected.length > 0 ? (
                     inspectingEsgSupplier.certificationsDetected.map((c, i) => (
@@ -570,7 +579,7 @@ export default function SuppliersPage() {
 
               {/* Recommendations */}
               <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 text-xs text-emerald-900 leading-relaxed">
-                <strong>Khuyến nghị hành động AI:</strong> {inspectingEsgSupplier.recommendedAction}
+                <strong>Khuyến nghị:</strong> {inspectingEsgSupplier.recommendedAction}
               </div>
             </div>
             <DialogFooter className="pt-3">
@@ -588,7 +597,7 @@ export default function SuppliersPage() {
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-emerald-600" />
                 <DialogTitle className="text-base font-bold text-slate-900">
-                  Bộ câu hỏi Thu thập dữ liệu Scope 3 Chuẩn hóa (AI Copilot)
+                  Bộ câu hỏi thu thập dữ liệu Scope 3 (theo mẫu)
                 </DialogTitle>
               </div>
             </DialogHeader>

@@ -132,7 +132,7 @@ export const getAnalysisErrorMessage = (
       : "Network error. Please check your connection and try again.";
   }
 
-  if (errorLowercase.includes("timeout")) {
+  if (errorLowercase.includes("timeout") || errorLowercase.includes("quá lâu")) {
     return hasKey("donationWizard.errors.analysisTimeout")
       ? getTranslation("donationWizard.errors.analysisTimeout")
       : "Analysis took too long. Please try again.";
