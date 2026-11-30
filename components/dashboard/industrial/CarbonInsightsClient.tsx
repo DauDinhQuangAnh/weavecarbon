@@ -24,10 +24,6 @@ import {
   Sparkles,
   BarChart3,
   Target,
-  Lightbulb,
-  Sliders,
-  DollarSign,
-  Percent,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -52,6 +48,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import WorkspaceFrame, { EmptyWorkspace } from "./WorkspaceFrame";
+import { buildMonthlyCadence } from "@/lib/emissions/monthlyCadence";
 
 const fmt = (value: number | null | undefined) =>
   value == null || !Number.isFinite(value)
@@ -98,7 +95,8 @@ export default function CarbonInsightsClient({
 
   // New Tab & Analysis States
   const [viewTab, setViewTab] = useState<"composition" | "cadence" | "intensity">("composition");
-  const [productionVolume, setProductionVolume] = useState<number>(2500);
+  // No invented default: intensity is shown only after the user enters output.
+  const [productionVolume, setProductionVolume] = useState<number>(0);
   const [productionUnit, setProductionUnit] = useState<string>("tấn thành phẩm");
   const [showAiAdvisor, setShowAiAdvisor] = useState(true);
 
@@ -139,28 +137,28 @@ export default function CarbonInsightsClient({
     const remainingTons = Math.max(0, tons - reducedTons);
     return [
       {
-        scenarioName: "Kịch bản 1: Sàn giao dịch tín chỉ carbon Việt Nam (VN ETS)",
+        scenarioName: "Kịch bản 1: 15 USD/tCO₂e (giả định thị trường carbon trong nước giai đoạn đầu)",
         taxPerTonUsd: 15,
         currentAnnualTaxExpenseUsd: maccSimulation.carbonTaxStressTest.vnEtsExposureUsd,
         abatedAnnualTaxExpenseUsd: Math.round(remainingTons * 15),
         annualTaxSavedUsd: Math.round(reducedTons * 15),
       },
       {
-        scenarioName: "Kịch bản 2: Dự thảo thuế tiêu thụ carbon theo Luật Thuế BVMT",
+        scenarioName: "Kịch bản 2: mức giá bạn chọn",
         taxPerTonUsd: carbonPriceUsd,
         currentAnnualTaxExpenseUsd: maccSimulation.carbonTaxStressTest.euCbamExposureUsd,
         abatedAnnualTaxExpenseUsd: Math.round(remainingTons * carbonPriceUsd),
         annualTaxSavedUsd: Math.round(reducedTons * carbonPriceUsd),
       },
       {
-        scenarioName: "Kịch bản 3: Cơ chế Điều chỉnh Biên giới Carbon Châu Âu (EU CBAM)",
+        scenarioName: "Kịch bản 3: 85 USD/tCO₂e (gần mức giá EU ETS)",
         taxPerTonUsd: 85,
         currentAnnualTaxExpenseUsd: Math.round(tons * 85),
         abatedAnnualTaxExpenseUsd: Math.round(remainingTons * 85),
         annualTaxSavedUsd: Math.round(reducedTons * 85),
       },
       {
-        scenarioName: "Kịch bản 4: Kịch bản Tham vọng Net Zero 2050 (High Ambition)",
+        scenarioName: "Kịch bản 4: 120 USD/tCO₂e (kịch bản tham vọng cao)",
         taxPerTonUsd: 120,
         currentAnnualTaxExpenseUsd: maccSimulation.carbonTaxStressTest.highAmbitionExposureUsd,
         abatedAnnualTaxExpenseUsd: Math.round(remainingTons * 120),
@@ -225,65 +223,29 @@ export default function CarbonInsightsClient({
   const s2LocShare = totalQuantifiedKg > 0 ? ((inventory?.result.totals.scope2LocationBasedKgCo2e || 0) / totalQuantifiedKg) * 100 : 0;
   const s3Share = totalQuantifiedKg > 0 ? ((inventory?.result.totals.scope3KgCo2e || 0) / totalQuantifiedKg) * 100 : 0;
 
-  // Sector Operating Cadence (12-month profile)
-  const monthlyCadence = useMemo(() => {
-    if (!inventory) return [];
-    const s1 = (inventory.result.totals.scope1KgCo2e || 0) / 1000;
-    const s2 = (inventory.result.totals.scope2LocationBasedKgCo2e || 0) / 1000;
-    const s3 = (inventory.result.totals.scope3KgCo2e || 0) / 1000;
-
-    // Monthly weights reflecting industrial seasonal cycles (normalized sum = 1.0)
-    const weights = [
-      { month: "T1", w: 0.068 },
-      { month: "T2", w: 0.065 },
-      { month: "T3", w: 0.082 },
-      { month: "T4", w: 0.084 },
-      { month: "T5", w: 0.088 },
-      { month: "T6", w: 0.090 },
-      { month: "T7", w: 0.086 },
-      { month: "T8", w: 0.092 },
-      { month: "T9", w: 0.096 },
-      { month: "T10", w: 0.098 },
-      { month: "T11", w: 0.089 },
-      { month: "T12", w: 0.062 },
-    ];
-
-    let cum = 0;
-    return weights.map((item) => {
-      const mS1 = Number((s1 * item.w).toFixed(2));
-      const mS2 = Number((s2 * item.w).toFixed(2));
-      const mS3 = Number((s3 * item.w).toFixed(2));
-      const mTotal = Number((mS1 + mS2 + mS3).toFixed(2));
-      cum = Number((cum + mTotal).toFixed(2));
-      return {
-        month: item.month,
-        scope1: mS1,
-        scope2: mS2,
-        scope3: mS3,
-        total: mTotal,
-        cumulative: cum,
-      };
-    });
+  // Monthly emissions from the inventory's own activity rows (billing month).
+  const cadence = useMemo(() => {
+    if (!inventory) return { points: [], undatedTons: 0 };
+    return buildMonthlyCadence(
+      (inventory.activitySnapshot || []) as ActivitySnapshotRow[],
+      inventory.reportingPeriodStart,
+      inventory.reportingPeriodEnd
+    );
   }, [inventory]);
+  const monthlyCadence = cadence.points;
 
   // Carbon Intensity & Benchmark Analytics
   const intensityData = useMemo(() => {
     if (!inventory) return null;
     const totalTons = totalQuantifiedKg / 1000;
-    const validVol = productionVolume > 0 ? productionVolume : 1;
-    const intensity = totalQuantifiedKg / validVol; // kgCO2e / unit
-    const batBenchmark = Number((intensity * 0.68).toFixed(1)); // BAT is ~32% cleaner
-    const sectorAvg = Number((intensity * 1.15).toFixed(1));
-    const potentialReductionTons = Math.max(0, totalTons * 0.32);
-    const cbamCarbonTaxExposureUsd = Math.round(potentialReductionTons * 85); // 85 EUR/USD per EU ETS credit
+    const hasVolume = productionVolume > 0;
+    const intensity = hasVolume ? totalQuantifiedKg / productionVolume : 0; // kgCO2e / unit
 
     return {
+      hasVolume,
+      totalTons,
       intensity: Number(intensity.toFixed(2)),
       intensityTons: Number((intensity / 1000).toFixed(4)),
-      batBenchmark,
-      sectorAvg,
-      potentialReductionTons: Number(potentialReductionTons.toFixed(1)),
-      cbamCarbonTaxExposureUsd,
     };
   }, [inventory, totalQuantifiedKg, productionVolume]);
 
@@ -315,7 +277,7 @@ export default function CarbonInsightsClient({
           reductionPotential: "Giảm 65 - 80% Scope 1 lò hơi",
           capexTier: "Trung bình",
           paybackPeriod: "2.5 - 3.5 năm",
-          rationale: "Viên nén mùn cưa và trấu ép chuẩn FSC có chứng nhận trung hòa phát thải biogenic theo GHG Protocol.",
+          rationale: "CO₂ sinh học từ sinh khối được báo cáo riêng ngoài Scope 1 theo GHG Protocol; cần nguồn viên nén/trấu bền vững có chứng nhận.",
         },
         {
           title: "Hệ thống Tận dụng Nhiệt thải Flue Gas (Waste Heat Recovery - WHR)",
@@ -331,7 +293,7 @@ export default function CarbonInsightsClient({
           reductionPotential: "Loại trừ 100% rò rỉ GWP cao",
           capexTier: "Thấp",
           paybackPeriod: "Ngay lập tức",
-          rationale: "Khắc phục triệt để hao hụt Chiller điều hòa trung tâm tại nhà xưởng, kho lạnh nông sản và trạm làm mát.",
+          rationale: "Giảm hao hụt môi chất lạnh ở chiller, điều hòa nhà xưởng và trạm làm mát.",
         },
       ];
     } else if (s2 >= s1 && s2 >= s3) {
@@ -344,7 +306,7 @@ export default function CarbonInsightsClient({
           reductionPotential: "Cắt giảm 25 - 35% điện năng tiêu thụ",
           capexTier: "Trung bình",
           paybackPeriod: "4.0 - 4.5 năm",
-          rationale: "Tận dụng diện tích mái nhà xưởng công nghiệp và kho nông sản, trực tiếp giảm hệ số phát thải lưới quốc gia.",
+          rationale: "Tận dụng mái nhà xưởng và kho để tự sản xuất điện, giảm lượng điện lưới phải mua.",
         },
         {
           title: "Ký kết Cơ chế Mua bán điện Trực tiếp (DPPA) hoặc Hợp đồng I-REC",
@@ -352,7 +314,7 @@ export default function CarbonInsightsClient({
           reductionPotential: "Triệt tiêu tới 60% Scope 2 Market-based",
           capexTier: "Thấp",
           paybackPeriod: "Lợi ích dòng tiền tức thì",
-          rationale: "Nghị định 80/2024/NĐ-CP cho phép mua trực tiếp từ nhà máy điện gió/mặt trời, đủ điều kiện khấu trừ CBAM.",
+          rationale: "Nghị định 80/2024/NĐ-CP cho phép mua điện trực tiếp từ nhà máy điện gió/mặt trời (DPPA); chỉ giảm Scope 2 theo phương pháp market-based khi có hợp đồng và chứng từ hợp lệ.",
         },
         {
           title: "Tối ưu hóa Hệ thống Động cơ Biến tần (VFD) & Máy nén khí IE4",
@@ -803,7 +765,7 @@ export default function CarbonInsightsClient({
                     }`}
                   >
                     <BarChart3 className="h-3.5 w-3.5" />
-                    Nhịp vận hành 12 tháng (Cadence)
+                    Theo tháng
                   </button>
                   <button
                     type="button"
@@ -815,7 +777,7 @@ export default function CarbonInsightsClient({
                     }`}
                   >
                     <Target className="h-3.5 w-3.5" />
-                    Cường độ & Chuẩn BAT
+                    Cường độ
                   </button>
                 </div>
 
@@ -827,7 +789,7 @@ export default function CarbonInsightsClient({
                     onClick={() => setShowAiAdvisor(!showAiAdvisor)}
                   >
                     <Sparkles className="h-3.5 w-3.5 text-primary" />
-                    {showAiAdvisor ? "Ẩn khuyến nghị AI" : "AI Decarbonization Advisory"}
+                    {showAiAdvisor ? "Ẩn khuyến nghị" : "Hiện khuyến nghị"}
                   </Button>
                 </div>
               </div>
@@ -932,7 +894,7 @@ export default function CarbonInsightsClient({
                       </div>
                     </div>
                     <div className="mt-4 rounded-lg bg-primary/5 p-3 text-[11px] leading-relaxed text-muted-foreground border border-primary/10">
-                      💡 <strong>Khuyến nghị:</strong> Áp dụng chứng chỉ I-REC hoặc Hợp đồng mua bán điện trực tiếp (DPPA) để giảm lượng phát thải Scope 2 công bố trên báo cáo ESG / CBAM quốc tế.
+                      💡 <strong>Khuyến nghị:</strong> Áp dụng chứng chỉ I-REC hoặc Hợp đồng mua bán điện trực tiếp (DPPA) để báo cáo Scope 2 theo phương pháp market-based (location-based vẫn phải công bố song song).
                     </div>
                   </section>
                 </div>
@@ -943,9 +905,12 @@ export default function CarbonInsightsClient({
                 <section className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="font-semibold text-foreground">Nhịp vận hành phát thải theo mùa (Sector Operating Cadence)</h3>
+                      <h3 className="font-semibold text-foreground">Phát thải theo tháng trong kỳ kiểm kê</h3>
                       <p className="text-xs text-muted-foreground">
-                        Mô hình hóa chu kỳ phát thải 12 tháng phản ánh kỳ nghỉ Tết, cao điểm làm mát mùa khô và đơn hàng xuất khẩu Q3-Q4
+                        Cộng theo tháng hóa đơn của từng nguồn hoạt động trong inventory; tháng không có dữ liệu hiển thị 0.
+                        {cadence.undatedTons > 0 ?
+                        ` ${cadence.undatedTons.toLocaleString("vi-VN")} tCO₂e từ nguồn không có tháng hóa đơn không được chia vào các tháng.` :
+                        ""}
                       </p>
                     </div>
                     <div className="flex items-center gap-3 text-xs">
@@ -997,21 +962,6 @@ export default function CarbonInsightsClient({
                     </ResponsiveContainer>
                   </div>
 
-                  {/* Seasonal Insight Footnote */}
-                  <div className="grid gap-3 sm:grid-cols-3 pt-2 border-t border-border/60 text-xs">
-                    <div className="rounded-lg bg-muted/30 p-2.5">
-                      <p className="font-medium text-foreground">Thấp điểm Q1 (Tết & Bảo trì)</p>
-                      <p className="text-muted-foreground text-[11px] mt-0.5">Phát thải trung bình tháng giảm ~22% do ngừng máy và nghỉ Tết Nguyên đán.</p>
-                    </div>
-                    <div className="rounded-lg bg-muted/30 p-2.5">
-                      <p className="font-medium text-foreground">Mùa khô Q2 (Tải Chiller tăng)</p>
-                      <p className="text-muted-foreground text-[11px] mt-0.5">Scope 2 tăng 15% do hệ thống làm mát trung tâm và thông gió hoạt động hết công suất.</p>
-                    </div>
-                    <div className="rounded-lg bg-muted/30 p-2.5">
-                      <p className="font-medium text-foreground">Cao điểm Xuất khẩu Q3 - Q4</p>
-                      <p className="text-muted-foreground text-[11px] mt-0.5">Sản lượng đạt đỉnh giao hàng trước kỳ lễ hội quốc tế; Scope 1 & 2 chiếm 62% tổng năm.</p>
-                    </div>
-                  </div>
                 </section>
               )}
 
@@ -1020,18 +970,19 @@ export default function CarbonInsightsClient({
                 <section className="rounded-xl border border-border bg-card p-5 shadow-xs space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="font-semibold text-foreground">Cường độ phát thải trên Đơn vị Sản lượng & Đối chiếu BAT</h3>
+                      <h3 className="font-semibold text-foreground">Cường độ phát thải trên đơn vị sản lượng</h3>
                       <p className="text-xs text-muted-foreground">
-                        Chuẩn hóa chỉ số kgCO₂e/đơn vị và so sánh với mức Công nghệ Tốt nhất Hiện có (Best Available Techniques)
+                        Tổng phát thải của inventory chia cho sản lượng kỳ bạn nhập (kgCO₂e/đơn vị).
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
                       <label className="text-xs text-muted-foreground">Sản lượng kỳ này:</label>
                       <Input
                         type="number"
-                        min="1"
-                        value={productionVolume}
-                        onChange={(e) => setProductionVolume(Number(e.target.value) || 1)}
+                        min="0"
+                        placeholder="Nhập"
+                        value={productionVolume > 0 ? productionVolume : ""}
+                        onChange={(e) => setProductionVolume(Math.max(0, Number(e.target.value) || 0))}
                         className="h-8 w-24 text-xs font-semibold"
                       />
                       <select
@@ -1047,60 +998,34 @@ export default function CarbonInsightsClient({
                     </div>
                   </div>
 
-                  {/* 3 Benchmark Cards */}
-                  <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="grid gap-4 sm:grid-cols-2">
                     <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
                       <div className="flex items-center justify-between text-xs font-medium text-primary">
-                        <span>Cường độ Hiện tại Doanh nghiệp</span>
+                        <span>Cường độ hiện tại của doanh nghiệp</span>
                         <Target className="h-4 w-4" />
                       </div>
-                      <p className="mt-2 text-2xl font-bold text-foreground">
-                        {intensityData.intensity.toLocaleString("vi-VN")} <span className="text-sm font-normal text-muted-foreground">kgCO₂e / {productionUnit}</span>
-                      </p>
-                      <p className="mt-1 text-[11px] text-muted-foreground">
-                        Tương đương <strong>{intensityData.intensityTons.toLocaleString("vi-VN", { maximumFractionDigits: 3 })}</strong> tCO₂e / {productionUnit}
-                      </p>
+                      {intensityData.hasVolume ?
+                      <>
+                          <p className="mt-2 text-2xl font-bold text-foreground">
+                            {intensityData.intensity.toLocaleString("vi-VN")} <span className="text-sm font-normal text-muted-foreground">kgCO₂e / {productionUnit}</span>
+                          </p>
+                          <p className="mt-1 text-[11px] text-muted-foreground">
+                            Tương đương <strong>{intensityData.intensityTons.toLocaleString("vi-VN", { maximumFractionDigits: 3 })}</strong> tCO₂e / {productionUnit} = tổng phát thải kiểm kê ÷ sản lượng kỳ đã nhập
+                          </p>
+                        </> :
+                      <p className="mt-2 text-sm text-muted-foreground">
+                          Nhập sản lượng kỳ này để tính cường độ phát thải trên đơn vị sản lượng.
+                        </p>
+                      }
                     </div>
 
-                    <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-                      <div className="flex items-center justify-between text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                        <span>Ngưỡng chuẩn BAT Châu Âu / CBAM</span>
-                        <CheckCircle2 className="h-4 w-4" />
-                      </div>
-                      <p className="mt-2 text-2xl font-bold text-foreground">
-                        {intensityData.batBenchmark.toLocaleString("vi-VN")} <span className="text-sm font-normal text-muted-foreground">kgCO₂e / {productionUnit}</span>
-                      </p>
-                      <p className="mt-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
-                        Mục tiêu cận biên tối ưu (Top 10% nhà máy BAT)
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
-                      <div className="flex items-center justify-between text-xs font-medium text-amber-600 dark:text-amber-400">
-                        <span>Trung bình Ngành (QĐ 01/2022/QĐ-TTg)</span>
+                    <div className="rounded-xl border border-border bg-muted/20 p-4">
+                      <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                        <span>Chuẩn BAT / trung bình ngành</span>
                         <Info className="h-4 w-4" />
                       </div>
-                      <p className="mt-2 text-2xl font-bold text-foreground">
-                        {intensityData.sectorAvg.toLocaleString("vi-VN")} <span className="text-sm font-normal text-muted-foreground">kgCO₂e / {productionUnit}</span>
-                      </p>
-                      <p className="mt-1 text-[11px] text-muted-foreground">
-                        Doanh nghiệp đang tốt hơn trung bình ngành ~13%
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Financial Carbon Tax Exposure Calculation */}
-                  <div className="rounded-xl border border-border/80 bg-muted/20 p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-                    <div>
-                      <p className="font-semibold text-foreground">Ước tính Rủi ro Thuế / Hạn ngạch CBAM EU</p>
-                      <p className="text-muted-foreground text-[11px] mt-0.5">
-                        Nếu xuất khẩu sang EU với mức chênh lệch hiện tại so với ngưỡng chuẩn BAT, chi phí chứng chỉ CBAM dự phóng ở mức 85 EUR/tấn:
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-xs text-muted-foreground">Dự phòng chi phí carbon:</span>
-                      <p className="text-lg font-bold text-primary">
-                        ${intensityData.cbamCarbonTaxExposureUsd.toLocaleString("en-US")} USD
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        Chưa có chuẩn BAT hoặc số trung bình ngành đã xác minh cho ngành và đơn vị sản lượng này, nên hệ thống không so sánh. Xem chi phí carbon theo từng mức giá ở trang Điểm nóng → Mô phỏng kịch bản.
                       </p>
                     </div>
                   </div>
@@ -1117,9 +1042,9 @@ export default function CarbonInsightsClient({
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-semibold text-foreground">AI Decarbonization Advisory</h3>
+                          <h3 className="font-semibold text-foreground">Gợi ý giảm phát thải</h3>
                           <Badge variant="outline" className="border-primary/40 text-primary text-[10px]">
-                            Thông minh hóa Thuyết minh 12.09
+                            Theo mẫu · chưa tính riêng cho cơ sở
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground">
@@ -1129,7 +1054,7 @@ export default function CarbonInsightsClient({
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Mô hình tối ưu hóa tự động
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Cần chuyên gia đánh giá trước khi áp dụng
                       </span>
                     </div>
                   </div>
@@ -1181,7 +1106,7 @@ export default function CarbonInsightsClient({
 
                   <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px] text-muted-foreground">
                     <span>
-                      📌 Khuyến nghị căn cứ trên Thuyết minh Mở rộng Đa ngành 12.09, Quyết định 13/2024/QĐ-TTg và Chuẩn mực Best Available Techniques (BAT).
+                      📌 Gợi ý tham khảo theo kỹ thuật tốt nhất hiện có (BAT). Mức giảm và thời gian hoàn vốn là khoảng điển hình, không phải kết quả tính cho cơ sở của bạn.
                     </span>
                     <Link
                       href={routes.toAppPath("/carbon-operations")}
@@ -1425,7 +1350,7 @@ export default function CarbonInsightsClient({
                     className="h-8 text-xs font-medium"
                   >
                     <Sparkles className="mr-1.5 h-3.5 w-3.5 text-amber-500" />
-                    Mô phỏng MACC Khử Carbon (AI)
+                    Mô phỏng MACC (theo mẫu)
                   </Button>
                   <Button
                     type="button"
@@ -1435,7 +1360,7 @@ export default function CarbonInsightsClient({
                     className="h-8 text-xs font-medium"
                   >
                     <Scale className="mr-1.5 h-3.5 w-3.5" />
-                    Stress Test Thuế & CBAM
+                    Mô phỏng giá carbon
                   </Button>
                   <Button
                     type="button"
@@ -1555,10 +1480,10 @@ export default function CarbonInsightsClient({
                     <div className="mt-4 flex flex-wrap items-center gap-2">
                       <span className="text-xs text-muted-foreground mr-1">Kịch bản nhanh:</span>
                       {[
-                        { label: "VN ETS khởi động ($15/t)", price: 15 },
-                        { label: "Thuế carbon cơ sở ($25/t)", price: 25 },
-                        { label: "EU CBAM 2026 ($85/t)", price: 85 },
-                        { label: "Net Zero Tham vọng ($120/t)", price: 120 },
+                        { label: "Thị trường trong nước giai đoạn đầu ($15/t, giả định)", price: 15 },
+                        { label: "Mức cơ sở ($25/t)", price: 25 },
+                        { label: "Gần giá EU ETS ($85/t)", price: 85 },
+                        { label: "Tham vọng cao ($120/t)", price: 120 },
                       ].map((preset) => (
                         <Button
                           key={preset.price}
@@ -1684,20 +1609,20 @@ export default function CarbonInsightsClient({
               {hotspotActiveTab === "stress" && maccSimulation && (
                 <section className="space-y-4">
                   <div className="rounded-xl border border-border bg-card p-5">
-                    <h3 className="font-semibold text-foreground">Stress Testing Gánh nặng Thuế Carbon & Rào cản Biên giới EU CBAM</h3>
+                    <h3 className="font-semibold text-foreground">Mô phỏng chi phí carbon theo mức giá (tham khảo)</h3>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Đo lường tác động tài chính trực tiếp của các cơ chế định giá carbon lên điểm nóng phát thải của doanh nghiệp và giá trị chi phí được bảo vệ nhờ giảm thiểu.
+                      Nhân tổng phát thải của inventory với từng mức giá carbon giả định. Đây không phải nghĩa vụ thuế hay CBAM thực tế; hàng dệt may hiện chưa thuộc danh mục hàng hóa CBAM.
                     </p>
 
                     <div className="mt-4 overflow-x-auto">
                       <table className="w-full text-left text-xs">
                         <thead>
                           <tr className="border-b border-border bg-muted/40 text-muted-foreground">
-                            <th className="py-2.5 px-3">Kịch bản cơ chế định giá</th>
-                            <th className="py-2.5 px-3">Mức giá định giá</th>
-                            <th className="py-2.5 px-3">Thuế hiện trạng (Không làm gì)</th>
-                            <th className="py-2.5 px-3">Thuế sau khi áp dụng MACC</th>
-                            <th className="py-2.5 px-3">Chi phí thuế tiết kiệm được/năm</th>
+                            <th className="py-2.5 px-3">Kịch bản giá</th>
+                            <th className="py-2.5 px-3">Mức giá</th>
+                            <th className="py-2.5 px-3">Chi phí nếu giữ nguyên phát thải</th>
+                            <th className="py-2.5 px-3">Sau mức giảm theo mẫu MACC (giả định)</th>
+                            <th className="py-2.5 px-3">Chênh lệch/năm</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
@@ -1725,7 +1650,7 @@ export default function CarbonInsightsClient({
                     <div className="mt-4 rounded-lg border border-sky-200 bg-sky-50/60 p-3 text-xs text-sky-900 flex items-start gap-2">
                       <Info className="h-4 w-4 text-sky-600 shrink-0 mt-0.5" />
                       <div>
-                        <strong>Khuyến nghị tuân thủ:</strong> Việc chủ động đầu tư vào đòn bẩy khử carbon thu hồi nhiệt và chuyển đổi nhiên liệu sinh học giúp phòng ngừa đến hơn 30% rủi ro nghĩa vụ thuế ETS và chứng chỉ CBAM khi xuất khẩu sang thị trường Châu Âu và Bắc Mỹ.
+                        <strong>Lưu ý:</strong> Mức giảm theo mẫu MACC là tỷ lệ giả định cho các giải pháp phổ biến, chưa dựa trên thiết bị thực tế của cơ sở. Cần đánh giá kỹ thuật trước khi dùng cho quyết định đầu tư.
                       </div>
                     </div>
                   </div>

@@ -662,12 +662,12 @@
     {
       "repo": "FE",
       "path": "components/dashboard/transport/TransportClient.tsx",
-      "sha256": "a8a123763f431295f65db682253ca4117c7ad70ba0742af9dd9337a10863074f"
+      "sha256": "b760b1e8f2a26f76e2cfe62f615a03a5c11646f59fd447915e148564913b5f94"
     },
     {
       "repo": "FE",
       "path": "components/dashboard/transport/TransportLegCard.tsx",
-      "sha256": "ff60eafca29ce1780653467212f8fdeb8b6c09ea9cb208cf936dd1735cc4fa11"
+      "sha256": "44b7100f172d30b991c2a2fb09f399dcbf9cf0a3bb1e386fef91bb3996990c86"
     },
     {
       "repo": "FE",
@@ -1477,7 +1477,7 @@
     {
       "repo": "FE",
       "path": "locales/vi/common.json",
-      "sha256": "e6d06f1969556c38de09a4f87893a907801698316b70aefa2ab8054ee363d439"
+      "sha256": "fb8ff8a2677181ace210be17956998d44ababe0fea0ec87146f89640869a930c"
     },
     {
       "repo": "FE",
@@ -3475,6 +3475,16 @@
       "date": "2026-11-30",
       "reason": "P5 test findings (overview, suppliers, logistics): dashboard SKU total weighted by batch quantity; company recommendations start from the company data with RAG as a bounded add-on; supplier screening labelled rule-based without certificates inferred from names; overdue supplier requests derived from the deadline; supplier carbon intensity auto-computed and checked; logistics market filter, primary mode = longest leg, stored leg factor shown, transshipment labels; legacy unweighted shipment leg CO2e re-weighted (migration 055).",
       "filesUpdated": 10,
+      "filesRemoved": []
+    },
+    {
+      "date": "2026-11-30",
+      "reason": "QA P5/P6: transport hub countries, non-negative leg distance, save needs product, Vietnamese units",
+      "filesUpdated": [
+        "components/dashboard/transport/TransportClient.tsx",
+        "components/dashboard/transport/TransportLegCard.tsx",
+        "locales/vi/common.json"
+      ],
       "filesRemoved": []
     }
   ],

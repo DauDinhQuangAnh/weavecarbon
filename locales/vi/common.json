@@ -2029,14 +2029,15 @@
     "totalDistance": "Tổng quãng đường",
     "totalLegs": "Số chặng",
     "estimatedCO2": "CO₂ ước tính",
-    "highConfidence": "High confidence",
-    "estimate": "Estimate",
+    "highConfidence": "Độ tin cậy cao",
+    "estimate": "Ước tính",
     "breakdown": "Chi tiết theo chặng:",
     "legLabel": "Chặng",
     "saveAndView": "Lưu & Xem lịch sử",
     "carbonNote": "Carbon được tính dựa trên hệ số DEFRA/GHG Protocol",
     "errors": {
-      "loadLogisticsFailed": "Không thể tải dữ liệu logistics."
+      "loadLogisticsFailed": "Không thể tải dữ liệu logistics.",
+      "saveNeedsProduct": "Chưa chọn sản phẩm hoặc lô hàng nên chưa lưu được. Mở trang này từ Sản phẩm hoặc Theo dõi lô hàng để lưu chặng vận chuyển."
     },
     "mapSubject": {
       "product": "sản phẩm {id}",
@@ -2056,9 +2057,9 @@
     "units": {
       "kg": "kg",
       "kgCO2PerKm": "kg CO2/km",
-      "kgCO2PerTonneKm": "kg CO2e/tan.km",
+      "kgCO2PerTonneKm": "kg CO₂e/tấn·km",
       "kgCO2e": "kg CO2e",
-      "kgCO2ePerTonne": "kg CO2e/tan hang"
+      "kgCO2ePerTonne": "kg CO₂e/tấn hàng"
     },
     "unknownLocation": "Không xác định"
   },

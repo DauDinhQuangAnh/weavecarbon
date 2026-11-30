@@ -104,11 +104,11 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
   };
 
   const [showObligationModal, setShowObligationModal] = useState(false);
-  const [diagElectricity, setDiagElectricity] = useState<number>(3800000);
-  const [diagCoal, setDiagCoal] = useState<number>(450);
-  const [diagDiesel, setDiagDiesel] = useState<number>(35000);
+  const [diagElectricity, setDiagElectricity] = useState<number>(0);
+  const [diagCoal, setDiagCoal] = useState<number>(0);
+  const [diagDiesel, setDiagDiesel] = useState<number>(0);
   const [diagGas, setDiagGas] = useState<number>(0);
-  const [diagBiomass, setDiagBiomass] = useState<number>(800);
+  const [diagBiomass, setDiagBiomass] = useState<number>(0);
   const [diagGridFactor, setDiagGridFactor] = useState<number>(0.6766);
   const [obligationResult, setObligationResult] = useState<VnMrvObligationResult | null>(null);
 
@@ -459,7 +459,7 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
       ...prev,
       applicabilityStatus: obligationResult.isMandatoryListed ? "confirmed_listed" : "not_listed",
       listingReference: obligationResult.isMandatoryListed ? "QĐ 13/2024/QĐ-TTg Mục II" : "Dưới ngưỡng 1.000 TOE",
-      rationale: `AI Chẩn đoán: Tổng năng lượng ${obligationResult.totalEnergyToe} TOE, phát thải ${obligationResult.totalEmissionsTco2e} tCO2e. ${obligationResult.classificationVerdict}`,
+      rationale: `Chẩn đoán theo ngưỡng: Tổng năng lượng ${obligationResult.totalEnergyToe} TOE, phát thải ${obligationResult.totalEmissionsTco2e} tCO2e. ${obligationResult.classificationVerdict}`,
     }));
     setShowObligationModal(false);
     toast.success("Đã áp dụng kết quả chẩn đoán nghĩa vụ KNK vào Hồ sơ Case!");
@@ -471,36 +471,21 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
   };
 
   const getFilingGhgSummary = (filing: VnMrvFiling | null, allInventories: CorporateGhgInventory[]) => {
-    if (!filing) {
-      return {
-        scope1Tco2e: 5.36,
-        scope2Tco2e: 51.48,
-        totalTco2e: 56.84,
-        fuelDesc: "5.36 tCO2e (Nhiên liệu cố định & phát điện dự phòng)",
-        fuelEf: "IPCC 2006 / TT 17/2022/TT-BTNMT",
-        elecDesc: "76,086 kWh",
-        elecEf: "0.6766 tCO2/MWh (EVN)",
-        inventoryRef: "GHG-INV-2026-R1",
-        inventoryRev: 2,
-      };
-    }
-
-    const inv = allInventories.find((item) => item.id === filing.corporateInventoryId);
+    const inv = filing ? allInventories.find((item) => item.id === filing.corporateInventoryId) : undefined;
     const scope1Kg = inv?.result?.totals?.scope1KgCo2e;
     const scope2Kg = inv?.result?.totals?.scope2LocationBasedKgCo2e;
     const totalKg = inv?.result?.totals?.grossScope1AndLocationScope2KgCo2e;
+    const toT = (kg: number | null | undefined) =>
+    typeof kg === "number" && Number.isFinite(kg) ? Number((kg / 1000).toFixed(2)) : null;
 
-    const hasRealData = inv != null && (scope1Kg != null || scope2Kg != null);
-
-    const scope1Tco2e = hasRealData && scope1Kg != null
-      ? Number((scope1Kg / 1000).toFixed(2))
-      : 5.36;
-    const scope2Tco2e = hasRealData && scope2Kg != null
-      ? Number((scope2Kg / 1000).toFixed(2))
-      : 51.48;
-    const totalTco2e = hasRealData && totalKg != null
-      ? Number((totalKg / 1000).toFixed(2))
-      : Number((scope1Tco2e + scope2Tco2e).toFixed(2));
+    // No sample numbers: without a linked inventory every figure stays empty.
+    const scope1Tco2e = toT(scope1Kg);
+    const scope2Tco2e = toT(scope2Kg);
+    const totalTco2e =
+    toT(totalKg) ?? (
+    scope1Tco2e != null || scope2Tco2e != null ?
+    Number(((scope1Tco2e || 0) + (scope2Tco2e || 0)).toFixed(2)) :
+    null);
 
     interface ActivityItem {
       scope?: string;
@@ -512,24 +497,24 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
       factorUnit?: string;
     }
 
-    const fuelActivities = ((inv?.activitySnapshot || []) as ActivityItem[]).filter((a) => a.scope === "scope1");
-    const fuelDesc = fuelActivities.length > 0
-      ? fuelActivities.map((a) => `${Number(a.activityValue || 0).toLocaleString("vi-VN")} ${a.activityUnit || "L"} (${a.fuelType || a.category || "Nhiên liệu"})`).join(" + ")
-      : `${scope1Tco2e.toLocaleString("vi-VN")} tCO2e (Nhiên liệu cố định lò hơi & phát điện diesel)`;
-    const fuelEf = fuelActivities.length > 0 && fuelActivities[0].emissionFactor
-      ? `${fuelActivities[0].emissionFactor} ${fuelActivities[0].factorUnit || "kg CO2e/đơn vị"}`
-      : "IPCC 2006 / TT 17/2022/TT-BTNMT";
+    const activities = (inv?.activitySnapshot || []) as ActivityItem[];
+    const fuelActivities = activities.filter((a) => a.scope === "scope1");
+    const fuelDesc = fuelActivities.length > 0 ?
+    fuelActivities.map((a) => `${Number(a.activityValue || 0).toLocaleString("vi-VN")} ${a.activityUnit || "L"} (${a.fuelType || a.category || "Nhiên liệu"})`).join(" + ") :
+    "Chưa có dữ liệu";
+    const fuelEf = fuelActivities.length > 0 && fuelActivities[0].emissionFactor ?
+    `${fuelActivities[0].emissionFactor} ${fuelActivities[0].factorUnit || "kg CO2e/đơn vị"}` :
+    "—";
 
-    const elecActivities = ((inv?.activitySnapshot || []) as ActivityItem[]).filter((a) => a.scope === "scope2");
+    const elecActivities = activities.filter((a) => a.scope === "scope2");
     const elecTotalKwh = elecActivities.reduce((sum, a) => sum + (Number(a.activityValue) || 0), 0);
-    const elecDesc = elecTotalKwh > 0
-      ? `${elecTotalKwh.toLocaleString("vi-VN")} kWh`
-      : `${(scope2Tco2e / 0.6766 * 1000).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")} kWh`;
-    const elecEf = elecActivities.length > 0 && elecActivities[0].emissionFactor
-      ? `${elecActivities[0].emissionFactor} ${elecActivities[0].factorUnit || "kg CO2e/kWh"}`
-      : "0.6766 tCO2/MWh (EVN)";
+    const elecDesc = elecTotalKwh > 0 ? `${elecTotalKwh.toLocaleString("vi-VN")} kWh` : "Chưa có dữ liệu";
+    const elecEf = elecActivities.length > 0 && elecActivities[0].emissionFactor ?
+    `${elecActivities[0].emissionFactor} ${elecActivities[0].factorUnit || "kg CO2e/kWh"}` :
+    "—";
 
     return {
+      hasData: totalTco2e != null,
       scope1Tco2e,
       scope2Tco2e,
       totalTco2e,
@@ -537,10 +522,15 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
       fuelEf,
       elecDesc,
       elecEf,
-      inventoryRef: inv?.inventoryReference || "GHG-INV-2026-R1",
-      inventoryRev: inv?.revision ?? 2,
+      inventoryRef: inv?.inventoryReference || "Chưa liên kết inventory",
+      inventoryRev: inv?.revision ?? null
     };
   };
+
+  const formatTco2e = (value: number | null, locale = "vi-VN") =>
+  value == null ?
+  "Chưa có dữ liệu" :
+  value.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
   const handleExportMau06 = () => {
     if (!selectedFilingForMau06) return;
@@ -553,24 +543,27 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
       template: "MẪU SỐ 06 - BÁO CÁO KIỂM KÊ KHÍ NHÀ KÍNH CẤP CƠ SỞ",
       legalReference: "Thông tư số 17/2022/TT-BTNMT & Thông tư số 38/2023/TT-BCT",
       facility: {
-        name: fac?.name || "Cơ sở sản xuất công nghiệp",
-        code: fac?.facilityReference || "FAC-VN-001",
-        address: "Khu công nghiệp VSIP, Tỉnh Bình Dương, Việt Nam",
+        name: fac?.name || "Chưa chọn cơ sở",
+        code: fac?.facilityReference || "—",
+        address: "Chưa khai báo — cần bổ sung trước khi nộp",
         sector: c?.sector || "Công Thương (industry_trade)",
       },
       reportingPeriod: `${c?.reportingYear || 2026} (Kỳ kiểm kê 02 năm)`,
       methodology: p?.planReference ? `Kế hoạch ${p.planReference}: Hệ số phát thải IPCC 2006 / MoNRE` : "Phương pháp tính toán theo hệ số phát thải IPCC 2006 / MoNRE",
       scopeBreakdown: {
-        scope1_combustion: `${ghg.scope1Tco2e.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 2 })} tCO2e (${ghg.fuelDesc})`,
-        scope2_grid_electricity: `${ghg.scope2Tco2e.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 2 })} tCO2e (EF = ${ghg.elecEf})`,
-        total_emissions: `${ghg.totalTco2e.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 2 })} tCO2e`,
+        scope1_combustion: ghg.scope1Tco2e == null ? "Chưa có dữ liệu" : `${formatTco2e(ghg.scope1Tco2e, "en-US")} tCO2e (${ghg.fuelDesc})`,
+        scope2_grid_electricity: ghg.scope2Tco2e == null ? "Chưa có dữ liệu" : `${formatTco2e(ghg.scope2Tco2e, "en-US")} tCO2e (EF = ${ghg.elecEf})`,
+        total_emissions: ghg.totalTco2e == null ? "Chưa có dữ liệu" : `${formatTco2e(ghg.totalTco2e, "en-US")} tCO2e`,
         inventoryReference: ghg.inventoryRef,
         inventoryRevision: ghg.inventoryRev,
       },
-      uncertaintyAssessment: "Cấp độ 2 (Độ không đảm bảo ước tính ± 4.2% theo ISO 14064-1)",
-      qaqcPlan: "Kiểm định công tơ điện lực EVN 24 tháng/lần, phiếu cân nhiên liệu đối soát kế toán.",
+      uncertaintyAssessment: p?.uncertaintyPlan?.description?.trim() || (p?.planReference ? `Chưa ghi trong kế hoạch ${p.planReference}` : "Chưa có kế hoạch đo lường"),
+      qaqcPlan: p?.qaqcPlan?.description?.trim() || (p?.planReference ? `Chưa ghi trong kế hoạch ${p.planReference}` : "Chưa có kế hoạch đo lường"),
       submissionAuthority: "Sở Tài nguyên và Môi trường / Bộ Công Thương",
-      cryptographicSignatureSha256: selectedFilingForMau06.payloadSha256,
+      documentStatus: "BẢN NHÁP NỘI BỘ — chưa nộp cơ quan nhà nước, chưa thẩm tra",
+      readinessStatus: selectedFilingForMau06.readinessStatus,
+      blockers: selectedFilingForMau06.blockers,
+      payloadSha256: selectedFilingForMau06.payloadSha256,
       generatedDate: new Date().toISOString(),
     };
 
@@ -650,13 +643,14 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    handleCalculateObligation();
+                    // Open empty: the verdict appears only after the user's own figures are calculated.
+                    setObligationResult(null);
                     setShowObligationModal(true);
                   }}
                   className="h-8 border-emerald-300 bg-emerald-50 text-xs font-medium text-emerald-900 hover:bg-emerald-100 flex items-center gap-1.5 transition-colors"
                 >
                   <Calculator className="h-3.5 w-3.5 text-emerald-600" />
-                  AI Tính Ngưỡng Bắt buộc (QĐ 13)
+                  Tính ngưỡng bắt buộc (QĐ 13)
                 </Button>
 
                 <DataEntryScanTrigger
@@ -1122,10 +1116,10 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
           <DialogHeader>
             <DialogTitle className="text-base font-bold flex items-center gap-2 text-slate-900">
               <Calculator className="h-5 w-5 text-emerald-600" />
-              AI Chẩn đoán Nghĩa vụ Kiểm kê KNK Quốc gia (QĐ 13/2024 & QĐ 42/2026)
+              Chẩn đoán nghĩa vụ kiểm kê KNK (QĐ 13/2024 & QĐ 42/2026)
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-600">
-              Nhập số liệu tiêu thụ năng lượng hàng năm để AI đánh giá cơ sở có vượt ngưỡng 1.000 TOE hoặc 3.000 tCO2e hay không.
+              Nhập số liệu tiêu thụ năng lượng hàng năm của cơ sở để tính theo công thức xem cơ sở có vượt ngưỡng 1.000 TOE hoặc 3.000 tCO2e hay không.
             </DialogDescription>
           </DialogHeader>
 
@@ -1292,13 +1286,13 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
                     <strong>Cơ quan tiếp nhận:</strong> Sở Tài nguyên và Môi trường / Bộ Công Thương
                   </span>
                   <Badge variant="outline" className="text-emerald-700 border-emerald-300 bg-emerald-50 text-[10px]">
-                    KỲ KIỂM KÊ 2026
+                    KỲ KIỂM KÊ {cases.find((c) => c.id === selectedFilingForMau06.caseId)?.reportingYear ?? "—"}
                   </Badge>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600 pt-1 border-t border-slate-200">
                   <p>
                     <strong>Mã hồ sơ:</strong>{" "}
-                    {cases.find((c) => c.id === selectedFilingForMau06.caseId)?.caseReference || "MRV-CASE-2026"}
+                    {cases.find((c) => c.id === selectedFilingForMau06.caseId)?.caseReference || "—"}
                   </p>
                   <p>
                     <strong>Cơ sở:</strong>{" "}
@@ -1306,17 +1300,17 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
                       (f) =>
                         f.id ===
                         cases.find((c) => c.id === selectedFilingForMau06.caseId)?.facilityRevisionId
-                    )?.name || "Nhà máy thép Hải Phòng"}
+                    )?.name || "Chưa chọn cơ sở"}
                   </p>
                   <p>
                     <strong>Lĩnh vực:</strong> Công Thương (industry_trade)
                   </p>
                   <p>
-                    <strong>Chữ ký mật mã:</strong>{" "}
+                    <strong>Mã băm hồ sơ (SHA-256):</strong>{" "}
                     <span className="font-mono text-[10px]">
                       {selectedFilingForMau06.payloadSha256
                         ? `${selectedFilingForMau06.payloadSha256.slice(0, 16)}...`
-                        : "SHA-256 Verified"}
+                        : "Chưa có mã băm"}
                     </span>
                   </p>
                 </div>
@@ -1342,7 +1336,7 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
                           <td className="p-2.5">{ghg.fuelDesc}</td>
                           <td className="p-2.5 font-mono">{ghg.fuelEf}</td>
                           <td className="p-2.5 text-right font-mono font-semibold">
-                            {ghg.scope1Tco2e.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 2 })}
+                            {formatTco2e(ghg.scope1Tco2e)}
                           </td>
                         </tr>
                         <tr>
@@ -1350,7 +1344,7 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
                           <td className="p-2.5">{ghg.elecDesc}</td>
                           <td className="p-2.5 font-mono">{ghg.elecEf}</td>
                           <td className="p-2.5 text-right font-mono font-semibold">
-                            {ghg.scope2Tco2e.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 2 })}
+                            {formatTco2e(ghg.scope2Tco2e)}
                           </td>
                         </tr>
                         <tr className="bg-emerald-50/60 font-bold text-emerald-900">
@@ -1358,7 +1352,7 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
                             TỔNG LƯỢNG PHÁT THẢI KHÍ NHÀ KÍNH CƠ SỞ (Scope 1 + Scope 2)
                           </td>
                           <td className="p-2.5 text-right font-mono text-sm">
-                            {ghg.totalTco2e.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 2 })} tCO2e
+                            {formatTco2e(ghg.totalTco2e)}{ghg.totalTco2e == null ? "" : " tCO2e"}
                           </td>
                         </tr>
                       </tbody>
@@ -1368,7 +1362,7 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
               })()}
 
               <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
-                Biểu mẫu này đã tích hợp đầy đủ kế hoạch đo đạc giám sát và kết quả đánh giá chất lượng dữ liệu DQL. Khi tải về, tệp JSON/bản in sẽ chứa mã hash SHA-256 bảo đảm tính bất biến trước cơ quan kiểm toán nhà nước.
+                Bản xem trước nội bộ dựng từ hồ sơ áp dụng, kế hoạch đo lường và inventory đã chọn. Mã SHA-256 giúp đối chiếu nội dung không bị thay đổi; đây không phải chữ ký số, chưa được thẩm tra và chưa phải hồ sơ đã nộp.
               </div>
             </div>
           )}

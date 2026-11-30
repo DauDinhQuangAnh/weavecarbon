@@ -229,7 +229,9 @@ location: TransportLeg["origin"] | TransportLeg["destination"])
   filter(Boolean);
 
   const city = parts[0] || "";
-  const country = parts.length > 1 ? parts[parts.length - 1] : "Vietnam";
+  // A hub name such as "Port of Rotterdam" carries no country; leave it empty
+  // so it can be inferred from the shipment instead of defaulting to Vietnam.
+  const country = parts.length > 1 ? parts[parts.length - 1] : "";
 
   return {
     ...createEmptyAddress(),
@@ -389,7 +391,7 @@ product: ProductRecord | null) =>
     product ? toProductAddress(product.destinationAddress) : createEmptyAddress()
   );
 
-  return legs.map((leg, index) => {
+  const withEnds = legs.map((leg, index) => {
     const isFirst = index === 0;
     const isLast = index === legs.length - 1;
     return {
@@ -400,6 +402,48 @@ product: ProductRecord | null) =>
       leg.destination
     };
   });
+
+  const inferCountry = (address: AddressData) =>
+  address.country.trim() ?
+  address :
+  { ...address, country: inferHubCountry(address, originFallback, destinationFallback) };
+
+  return withEnds.map((leg) => ({
+    ...leg,
+    origin: inferCountry(leg.origin),
+    destination: inferCountry(leg.destination)
+  }));
+};
+
+const HUB_COUNTRY_RADIUS_KM = 150;
+
+const coordinateDistanceKm = (a: AddressData, b: AddressData) => {
+  const lat1 = Number(a.lat);
+  const lng1 = Number(a.lng);
+  const lat2 = Number(b.lat);
+  const lng2 = Number(b.lng);
+  if (![lat1, lng1, lat2, lng2].every(Number.isFinite) || !a.lat || !b.lat) return Infinity;
+  const toRad = (deg: number) => deg * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const h =
+  Math.sin(dLat / 2) ** 2 +
+  Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+};
+
+// Ports and transit hubs near the shipment origin/destination take that
+// country; hubs elsewhere stay blank rather than showing a wrong country.
+export const inferHubCountry = (
+address: AddressData,
+origin: AddressData,
+destination: AddressData)
+: string => {
+  const toOrigin = coordinateDistanceKm(address, origin);
+  const toDestination = coordinateDistanceKm(address, destination);
+  if (toOrigin <= HUB_COUNTRY_RADIUS_KM && toOrigin <= toDestination) return origin.country;
+  if (toDestination <= HUB_COUNTRY_RADIUS_KM) return destination.country;
+  return "";
 };
 
 interface ShipmentLookupInput {
@@ -930,6 +974,11 @@ const updateLeg = (
   field: keyof LegInput,
   value: string | AddressData) =>
   {
+    // Distances cannot be negative: ignore a leading minus instead of
+    // producing negative CO2e.
+    if (field === "distanceKm" && typeof value === "string" && value.trim().startsWith("-")) {
+      return;
+    }
     setRoadRouteFailureByLegId((current) => {
       if (!current[id]) return current;
       const next = { ...current };
@@ -967,7 +1016,7 @@ const updateLeg = (
     ) {
       return Math.max(0, leg.co2Kg / batchMassTonne);
     }
-    const distance = parseFloat(leg.distanceKm) || 0;
+    const distance = Math.max(0, parseFloat(leg.distanceKm) || 0);
     const factor = EMISSION_FACTORS[leg.mode] || 0;
     return distance * factor;
   }, [batchMassTonne]);
@@ -990,7 +1039,7 @@ const updateLeg = (
   const totalDistance = useMemo(
     () =>
     legs.reduce(
-      (sum, leg) => sum + (parseFloat(leg.distanceKm) || 0),
+      (sum, leg) => sum + (Math.max(0, parseFloat(leg.distanceKm) || 0)),
       0
     ),
     [legs]
@@ -1018,7 +1067,7 @@ const updateLeg = (
         return null;
       }
 
-      const distance = parseFloat(leg.distanceKm) || 0;
+      const distance = Math.max(0, parseFloat(leg.distanceKm) || 0);
       const co2Kg = calculateLegCO2(leg);
       const emissionFactor =
       distance > 0 && co2Kg > 0 ?
@@ -1054,7 +1103,9 @@ const updateLeg = (
 
   const handleSubmit = async () => {
     if (!productId) {
-      router.push("/calculation-history");
+      // Nothing to attach the legs to: say so instead of jumping to the
+      // history page as if the save had worked.
+      toast.warning(t("errors.saveNeedsProduct"));
       return;
     }
     if (!canSave) {

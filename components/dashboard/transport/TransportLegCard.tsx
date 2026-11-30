@@ -164,8 +164,14 @@ const TransportLegCard: React.FC<TransportLegCardProps> = ({
           <Label>{t("distance")}</Label>
           <Input
             type="number"
+            min={0}
+            step="any"
+            inputMode="decimal"
             placeholder={t("distancePlaceholder")}
             value={leg.distanceKm}
+            onKeyDown={(e) => {
+              if (["-", "+", "e", "E"].includes(e.key)) e.preventDefault();
+            }}
             onChange={(e) => onUpdate(leg.id, "distanceKm", e.target.value)}
             className="mt-1 bg-background border border-foreground/10" />
 
