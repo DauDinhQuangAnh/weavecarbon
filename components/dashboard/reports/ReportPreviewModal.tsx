@@ -390,7 +390,7 @@ const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({ open, onOpenCha
                           <span className="text-slate-500">Tên cơ sở:</span> {payload.facility.name}
                         </p>
                         <p>
-                          <span className="text-slate-500">Mã HS:</span> {payload.sku.cnCode}
+                          <span className="text-slate-500">Mã HS:</span> {payload.sku.cnCode || "Chưa khai báo"}
                         </p>
                         <p className="font-semibold text-red-700">
                           Cảnh báo: {gapRow ? "CẢNH BÁO ĐỎ: KHUYẾT SCOPE 3" : payload.dataGaps?.length ? "Còn thiếu dữ liệu" : "Không có red flag"}

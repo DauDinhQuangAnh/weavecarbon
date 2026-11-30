@@ -459,7 +459,7 @@ export function simulateClimatePhysicalHazards(
       name: "Tường ngăn triều cường & hệ thống bơm chống ngập nội bộ",
       description: "Gia cố ngưỡng cửa kho vật tư và lắp máy bơm chìm tự động ứng phó triều cường và mưa cực đoan.",
       estimatedCostTier: "Trung bình",
-      implementationTimeline: "Quý 1–2 / 2026",
+      implementationTimeline: "Trong 6 tháng tới",
     },
     {
       name: "Sơn phản xạ nhiệt Cool-Roof và thông gió tự nhiên nhà xưởng",
@@ -471,7 +471,7 @@ export function simulateClimatePhysicalHazards(
       name: "Bể thu gom nước mưa và hệ thống tuần hoàn nước làm mát công nghệ",
       description: "Đảm bảo nguồn nước hoạt động tối thiểu 14 ngày khi xảy ra hạn hán hoặc xâm nhập mặn.",
       estimatedCostTier: "Cao",
-      implementationTimeline: "Lộ trình 2026–2027",
+      implementationTimeline: "Trong 12–18 tháng tới",
     },
     {
       name: "Bảo hiểm gián đoạn kinh doanh do thiên tai & rủi ro khí hậu (TCFD Pilar 3)",
@@ -506,9 +506,9 @@ export function simulateClimatePhysicalHazards(
   const tcfdRecommendations = [
     {
       measure: "Tường ngăn triều cường & trạm bơm thoát nước tự động",
-      justification: "Bảo vệ nguyên liệu, nông sản và thành phẩm trong kho khỏi nguy cơ ẩm mốc, hư hỏng khi mưa lớn cục bộ.",
+      justification: "Bảo vệ nguyên liệu và thành phẩm trong kho khỏi nguy cơ ẩm mốc, hư hỏng khi mưa lớn cục bộ.",
       estimatedCostUsd: "$12,000 – $25,000",
-      timeframe: "Quý 1–2 / 2026",
+      timeframe: "Trong 6 tháng tới",
     },
     {
       measure: "Sơn mái phản xạ nhiệt bức xạ mặt trời (Cool-Roof Coating)",
@@ -520,7 +520,7 @@ export function simulateClimatePhysicalHazards(
       measure: "Bể thu gom tuần hoàn nước mưa và tái sử dụng phụ trợ",
       justification: "Đảm bảo nguồn nước hoạt động tối thiểu 14 ngày khi xảy ra hạn hán kéo dài hoặc nhiễm mặn nguồn nước thô.",
       estimatedCostUsd: "$30,000 – $50,000",
-      timeframe: "Lộ trình 2026–2027",
+      timeframe: "Trong 12–18 tháng tới",
     },
     {
       measure: "Bảo hiểm gián đoạn chuỗi cung ứng do thiên tai cực đoan",

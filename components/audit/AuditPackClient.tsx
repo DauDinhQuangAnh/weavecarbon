@@ -395,7 +395,7 @@ export default function AuditPackClient() {
                   {auditSku.name || "Sản phẩm"} ({auditSku.sku})
                 </h1>
                 <p className="mt-1 text-xs text-emerald-100/90">
-                  Cơ sở sản xuất: {auditSku.factory} • Địa chỉ: {auditSku.factoryAddress} • Mã HS: {auditSku.cnCode}
+                  Cơ sở sản xuất: {auditSku.factory} • Địa chỉ: {auditSku.factoryAddress} • Mã HS: {auditSku.cnCode || "Chưa khai báo"}
                 </p>
               </div>
               <div className="flex flex-col items-end gap-1">
@@ -448,9 +448,9 @@ export default function AuditPackClient() {
               </div>
 
               <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-4">
-                <span className="text-xs font-semibold text-slate-600">Năng lượng & Điện (Scope 2)</span>
+                <span className="text-xs font-semibold text-slate-600">Sản xuất & năng lượng</span>
                 <p className="mt-1 text-2xl font-bold text-slate-900">
-                  {formatNum(auditPayload.totals.energy)}
+                  {formatNum((Number(auditPayload.totals.scope1) || 0) + (Number(auditPayload.totals.energy) || 0))}
                 </p>
                 <p className="text-xs text-slate-500">kg CO₂e/đơn vị</p>
               </div>

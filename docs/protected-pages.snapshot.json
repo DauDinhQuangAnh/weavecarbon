@@ -22,7 +22,7 @@
     {
       "repo": "FE",
       "path": "app/(dashboard)/audit-trail/page.tsx",
-      "sha256": "960d9f3adb42c758932c417830771b162f5f68590d46e34152a2c041a262b1f0"
+      "sha256": "1fdb53a97dbe4ddaab9b66b6da0bdbd62fe5ea1810dd3ecd048135cc59a0eb50"
     },
     {
       "repo": "FE",
@@ -637,7 +637,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/reports/ReportPreviewModal.tsx",
-      "sha256": "0e5e85bb45fc2cb0244f0c43a06076395b11147f28478b9f895e1cac05ca7f71"
+      "sha256": "54cb750abc6e4c5f93d5d84b739a4d77ddd5c2f46a73ad0a8a945a2f882a93bb"
     },
     {
       "repo": "FE",
@@ -1447,7 +1447,7 @@
     {
       "repo": "FE",
       "path": "lib/weave-v2/productReportAdapter.ts",
-      "sha256": "b5195dcd89f020191446c8afcf587b5c1538c79b55dc183a459e97fa688daca0"
+      "sha256": "7fcd72c60ffe5410fef0e7e4d22969bee5db1765d3061351c61d9f033543c6c3"
     },
     {
       "repo": "FE",
@@ -2017,7 +2017,7 @@
     {
       "repo": "BE",
       "path": "src/modules/products/routes.js",
-      "sha256": "4d28c2ef912f86daff2c1d54e7dffa24d566b1efa56ed35cf6a1520b07f02f6c"
+      "sha256": "d0f2754016a7eb45b53e49fb0c31286e2b3e212cf2cc34cbd9cb5958c49926c4"
     },
     {
       "repo": "BE",
@@ -3217,7 +3217,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/export/ExportPortal.tsx",
-      "sha256": "48c6b67fd651c66e120d3e18d563ab5bc199510d9d1ec2256864dd172feed3fc"
+      "sha256": "93ce762154c1ddda7d4c29901387037b082361f5f86366d32d5dcf6f563d92e8"
     },
     {
       "repo": "FE",
@@ -3484,6 +3484,18 @@
         "components/dashboard/transport/TransportClient.tsx",
         "components/dashboard/transport/TransportLegCard.tsx",
         "locales/vi/common.json"
+      ],
+      "filesRemoved": []
+    },
+    {
+      "date": "2026-11-30",
+      "reason": "QA P6: audit trail labels and product before/after, no default HS code or factory name in reports/export",
+      "filesUpdated": [
+        "app/(dashboard)/audit-trail/page.tsx",
+        "components/dashboard/reports/ReportPreviewModal.tsx",
+        "lib/weave-v2/productReportAdapter.ts",
+        "src/modules/products/routes.js",
+        "components/dashboard/export/ExportPortal.tsx"
       ],
       "filesRemoved": []
     }

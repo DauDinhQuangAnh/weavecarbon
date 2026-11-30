@@ -1025,7 +1025,7 @@ export default function CarbonInsightsClient({
                         <Info className="h-4 w-4" />
                       </div>
                       <p className="mt-2 text-sm text-muted-foreground">
-                        Chưa có chuẩn BAT hoặc số trung bình ngành đã xác minh cho ngành và đơn vị sản lượng này, nên hệ thống không so sánh. Xem chi phí carbon theo từng mức giá ở trang Điểm nóng → Mô phỏng kịch bản.
+                        Chưa có chuẩn BAT hoặc số trung bình ngành đã xác minh cho ngành và đơn vị sản lượng này, nên hệ thống không so sánh. Xem chi phí carbon theo từng mức giá ở trang Điểm nóng → Mô phỏng giá carbon.
                       </p>
                     </div>
                   </div>

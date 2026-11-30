@@ -62,6 +62,42 @@ const ACTION_LABEL: Record<string, string> = {
   // Reports
   'report.generated': 'Tạo báo cáo',
   'report.downloaded': 'Tải xuống báo cáo',
+  'data_gap.deleted': 'Xóa gap',
+  // Evidence & activity data
+  'document.deleted': 'Xóa chứng từ',
+  'evidence.ai_extraction_reviewed': 'Duyệt trường AI/OCR trích xuất',
+  'evidence.ai_activity_candidate_created': 'Tạo dữ liệu hoạt động đề xuất từ chứng từ',
+  'activity.promoted_from_ai_review': 'Đưa dữ liệu đề xuất đã duyệt vào hoạt động',
+  'activity.review_created': 'Duyệt dữ liệu hoạt động',
+  'activity.record_created': 'Ghi dữ liệu hoạt động',
+  'facility.revision_created': 'Lưu cơ sở',
+  'process.revision_created': 'Lưu công đoạn',
+  'measurement_point.revision_created': 'Lưu điểm đo',
+  'meter_hierarchy.revision_created': 'Lưu sơ đồ công tơ',
+  'meter_reconciliation.snapshot_created': 'Đối soát công tơ',
+  'rule.revision_created': 'Lưu quy tắc phân bổ',
+  'run.created': 'Chạy phân bổ',
+  // Data quality & factors
+  'dql.assessment_created': 'Đánh giá chất lượng dữ liệu (DQL)',
+  'factor.proposal_created': 'Đề xuất hệ số phát thải',
+  'factor.review_created': 'Duyệt hệ số phát thải',
+  'pilot.snapshot_created': 'Tạo snapshot thí điểm ngành',
+  // Supplier network
+  'supplier_profile.revision_created': 'Lưu hồ sơ nhà cung ứng',
+  'supplier_site.revision_created': 'Lưu địa điểm nhà cung ứng',
+  'supplier_relationship.revision_created': 'Lưu quan hệ nhà cung ứng',
+  'supplier_climate.assessment_created': 'Đánh giá khí hậu nhà cung ứng',
+  'criticality_carbon.snapshot_created': 'Lưu cơ sở carbon nhà cung ứng',
+  'criticality_model.revision_created': 'Lưu mô hình trọng số',
+  'criticality.snapshot_created': 'Tính snapshot ưu tiên',
+  // Climate risk, inventory, MRV, exports
+  'location.revision_created': 'Lưu vị trí cơ sở',
+  'assessment.created': 'Lưu đánh giá hiểm họa',
+  'inventory.revision_created': 'Tạo inventory GHG',
+  'case.revision_created': 'Tạo hồ sơ áp dụng MRV',
+  'measurement_plan.revision_created': 'Tạo kế hoạch đo lường MRV',
+  'filing.snapshot_created': 'Tạo snapshot hồ sơ MRV',
+  'dpp.prototype_created': 'Tạo bản thử hộ chiếu số (DPP)',
   // System
   'demo.seeded': 'Seed dữ liệu demo',
 };

@@ -51,7 +51,7 @@ const asPositive = (value: unknown, fallback: number) => {
 const normalizeHsCode = (product: ProductRecord) => String(product.cnCode || product.hsCode || "").trim();
 
 export const getProductFacility = (product: ProductRecord) => ({
-  name: product.facility || product.manufacturingLocation || "Nhà máy may mặc Việt Nam",
+  name: product.facility || product.manufacturingLocation || "Chưa khai báo cơ sở sản xuất",
   address: product.originAddress?.city
     ? `${product.originAddress.street ? product.originAddress.street + ", " : ""}${product.originAddress.city}, ${product.originAddress.country || "Việt Nam"}`
     : product.manufacturingLocation || "Việt Nam",
@@ -257,11 +257,11 @@ export const productToDemoSkuV2 = (product: ProductRecord, evidence: EvidenceDoc
     id: product.id,
     sku: product.productCode || product.id,
     name: product.productName || "Sản phẩm dệt may",
-    cnCode: normalizeHsCode(product) || "62052000",
+    cnCode: normalizeHsCode(product),
     routeCode: product.poContractId || `TX-${(product.productCode || "01").slice(-6)}`,
     units: quantity,
     weightKgPerUnit,
-    factory: product.facility || product.manufacturingLocation || "Nhà máy may mặc Việt Nam",
+    factory: product.facility || product.manufacturingLocation || "Chưa khai báo cơ sở sản xuất",
     factoryAddress: product.originAddress?.city
       ? `${product.originAddress.street ? product.originAddress.street + ", " : ""}${product.originAddress.city}, ${product.originAddress.country || "Việt Nam"}`
       : product.manufacturingLocation || "Việt Nam",

@@ -339,10 +339,16 @@ export default function ClimateRiskClient({ demo = false }: { demo?: boolean }) 
   const runAiSimulation = () => {
     const targetFacility = facilities.find((f) => f.id === aiSelectedFacilityId) || facilities[0];
     if (!targetFacility) return;
-    setAiSimulating(true);
     const facLoc = locations.find((l) => l.facilityRevisionId === targetFacility.id);
-    const lat = facLoc?.latitude || 10.8231;
-    const lon = facLoc?.longitude || 106.6297;
+    if (!facLoc || !Number.isFinite(facLoc.latitude) || !Number.isFinite(facLoc.longitude)) {
+      // Never estimate for a made-up location.
+      setError("Chưa có vị trí đã lưu cho cơ sở này. Lưu phiên bản vị trí ở mục 1 trước khi chạy ước tính.");
+      return;
+    }
+    setError(null);
+    setAiSimulating(true);
+    const lat = facLoc.latitude;
+    const lon = facLoc.longitude;
     const result = simulateClimatePhysicalHazards(
       { id: targetFacility.id, name: targetFacility.name, latitude: lat, longitude: lon },
       aiScenario
@@ -360,56 +366,40 @@ export default function ClimateRiskClient({ demo = false }: { demo?: boolean }) 
         name: "Số ngày nắng nóng cực đoan (Tmax > 35°C)",
         value: aiHazardSimulation.projectedMetrics.extremeHeatDaysPerYear,
         unit: "ngày/năm",
-        model: "EC-Earth3-Veg",
-        grid: "GRID-CMIP6-ERA5-HEAT-01",
       },
       extreme_rainfall: {
         name: "Lượng mưa cực đoan ngày lớn nhất (Rx1day)",
         value: aiHazardSimulation.projectedMetrics.maxDailyRainfallMm,
         unit: "mm/ngày",
-        model: "MPI-ESM1-2-HR",
-        grid: "GRID-CMIP6-RAIN-02",
       },
       drought: {
         name: "Chuỗi ngày khô hạn liên tục (CDD)",
         value: aiHazardSimulation.projectedMetrics.consecutiveDryDays,
         unit: "ngày",
-        model: "MIROC6",
-        grid: "GRID-CMIP6-DROUGHT-03",
       },
     }[hazardType];
 
     const targetFacility = facilities.find((f) => f.id === aiSelectedFacilityId) || facilities[0];
     const targetLoc = locations.find((l) => l.facilityRevisionId === targetFacility?.id) || locations[0];
 
+    // Only the screening estimate itself is copied. Source, dataset, grid and
+    // model stay for the user to fill from the real dataset they use.
     setAssessmentForm((prev) => ({
       ...prev,
       facilityRevisionId: targetFacility?.id || prev.facilityRevisionId,
       locationRevisionId: targetLoc?.id || prev.locationRevisionId,
       hazardType,
       scenarioKind: aiScenario === "historical" ? "historical" : "projection",
-      scenarioReference: `CMIP6-${aiScenario}-2040`,
-      horizonStart: "2026",
-      horizonEnd: "2040",
-      sourceKind: aiScenario === "historical" ? "ERA5_LAND" : "CMIP6",
-      sourceUrl: "https://cds.climate.copernicus.eu",
-      datasetIdentifier: `cmip6-${hazardType}-projection`,
-      datasetVersion: "v2.1",
-      spatialResolution: "0.25 deg",
-      temporalResolution: "daily",
-      gridReference: metricInfo.grid,
-      spatialMatchNotes: "Ghép tọa độ cơ sở vào lưới CMIP6 khu vực",
-      modelName: metricInfo.model,
       scenarioName: aiScenario,
+      sourceKind: "OTHER",
       hazardMetric: metricInfo.name,
       metricValue: String(metricInfo.value),
       metricUnit: metricInfo.unit,
-      uncertaintyNotes: "Sai số mô hình CMIP6 ±15% hiệu chỉnh theo chuẩn WMO",
+      uncertaintyNotes: "Ước tính sơ bộ theo vùng khí hậu và hệ số kịch bản, không phải số liệu trích từ CMIP6/ERA5. Cần thay bằng số liệu từ bộ dữ liệu thật trước khi dùng.",
       exposureRating: String(aiHazardSimulation.exposureScore),
       vulnerabilityRating: String(aiHazardSimulation.vulnerabilityScore),
-      businessDependencyPercent: "60",
       priorityBand: aiHazardSimulation.priorityBand,
-      ratingRationale: `Đánh giá AI CMIP6 (${aiScenario}): ${aiHazardSimulation.overallRiskRationale}`,
+      ratingRationale: `Ước tính sơ bộ theo vùng (${aiScenario}): ${aiHazardSimulation.overallRiskRationale}`
     }));
   };
 
@@ -751,17 +741,17 @@ export default function ClimateRiskClient({ demo = false }: { demo?: boolean }) 
         </CardContent>
       </Card>
 
-      {/* AI Copilot: CMIP6 Climate Physical Hazard Simulator & TCFD Adaptation */}
+      {/* Regional screening estimate (not CMIP6 data) */}
       <Card className="shadow-xs border-indigo-200/80 bg-gradient-to-br from-indigo-50/40 via-white to-sky-50/30">
         <CardHeader className="border-b border-indigo-100/80 bg-indigo-50/60 pb-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <CardTitle className="text-lg font-bold flex items-center gap-2 text-indigo-950">
                 <Sparkles className="h-5 w-5 text-indigo-600" />
-                AI Copilot: Dự báo Hiểm họa Khí hậu CMIP6 & Thích ứng TCFD
+                Ước tính sơ bộ hiểm họa khí hậu theo vùng (tham khảo)
               </CardTitle>
               <CardDescription className="text-xs text-indigo-800/80 mt-0.5">
-                Mô phỏng hiểm họa vật lý cấp cơ sở dựa trên dữ liệu lưới toàn cầu CMIP6 kết hợp hiệu chỉnh khí hậu 3 miền Việt Nam.
+                Ước tính nhanh theo vùng khí hậu (Bắc/Trung/Nam) và hệ số kịch bản; không tải số liệu CMIP6. Dùng để định hướng, rồi nhập số liệu thật ở mục 2.
               </CardDescription>
             </div>
             {aiHazardSimulation && (
@@ -775,7 +765,7 @@ export default function ClimateRiskClient({ demo = false }: { demo?: boolean }) 
                     : "border-emerald-300 bg-emerald-100 text-emerald-800"
                 }`}
               >
-                Rủi ro vật lý: {aiHazardSimulation.priorityBand.toUpperCase()} (TCFD Score: {aiHazardSimulation.compositeRiskScore}/100)
+                Rủi ro vật lý: {aiHazardSimulation.priorityBand.toUpperCase()} (điểm sàng lọc: {aiHazardSimulation.compositeRiskScore}/100)
               </Badge>
             )}
           </div>
@@ -797,7 +787,7 @@ export default function ClimateRiskClient({ demo = false }: { demo?: boolean }) 
               </select>
             </Field>
 
-            <Field label="Kịch bản biến đổi khí hậu (CMIP6 / IPCC)">
+            <Field label="Kịch bản biến đổi khí hậu (SSP / IPCC)">
               <select
                 className={selectClass}
                 value={aiScenario}
@@ -817,7 +807,7 @@ export default function ClimateRiskClient({ demo = false }: { demo?: boolean }) 
                 className="w-full bg-primary hover:bg-primary/90 text-white font-medium h-10 flex items-center justify-center gap-2"
               >
                 {aiSimulating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
-                Chạy mô phỏng AI (CMIP6)
+                Chạy ước tính sơ bộ
               </Button>
             </div>
           </div>
@@ -959,7 +949,7 @@ export default function ClimateRiskClient({ demo = false }: { demo?: boolean }) 
             </div>
           ) : (
             <div className="rounded-xl border border-dashed border-indigo-200 bg-white/60 p-6 text-center text-xs text-slate-500">
-              Chọn cơ sở và kịch bản phát thải để AI tính toán hiểm họa thời tiết cực đoan (CMIP6 SSP2-4.5 / SSP5-8.5) và đưa ra khuyến nghị thích ứng TCFD.
+              Chọn cơ sở (đã lưu vị trí) và kịch bản để ước tính sơ bộ hiểm họa thời tiết cực đoan và gợi ý biện pháp thích ứng.
             </div>
           )}
         </CardContent>

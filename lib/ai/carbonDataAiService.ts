@@ -557,6 +557,9 @@ export function runMultiFrameworkGapAnalysis(params: {
   dqlLevel?: string;
   hasSubMeters?: boolean;
   productCount?: number;
+  measurementPlanCount?: number;
+  readyFilingCount?: number;
+  approvedInventoryCount?: number;
 }): ComplianceFrameworkAssessment {
   // Every "pass" must be backed by data the tenant actually holds; an empty account
   // must never read as ready. Items that the platform cannot confirm on its own stay
@@ -567,6 +570,9 @@ export function runMultiFrameworkGapAnalysis(params: {
   const evidence = params.verifiedEvidenceCount || 0;
   const products = params.productCount || 0;
   const hasSubMeters = params.hasSubMeters ?? false;
+  const plans = params.measurementPlanCount || 0;
+  const readyFilings = params.readyFilingCount || 0;
+  const approvedInventories = params.approvedInventoryCount || 0;
 
   if (fw === "CBAM") {
     const checklist: ComplianceFrameworkAssessment["checklist"] = [
@@ -641,27 +647,27 @@ export function runMultiFrameworkGapAnalysis(params: {
       {
         id: "vnmrv-2",
         requirement: "Kế hoạch đo đạc, giám sát phát thải KNK cấp cơ sở (Mẫu số 01 Thông tư 17/2022)",
-        status: activities > 0 ? "pass" : "fail",
+        status: plans > 0 ? "pass" : activities > 0 ? "warning" : "fail",
         detail: "Xây dựng và ban hành kế hoạch giám sát bao gồm điểm đo, phương pháp tính, quy trình QA/QC và ước lượng độ không đảm bảo.",
-        actionRequired: activities > 0 ? "Đã lập kế hoạch giám sát trên hệ thống WeaveCarbon." : "Cần hoàn tất kế hoạch giám sát và phê duyệt nội bộ.",
+        actionRequired: plans > 0 ? `Đã lập ${plans} kế hoạch đo lường trên hệ thống; cần phê duyệt nội bộ trước khi nộp.` : "Chưa có kế hoạch đo lường: lập kế hoạch ở trang Carbon Việt Nam.",
         owner: "Kỹ sư Quản lý MRV",
         regulationReference: "Thông tư 17/2022/TT-BTNMT, Điều 8 & 9"
       },
       {
         id: "vnmrv-3",
         requirement: "Áp dụng hệ số phát thải lưới điện Việt Nam do Cục Biến đổi khí hậu công bố",
-        status: activities > 0 ? "pass" : "warning",
-        detail: "Hệ số phát thải lưới điện quốc gia (0.6766 tCO2/MWh) theo văn bản hướng dẫn mới nhất của Bộ TN&MT.",
-        actionRequired: "Hệ thống tự động đồng bộ hệ số EF_grid của Cục BĐKH.",
-        owner: "Hệ thống WeaveCarbon Engine",
+        status: "warning",
+        detail: "Dùng hệ số phát thải lưới điện quốc gia theo công bố hiện hành của Bộ TN&MT cho kỳ kiểm kê.",
+        actionRequired: "Đối chiếu hệ số trên từng hóa đơn điện với công bố hiện hành; hệ thống không tự xác nhận việc này.",
+        owner: "Chuyên viên kiểm kê KNK",
         regulationReference: "Công văn Cục Biến đổi khí hậu - Bộ Tài nguyên & Môi trường"
       },
       {
         id: "vnmrv-4",
         requirement: "Báo cáo kiểm kê KNK cấp cơ sở theo Mẫu 06 (Thông tư 17/2022/TT-BTNMT)",
-        status: evidence > 0 ? "pass" : "warning",
+        status: readyFilings > 0 ? "pass" : "warning",
         detail: "Báo cáo kiểm kê chu kỳ 2 năm/lần gửi Ủy ban nhân dân cấp tỉnh và Sở Tài nguyên Môi trường.",
-        actionRequired: "Kết xuất Mẫu 06 hoàn chỉnh kèm hồ sơ bằng chứng gốc.",
+        actionRequired: readyFilings > 0 ? "Có hồ sơ chuẩn bị không còn rào cản tự động; cần thẩm tra độc lập trước khi nộp." : "Chưa có hồ sơ Mẫu 06 hết rào cản: xử lý danh sách vướng mắc ở trang Carbon Việt Nam.",
         owner: "Ban Giám Đốc Nhà Máy",
         regulationReference: "Thông tư 17/2022/TT-BTNMT, Phụ lục II.6"
       }
@@ -749,9 +755,9 @@ export function runMultiFrameworkGapAnalysis(params: {
     {
       id: "iso-2",
       requirement: "Kiểm kê đầy đủ 6 loại khí nhà kính (CO2, CH4, N2O, HFCs, PFCs, SF6, NF3)",
-      status: activities > 0 ? "pass" : "warning",
+      status: approvedInventories > 0 ? "pass" : "warning",
       detail: "Tính toán GWP (Global Warming Potential) theo Báo cáo Đánh giá lần 5/6 của IPCC (AR5/AR6).",
-      actionRequired: "Tích hợp module chuyển đổi GWP 100 năm cho khí môi chất lạnh.",
+      actionRequired: approvedInventories > 0 ? "Đã có inventory GHG được duyệt nội bộ với quyết định cho từng loại khí." : "Chưa có inventory GHG được duyệt nội bộ: ghi quyết định cho từng loại khí ở Báo cáo → GHG.",
       owner: "Chuyên viên Kiểm kê KNK",
       regulationReference: "IPCC 6th Assessment Report (AR6)"
     },

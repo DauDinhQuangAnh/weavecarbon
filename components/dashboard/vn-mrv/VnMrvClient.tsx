@@ -1239,7 +1239,7 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
               </div>
 
               <div className="space-y-1.5 pt-1">
-                <p className="font-semibold text-slate-800">Các nghĩa vụ pháp lý phải thi hành:</p>
+                <p className="font-semibold text-slate-800">{obligationResult.isMandatoryListed ? "Các nghĩa vụ pháp lý phải thi hành:" : "Chưa bắt buộc theo số liệu đã nhập. Các nghĩa vụ dưới đây chỉ áp dụng nếu cơ sở thuộc danh mục:"}</p>
                 {obligationResult.statutoryDeadlines.map((item, idx) => (
                   <div key={idx} className="p-2 rounded bg-white border border-slate-200 text-[11px] space-y-0.5">
                     <div className="flex items-center justify-between">

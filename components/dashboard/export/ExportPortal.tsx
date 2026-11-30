@@ -1426,7 +1426,7 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
                                 <td className="px-3.5 py-2.5 font-medium text-slate-900">
                                   {item.sku.sku} <span className="text-[11px] text-slate-500 font-normal">({item.sku.name})</span>
                                 </td>
-                                <td className="px-3.5 py-2.5 text-center text-slate-600 font-mono">{item.sku.cnCode}</td>
+                                <td className="px-3.5 py-2.5 text-center text-slate-600 font-mono">{item.sku.cnCode || "—"}</td>
                                 <td className="px-3.5 py-2.5 text-right tabular-nums">{item.sku.units.toLocaleString("vi-VN")}</td>
                                 <td className="px-3.5 py-2.5 text-right tabular-nums text-slate-700">{sim ? `$${unitPrice.toFixed(2)}` : NA}</td>
                                 <td className="px-3.5 py-2.5 text-right tabular-nums font-semibold text-slate-900">
@@ -1791,7 +1791,7 @@ const ExportPortal: React.FC<ExportPortalProps> = ({
                       <div className="rounded-xl bg-emerald-900 p-3 text-white text-center shadow-inner">
                         <p className="text-[10px] uppercase tracking-wider text-emerald-200 font-semibold">Digital Product Passport</p>
                         <p className="mt-0.5 text-xs font-bold leading-snug">{dpp.productName}</p>
-                        <p className="text-[10px] text-emerald-300">SKU {dpp.sku} · HS {dpp.cnCode}</p>
+                        <p className="text-[10px] text-emerald-300">SKU {dpp.sku} · HS {dpp.cnCode || "chưa khai báo"}</p>
                       </div>
 
                       <div className="flex justify-center py-2 bg-slate-50 rounded-xl border border-slate-100">

@@ -21,6 +21,8 @@ import {
 import { industrialCoreApi, type IndustrialCapabilityRegistry } from "@/lib/industrialCoreApi";
 import { listEvidenceV2, type EvidenceDocumentV2 } from "@/lib/weave-v2/evidenceV2Api";
 import { fetchProducts } from "@/lib/products/productsQueries";
+import { vnMrvApi } from "@/lib/vnMrvApi";
+import { fetchCorporateGhgInventories } from "@/lib/weave-v2/corporateGhgInventoryApi";
 import { useIndustrialWorkspaceQuery } from "@/hooks/useIndustrialWorkspaceQuery";
 import { useAppRoutes } from "@/lib/demo/routes";
 import { Button } from "@/components/ui/button";
@@ -100,6 +102,9 @@ type ComplianceInputs = {
   verifiedEvidenceCount: number;
   measurementPointCount: number;
   productCount: number;
+  measurementPlanCount: number;
+  readyFilingCount: number;
+  approvedInventoryCount: number;
 };
 
 type ComplianceWorkspace = {
@@ -113,7 +118,10 @@ const DEMO_COMPLIANCE_INPUTS: ComplianceInputs = {
   activitiesCount: 14,
   verifiedEvidenceCount: 11,
   measurementPointCount: 8,
-  productCount: 5
+  productCount: 5,
+  measurementPlanCount: 1,
+  readyFilingCount: 1,
+  approvedInventoryCount: 1
 };
 
 const countDistinct = (values: (string | null | undefined)[]) => new Set(values.filter(Boolean)).size;
@@ -140,13 +148,16 @@ export default function ComplianceClient({ demo = false }: { demo?: boolean }) {
       return { capabilities: DEMO_CAPABILITIES, inputs: DEMO_COMPLIANCE_INPUTS };
     }
     // Readiness is derived from what the tenant has actually recorded, never from fixed numbers.
-    const [capabilities, facilities, activities, measurementPoints, evidence, products] = await Promise.all([
+    const [capabilities, facilities, activities, measurementPoints, evidence, products, plans, filings, inventories] = await Promise.all([
       industrialCoreApi.capabilities().catch(() => null),
       industrialCoreApi.facilities(),
       industrialCoreApi.activities(500),
       industrialCoreApi.measurementPoints(),
       listEvidenceV2(),
-      fetchProducts({ page: 1, page_size: 1 })
+      fetchProducts({ page: 1, page_size: 1 }),
+      vnMrvApi.plans().catch(() => []),
+      vnMrvApi.filings().catch(() => []),
+      fetchCorporateGhgInventories().catch(() => [])
     ]);
     return {
       capabilities,
@@ -155,7 +166,10 @@ export default function ComplianceClient({ demo = false }: { demo?: boolean }) {
         activitiesCount: (activities || []).length,
         verifiedEvidenceCount: (evidence?.items || []).filter(isLockedEvidence).length,
         measurementPointCount: countDistinct((measurementPoints || []).map((row) => row.measurementPointReference)),
-        productCount: Number(products?.pagination?.total) || 0
+        productCount: Number(products?.pagination?.total) || 0,
+        measurementPlanCount: (plans || []).length,
+        readyFilingCount: (filings || []).filter((row) => !(row.blockers || []).length).length,
+        approvedInventoryCount: (inventories || []).filter((row) => row.inventoryStatus === "approved_for_internal_report").length
       }
     };
   }, [demo]);
