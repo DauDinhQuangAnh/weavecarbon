@@ -194,6 +194,8 @@ const UsersSettings: React.FC = () => {
       console.error("Failed to invite member:", error);
       if (isApiError(error) && error.code === "B2C_EMAIL_NOT_ALLOWED_FOR_B2B") {
         toast.error(t("b2cEmailNotAllowedForSubAccount"));
+      } else if (isApiError(error) && error.code === "DUPLICATE_MEMBER_EMAIL") {
+        toast.error(t("duplicateMemberEmail"));
       } else {
         toast.error(error instanceof Error ? error.message : t("inviteFailed"));
       }

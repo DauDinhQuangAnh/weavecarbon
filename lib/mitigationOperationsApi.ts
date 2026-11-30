@@ -1,6 +1,6 @@
 import { api } from "@/lib/apiClient";
 
-export interface MitigationInitiative { id:string;facilityRevisionId:string;facilityName?:string;initiativeReference:string;revision:number;title:string;lifecycleStatus:string;ownerName:string;baselineYear:number;targetReductionTco2e:number;initiativeSha256:string; }
+export interface MitigationInitiative { id:string;facilityRevisionId:string;facilityName?:string;initiativeReference:string;revision:number;title:string;lifecycleStatus:string;ownerName:string;baselineYear:number;targetReductionTco2e:number;initiativeSha256:string;assumptions?:Record<string, unknown>; }
 export interface MitigationScenario { id:string;initiativeId:string;initiativeReference?:string;scenarioReference:string;revision:number;scenarioType:string;baselineEmissionsTco2e:number;projectedEmissionsTco2e:number;expectedReductionTco2e:number;scenarioSha256:string; }
 export interface AllowanceAllocation { id:string;facilityRevisionId:string;facilityName?:string;allocationReference:string;revision:number;reportingYear:number;instrumentType:string;recordStatus:string;quantityTco2e:number;allocationSha256:string; }
 export interface AllowancePosition { id:string;facilityRevisionId:string;corporateInventoryId:string;reportingYear:number;grossEmissionsTco2e:number;authorityQuotaTco2e:number;internalBudgetTco2e:number;creditReferenceTco2e:number;plannedReductionTco2e:number;projectedPositionTco2e:number;readinessStatus:string;blockers:string[];payloadSha256:string;disclaimer:string; }

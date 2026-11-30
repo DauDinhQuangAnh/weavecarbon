@@ -22,7 +22,7 @@
     {
       "repo": "FE",
       "path": "app/(dashboard)/audit-trail/page.tsx",
-      "sha256": "1fdb53a97dbe4ddaab9b66b6da0bdbd62fe5ea1810dd3ecd048135cc59a0eb50"
+      "sha256": "27263b43cfb6df0e16a11b3add550d14255d645d078fb87323f4368ae2be90a3"
     },
     {
       "repo": "FE",
@@ -742,7 +742,7 @@
     {
       "repo": "FE",
       "path": "components/ui/WeaveyChat.tsx",
-      "sha256": "f64f3c966a08ba68c1804e975f3c20892608b0aa77ceb16832aa415056b1a289"
+      "sha256": "df024ec1dbc34d75fab4f08ca463651e64aa6a1c37cdad492bc522f3ebb318e0"
     },
     {
       "repo": "FE",
@@ -1477,7 +1477,7 @@
     {
       "repo": "FE",
       "path": "locales/vi/common.json",
-      "sha256": "fb8ff8a2677181ace210be17956998d44ababe0fea0ec87146f89640869a930c"
+      "sha256": "29ed62116d51cdabea93001959fa82aca931e2846e41d0b58643de7a58f1bb43"
     },
     {
       "repo": "FE",
@@ -2472,7 +2472,7 @@
     {
       "repo": "BE",
       "path": "src/routes/mitigationOperations.js",
-      "sha256": "c7f6178ef6227be3a0428781e69c606fa620410c44380c408a6da513018a5aaf"
+      "sha256": "9071ad1d6a2c813495a85f67a55af071f845596cf86df8a48de610528b5155fe"
     },
     {
       "repo": "BE",
@@ -2772,7 +2772,7 @@
     {
       "repo": "BE",
       "path": "src/services/mitigationOperationsService.js",
-      "sha256": "6b606a77b24b1c92a0d2158c64805234847a5610e57f65a8381a93feba0aa56f"
+      "sha256": "f908a7539ebc8d65c6525abdd31283f7f27083e6ddc62dd09984021b97e979ef"
     },
     {
       "repo": "BE",
@@ -3496,6 +3496,18 @@
         "lib/weave-v2/productReportAdapter.ts",
         "src/modules/products/routes.js",
         "components/dashboard/export/ExportPortal.tsx"
+      ],
+      "filesRemoved": []
+    },
+    {
+      "date": "2026-11-30",
+      "reason": "QA P6: mitigation lifecycle order, audit trail labels, Weavey dates, member duplicate message",
+      "filesUpdated": [
+        "app/(dashboard)/audit-trail/page.tsx",
+        "components/ui/WeaveyChat.tsx",
+        "locales/vi/common.json",
+        "src/routes/mitigationOperations.js",
+        "src/services/mitigationOperationsService.js"
       ],
       "filesRemoved": []
     }

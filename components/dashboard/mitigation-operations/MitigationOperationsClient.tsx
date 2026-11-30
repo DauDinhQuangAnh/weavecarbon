@@ -1,6 +1,6 @@
 "use client";
 import PageHeader from "@/components/app/PageHeader";
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   ArrowUpRight,
@@ -49,6 +49,22 @@ import { selectLatestRevisions } from "@/lib/industrialOperations";
 const ids = (value: string) => value.split(",").map((item) => item.trim()).filter(Boolean);
 const select = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 
+const LIFECYCLE_LABEL: Record<string, string> = {
+  proposed: "Đề xuất (proposed)",
+  approved_internal: "Duyệt nội bộ (approved_internal)",
+  in_progress: "Đang thực hiện (in_progress)",
+  completed: "Đã hoàn thành (completed)",
+  cancelled: "Hủy bỏ (cancelled)"
+};
+
+const LIFECYCLE_NEXT: Record<string, Array<"approved_internal" | "in_progress" | "completed" | "cancelled">> = {
+  proposed: ["approved_internal", "cancelled"],
+  approved_internal: ["in_progress", "cancelled"],
+  in_progress: ["completed", "cancelled"],
+  completed: [],
+  cancelled: []
+};
+
 export default function MitigationOperationsClient({ demo = false }: { demo?: boolean }) {
   const t = useTranslations("mitigationOperations");
   const { user } = useAuth();
@@ -57,6 +73,15 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
   const [facilities, setFacilities] = useState<IndustrialFacility[]>([]);
   const [inventories, setInventories] = useState<CorporateGhgInventory[]>([]);
   const [initiatives, setInitiatives] = useState<MitigationInitiative[]>([]);
+  // One row per initiative: the API returns every revision.
+  const latestInitiatives = useMemo(() => {
+    const byRef = new Map<string, MitigationInitiative>();
+    for (const item of initiatives) {
+      const current = byRef.get(item.initiativeReference);
+      if (!current || Number(item.revision) > Number(current.revision)) byRef.set(item.initiativeReference, item);
+    }
+    return [...byRef.values()];
+  }, [initiatives]);
   const [scenarios, setScenarios] = useState<MitigationScenario[]>([]);
   const [allocations, setAllocations] = useState<AllowanceAllocation[]>([]);
   const [positions, setPositions] = useState<AllowancePosition[]>([]);
@@ -424,28 +449,48 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
   };
 
   const handleRunMaccSimulation = () => {
-    const itemsToSimulate = initiatives.length > 0
-      ? initiatives.map((init, index) => ({
-          id: init.id,
-          title: init.title,
-          category: index === 0 ? "energy_efficiency" : index === 1 ? "renewable_energy" : "fuel_switching",
-          capexUsd: index === 0 ? 18000 : index === 1 ? 65000 : 35000,
-          lifetimeYears: index === 0 ? 8 : 20,
-          annualSavingsUsd: index === 0 ? 5500 : 7200,
-          targetReductionTco2e: init.targetReductionTco2e || 450,
-          status: init.lifecycleStatus,
-        }))
-      : [
-          { id: "m-1", title: "Thay thế biến tần VFD hệ thống quạt hút sấy", category: "energy_efficiency", capexUsd: 12000, lifetimeYears: 8, annualSavingsUsd: 4800, targetReductionTco2e: 180 },
-          { id: "m-2", title: "Bọc bảo ôn đường ống hơi cao áp và van xả", category: "energy_efficiency", capexUsd: 6500, lifetimeYears: 5, annualSavingsUsd: 3200, targetReductionTco2e: 95 },
-          { id: "m-3", title: "Hệ thống điện mặt trời mái nhà 500 kWp", category: "renewable_energy", capexUsd: 75000, lifetimeYears: 20, annualSavingsUsd: 9800, targetReductionTco2e: 420 },
-          { id: "m-4", title: "Chuyển đổi lò hơi than sang đốt viên nén sinh khối", category: "fuel_switching", capexUsd: 45000, lifetimeYears: 12, annualSavingsUsd: 4000, targetReductionTco2e: 650 },
-        ];
+    // Cost per tCO2e needs the initiative's own CAPEX and annual savings; no
+    // invented figures are used for a real account.
+    const readNumber = (value: unknown) => {
+      const n = Number(value);
+      return Number.isFinite(n) && n > 0 ? n : undefined;
+    };
+    const active = latestInitiatives.filter((init) => init.lifecycleStatus !== "cancelled");
+    const withCosts = active.flatMap((init) => {
+      const assumptions = (init.assumptions || {}) as Record<string, unknown>;
+      const capexUsd = readNumber(assumptions.capexUsd);
+      const annualSavingsUsd = readNumber(assumptions.annualSavingsUsd);
+      if (!capexUsd || !annualSavingsUsd || !init.targetReductionTco2e) return [];
+      return [{
+        id: init.id,
+        title: init.title,
+        capexUsd,
+        annualSavingsUsd,
+        lifetimeYears: readNumber(assumptions.lifetimeYears),
+        targetReductionTco2e: init.targetReductionTco2e,
+        status: init.lifecycleStatus
+      }];
+    });
+    const demoItems = [
+      { id: "m-1", title: "Thay thế biến tần VFD hệ thống quạt hút sấy", category: "energy_efficiency", capexUsd: 12000, lifetimeYears: 8, annualSavingsUsd: 4800, targetReductionTco2e: 180 },
+      { id: "m-2", title: "Bọc bảo ôn đường ống hơi cao áp và van xả", category: "energy_efficiency", capexUsd: 6500, lifetimeYears: 5, annualSavingsUsd: 3200, targetReductionTco2e: 95 },
+      { id: "m-3", title: "Hệ thống điện mặt trời mái nhà 500 kWp", category: "renewable_energy", capexUsd: 75000, lifetimeYears: 20, annualSavingsUsd: 9800, targetReductionTco2e: 420 },
+      { id: "m-4", title: "Chuyển đổi lò hơi than sang đốt viên nén sinh khối", category: "fuel_switching", capexUsd: 45000, lifetimeYears: 12, annualSavingsUsd: 4000, targetReductionTco2e: 650 },
+    ];
+    const itemsToSimulate = demo ? demoItems : withCosts;
+    if (!itemsToSimulate.length) {
+      toast.info(
+        active.length ?
+        `Chưa tính được MACC: ${active.length} sáng kiến chưa có CAPEX (capexUsd) và tiết kiệm năm (annualSavingsUsd) trong giả định. Hệ thống không dùng số minh họa.` :
+        "Chưa có sáng kiến nào để tính MACC. Hệ thống không dùng số minh họa."
+      );
+      return;
+    }
 
     const result = simulateMaccInitiatives(itemsToSimulate);
     setMaccResult(result);
     setShowMaccModal(true);
-    toast.success("AI đã mô phỏng xong Đường cong Chi phí Giảm phát thải (MACC)!");
+    toast.success(`Đã tính MACC cho ${itemsToSimulate.length} sáng kiến${demo ? " (dữ liệu demo)" : ""}.`);
   };
 
   return (
@@ -487,7 +532,7 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
                   className="h-8 border-cyan-300 bg-cyan-50 text-xs font-medium text-cyan-900 hover:bg-cyan-100 flex items-center gap-1.5 transition-colors"
                 >
                   <BarChart3 className="h-3.5 w-3.5 text-cyan-600" />
-                  AI Mô phỏng MACC ($/tCO2e)
+                  Mô phỏng MACC ($/tCO2e)
                 </Button>
                 <DataEntryScanTrigger
                   contextKey="mitigation"
@@ -582,10 +627,10 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
             </form>
             <div className="pt-2 space-y-2">
               <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Sáng kiến hiện có</h4>
-              {initiatives.length === 0 ? (
+              {latestInitiatives.length === 0 ? (
                 <p className="text-xs text-slate-400 py-2 text-center">Chưa có sáng kiến nào</p>
               ) : (
-                initiatives.slice(0, 6).map(x => (
+                latestInitiatives.slice(0, 6).map(x => (
                   <div key={x.id} className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 hover:bg-slate-50 transition-colors space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <div>
@@ -630,7 +675,7 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
                 <label className="text-xs font-semibold text-slate-700 block">{t("selectInitiative")}</label>
                 <select required disabled={saving} className={select} value={scenario.initiativeId} onChange={e => setScenario({ ...scenario, initiativeId: e.target.value })}>
                   <option value="">{t("selectInitiative")}</option>
-                  {initiatives.map(x => <option key={x.id} value={x.id}>{x.initiativeReference}</option>)}
+                  {latestInitiatives.map(x => <option key={x.id} value={x.id}>{x.initiativeReference}</option>)}
                 </select>
               </div>
               <div className="space-y-1">
@@ -877,11 +922,10 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
                 onChange={(e) => setTargetStatus(e.target.value as InitiativeLifecycleStatus)}
                 disabled={transitioning}
               >
-                <option value="proposed">Đề xuất (proposed)</option>
-                <option value="approved_internal">Duyệt nội bộ (approved_internal)</option>
-                <option value="in_progress">Đang thực hiện (in_progress)</option>
-                <option value="completed">Đã hoàn thành (completed)</option>
-                <option value="cancelled">Hủy bỏ (cancelled)</option>
+                {/* Only the next step and cancel are offered; the server enforces the same order. */}
+                {(LIFECYCLE_NEXT[transitioningInitiative?.lifecycleStatus || ""] || []).map((status) =>
+                <option key={status} value={status}>{LIFECYCLE_LABEL[status]}</option>
+                )}
               </select>
             </div>
 
@@ -1052,9 +1096,23 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
           </DialogHeader>
 
           {(() => {
-            const totalAllocated = allocations.reduce((sum, a) => sum + (Number(a.quantityTco2e) || 0), 0) || 3200;
-            const projectedEmissions = 3810; // Baseline emissions for the facility
-            const netPosition = totalAllocated - projectedEmissions; // Negative means deficit
+            // Figures come from the latest position snapshot (gross inventory,
+            // quota and planned reduction); without one there is nothing to price.
+            const latestPosition = positions[0];
+            if (!latestPosition && !demo) {
+              return (
+                <p className="py-4 text-xs text-slate-600">
+                  Chưa có position snapshot. Tạo position snapshot (kiểm kê + hạn ngạch + kịch bản) trước để mô phỏng chi phí; hệ thống không dùng số minh họa.
+                </p>
+              );
+            }
+            const totalAllocated = latestPosition ?
+            Number(latestPosition.authorityQuotaTco2e) || 0 :
+            allocations.reduce((sum, a) => sum + (Number(a.quantityTco2e) || 0), 0) || 3200;
+            const projectedEmissions = latestPosition ?
+            Number(((Number(latestPosition.grossEmissionsTco2e) || 0) - (Number(latestPosition.plannedReductionTco2e) || 0)).toFixed(3)) :
+            3810;
+            const netPosition = Number((totalAllocated - projectedEmissions).toFixed(3)); // Negative means deficit
             const deficitTco2e = Math.abs(Math.min(0, netPosition));
             const financialExposureUsd = deficitTco2e * etsPriceUsd;
             const financialExposureVnd = financialExposureUsd * 25400;

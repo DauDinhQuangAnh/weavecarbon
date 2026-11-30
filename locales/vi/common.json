@@ -1807,6 +1807,7 @@
       "toggleEnabled": "kích hoạt",
       "removeSuccess": "Đã xóa {email} khỏi hệ thống",
       "emailRequired": "Vui lòng nhập email",
+      "duplicateMemberEmail": "Email này đã là thành viên của doanh nghiệp. Lưu ý: với Gmail/Outlook, địa chỉ có dấu chấm hoặc +bí danh được tính là cùng một email.",
       "searchPlaceholder": "Tìm theo tên hoặc email",
       "searchResults": "{matched}/{total} người dùng",
       "noSearchResults": "Không tìm thấy người dùng phù hợp.",

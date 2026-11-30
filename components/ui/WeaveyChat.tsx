@@ -59,8 +59,8 @@ const formatConversationTime = (value: string) => {
   const isSameDay = parsed.toDateString() === now.toDateString();
 
   return isSameDay
-    ? parsed.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    : parsed.toLocaleDateString([], { month: "short", day: "numeric" });
+    ? parsed.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
+    : parsed.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
 };
 
 const getActionErrorMessage = (error: unknown, fallback: string) =>

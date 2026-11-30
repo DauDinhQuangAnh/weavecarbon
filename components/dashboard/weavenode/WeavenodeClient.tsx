@@ -135,27 +135,42 @@ export default function WeavenodeClient({ demo = false }: { demo?: boolean }) {
   }, []);
 
   const handleRunAnomalyScan = () => {
-    const sampleDevices = devices.length > 0
-      ? devices.map((d, idx) => ({
-          id: d.id,
-          deviceReference: d.deviceReference,
-          measurementPointReference: d.measurementPointReference,
-          currentPowerKw: idx === 0 ? 54.2 : idx === 1 ? 128.5 : 24.1,
-          powerFactor: idx === 0 ? 0.94 : idx === 1 ? 0.81 : 0.92,
-          voltageV: idx === 0 ? 381 : idx === 1 ? 355 : 384,
-          lastHeartbeatMinutesAgo: idx === 0 ? 1 : idx === 1 ? 2 : 28,
-          calibrationExpired: idx === 2,
-        }))
-      : [
-          { id: "dev-1", deviceReference: "NODE-MAIN-SUBSTATION", currentPowerKw: 340.5, powerFactor: 0.95, voltageV: 382, lastHeartbeatMinutesAgo: 1 },
-          { id: "dev-2", deviceReference: "NODE-BOILER-FEEDPUMP", currentPowerKw: 45.2, powerFactor: 0.82, voltageV: 358, lastHeartbeatMinutesAgo: 3 },
-          { id: "dev-3", deviceReference: "NODE-WEAVING-HALL-B", currentPowerKw: 112.0, powerFactor: 0.91, voltageV: 380, lastHeartbeatMinutesAgo: 24, calibrationExpired: true },
-        ];
+    const minutesSince = (value: unknown) => {
+      const time = typeof value === "string" ? Date.parse(value) : NaN;
+      return Number.isFinite(time) ? Math.max(0, Math.round((Date.now() - time) / 60000)) : undefined;
+    };
+    const readNumber = (value: unknown) => {
+      const n = Number(value);
+      return value !== null && value !== undefined && Number.isFinite(n) ? n : undefined;
+    };
+    if (!demo && !devices.length) {
+      toast.info("Chưa có thiết bị WeaveNode nào để quét.");
+      return;
+    }
+    // Real devices: only values the device actually reported in its latest health record.
+    const sampleDevices = !demo ?
+    devices.map((d) => {
+      const health = (d.latestHealth || {}) as Record<string, unknown>;
+      return {
+        id: d.id,
+        deviceReference: d.deviceReference,
+        measurementPointReference: d.measurementPointReference,
+        currentPowerKw: readNumber(health.powerKw ?? health.currentPowerKw),
+        powerFactor: readNumber(health.powerFactor),
+        voltageV: readNumber(health.voltageV ?? health.voltage),
+        lastHeartbeatMinutesAgo: minutesSince(health.observedAt ?? health.receivedAt ?? health.createdAt),
+        calibrationExpired: health.calibrationExpired === true
+      };
+    }) :
+    [
+    { id: "dev-1", deviceReference: "NODE-MAIN-SUBSTATION", currentPowerKw: 340.5, powerFactor: 0.95, voltageV: 382, lastHeartbeatMinutesAgo: 1 },
+    { id: "dev-2", deviceReference: "NODE-BOILER-FEEDPUMP", currentPowerKw: 45.2, powerFactor: 0.82, voltageV: 358, lastHeartbeatMinutesAgo: 3 },
+    { id: "dev-3", deviceReference: "NODE-WEAVING-HALL-B", currentPowerKw: 112.0, powerFactor: 0.91, voltageV: 380, lastHeartbeatMinutesAgo: 24, calibrationExpired: true }];
 
     const res = detectIotSensorAnomalies(sampleDevices);
     setAnomalyResult(res);
     setShowAnomalyModal(true);
-    toast.success("AI đã hoàn tất quét chẩn đoán mạng lưới cảm biến WeaveNode!");
+    toast.success(demo ? "Đã quét dữ liệu demo." : `Đã quét ${devices.length} thiết bị theo bản ghi health gần nhất.`);
   };
 
   const load = useCallback(async () => {
@@ -520,7 +535,7 @@ export default function WeavenodeClient({ demo = false }: { demo?: boolean }) {
                 className="h-8 border-amber-300 bg-amber-50 text-xs font-medium text-amber-900 hover:bg-amber-100 flex items-center gap-1.5 transition-colors"
               >
                 <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-                AI Quét Dị thường & Trôi Cảm biến
+                Quét dị thường cảm biến
               </Button>
               <Badge variant="outline" className="bg-white">{devices.length} {t("devices") || "thiết bị"}</Badge>
             </div>
@@ -572,7 +587,8 @@ export default function WeavenodeClient({ demo = false }: { demo?: boolean }) {
 
           {selectedDevice && (
             <div className="mt-6 pt-6 border-t border-slate-200">
-              {/* Live IoT Telemetry Stream Panel */}
+              {/* Simulated telemetry panel: demo only, never shown as real readings. */}
+              {demo &&
               <div className="mb-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-2">
@@ -620,6 +636,7 @@ export default function WeavenodeClient({ demo = false }: { demo?: boolean }) {
                   </div>
                 </div>
               </div>
+              }
 
               <div className="flex items-center gap-2 mb-4">
                 <Activity className="h-4 w-4 text-emerald-600" />
@@ -1154,7 +1171,7 @@ export default function WeavenodeClient({ demo = false }: { demo?: boolean }) {
           <DialogHeader>
             <DialogTitle className="text-base font-bold flex items-center gap-2 text-slate-900">
               <Sparkles className="h-5 w-5 text-amber-600" />
-              AI Chẩn đoán Dị thường Kỹ thuật & Trôi Cảm biến WeaveNode
+              Chẩn đoán dị thường cảm biến WeaveNode
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-600">
               Quét toàn bộ thiết bị đo đếm Modbus RTU / MQTT để phát hiện sớm hiện tượng sụt hệ số công suất, rò rỉ tải điện hoặc quá hạn kiểm định đo lường.

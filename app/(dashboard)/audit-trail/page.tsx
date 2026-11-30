@@ -98,6 +98,11 @@ const ACTION_LABEL: Record<string, string> = {
   'measurement_plan.revision_created': 'Tạo kế hoạch đo lường MRV',
   'filing.snapshot_created': 'Tạo snapshot hồ sơ MRV',
   'dpp.prototype_created': 'Tạo bản thử hộ chiếu số (DPP)',
+  'initiative.lifecycle_updated': 'Chuyển trạng thái sáng kiến',
+  'initiative.revision_created': 'Tạo sáng kiến giảm phát thải',
+  'scenario.revision_created': 'Tạo kịch bản giảm phát thải',
+  'allocation.revision_created': 'Tạo tham chiếu hạn ngạch',
+  'position.snapshot_created': 'Tạo snapshot vị thế carbon',
   // System
   'demo.seeded': 'Seed dữ liệu demo',
 };
