@@ -188,10 +188,11 @@ export default function OverviewCharts({
     [usesRealMonthly, productMonthlyEmissions, productEmissions]
   );
   const hasMonthly = monthly.data.length > 0;
-  // Cùng một giao diện cho demo và tài khoản thật: luôn có nút chuyển, mặc định "Theo tháng".
+  // Khi có dữ liệu lô theo tháng thì mặc định "Theo tháng"; nếu chỉ có sản phẩm (chưa xuất bản lô) thì mặc định "Theo giai đoạn" để hiển thị biểu đồ ngay.
   const showToggle = hasMonthly || (usesRealMonthly && hasProductData);
-  const [view, setView] = React.useState<"monthly" | "stage">("monthly");
-  const monthlySelected = showToggle && view === "monthly";
+  const [view, setView] = React.useState<"monthly" | "stage" | null>(null);
+  const resolvedView: "monthly" | "stage" = view ?? (hasMonthly ? "monthly" : "stage");
+  const monthlySelected = showToggle && resolvedView === "monthly";
   const showMonthly = hasMonthly && monthlySelected;
   const monthRange = hasMonthly
     ? `${monthly.data[0].month}${monthly.data.length > 1 ? `–${monthly.data[monthly.data.length - 1].month}` : ""}`
@@ -238,7 +239,7 @@ export default function OverviewCharts({
                     key={key}
                     type="button"
                     onClick={() => setView(key)}
-                    className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${view === key ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${resolvedView === key ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:text-foreground"}`}
                   >
                     {key === "monthly" ? "Theo tháng" : "Theo giai đoạn"}
                   </button>
