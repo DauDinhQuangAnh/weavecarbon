@@ -38,9 +38,7 @@ import {
   Target,
   Gauge,
   Lightbulb,
-  PlusCircle,
-  ShieldAlert,
-  X } from
+  PlusCircle } from
 "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
@@ -141,7 +139,6 @@ const OverviewPage: React.FC = () => {
       total: number;
     }>
   >([]);
-  const [showDisclaimer, setShowDisclaimer] = useState(false);
   const { setPageTitle } = useDashboardTitle();
   const isTrialPlan = String(currentPlan || "").trim().toLowerCase().includes("trial");
   const isAuthHydrating =
@@ -151,41 +148,6 @@ const OverviewPage: React.FC = () => {
   const handleOpenPricingModal = () => {
     if (typeof window === "undefined") return;
     window.dispatchEvent(new Event(PRICING_MODAL_OPEN_EVENT));
-  };
-
-  const disclaimerTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  useEffect(() => {
-    try {
-      const alreadyShown = sessionStorage.getItem("weavecarbon_audit_disclaimer_shown");
-      if (!alreadyShown) {
-        setShowDisclaimer(true);
-        sessionStorage.setItem("weavecarbon_audit_disclaimer_shown", "1");
-        disclaimerTimerRef.current = setTimeout(() => {
-          setShowDisclaimer(false);
-        }, 5000);
-      }
-    } catch {
-      // ignore storage access errors
-    }
-
-    return () => {
-      if (disclaimerTimerRef.current) {
-        clearTimeout(disclaimerTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleDismissDisclaimer = () => {
-    if (disclaimerTimerRef.current) {
-      clearTimeout(disclaimerTimerRef.current);
-    }
-    try {
-      sessionStorage.setItem("weavecarbon_audit_disclaimer_shown", "1");
-    } catch {
-      // ignore storage access errors
-    }
-    setShowDisclaimer(false);
   };
 
   useEffect(() => {
@@ -862,46 +824,6 @@ const OverviewPage: React.FC = () => {
           </CardContent>
         </Card>
       </div>
-
-      {/* ── Pre-audit Disclaimer (floating popup at top-right, auto-hides after 5s, shown once per session) ── */}
-      {showDisclaimer && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed top-5 right-5 z-50 w-[calc(100vw-2.5rem)] max-w-sm rounded-xl border border-amber-300/90 bg-amber-50/95 p-3.5 shadow-xl shadow-amber-950/10 backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-top-3 sm:max-w-md sm:p-4"
-        >
-          <div className="flex items-start gap-3">
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-            <div className="flex-1 space-y-1 pr-1">
-              <p className="text-xs font-semibold text-amber-900 sm:text-sm">
-                {"Lưu ý trước kiểm toán độc lập"}
-              </p>
-              <p className="text-xs leading-relaxed text-amber-800">
-                {locale === "vi"
-                  ? "Kết quả CO₂e trên dashboard là phép tính nội bộ có tham chiếu một số nguyên tắc của ISO 14067 và GHG Protocol. Phạm vi hiện chưa đầy đủ; một số đầu vào và hệ số vẫn là dữ liệu proxy. Cần kiểm tra quyền sử dụng nguồn hệ số, bổ sung chứng từ gốc, rà soát phạm vi và có xác minh độc lập trước mọi công bố bên ngoài."
-                  : "Dashboard CO₂e results are internal calculations referencing selected ISO 14067 and GHG Protocol principles. The boundary is incomplete and some inputs and factors remain proxies. Confirm factor licensing, add source evidence, review the study boundary, and obtain independent verification before any external claim."}
-              </p>
-            </div>
-            <button
-              type="button"
-              aria-label={"Đóng thông báo"}
-              onClick={handleDismissDisclaimer}
-              className="shrink-0 rounded-md p-1 text-amber-700 hover:bg-amber-200/60 hover:text-amber-900 transition-colors"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-amber-200/60">
-            <div
-              className="h-full rounded-full bg-amber-500"
-              style={{
-                animation: "countdown 5s linear forwards",
-              }}
-            />
-          </div>
-        </div>
-      )}
-
 
       <Dialog
         open={showMarketReadinessDialog}
