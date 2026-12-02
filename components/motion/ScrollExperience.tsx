@@ -69,12 +69,13 @@ export default function ScrollExperience() {
       { rootMargin: "0px 0px -6% 0px", threshold: 0.06 }
     );
 
+    const observedElements = new WeakSet<HTMLElement>();
     const observe = () => {
       observeRaf = 0;
       if (reduced) return;
       document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach((element) => {
-        if (element.dataset.motionObserved || element.closest("[data-no-reveal]")) return;
-        element.dataset.motionObserved = "true";
+        if (observedElements.has(element) || element.closest("[data-no-reveal]")) return;
+        observedElements.add(element);
         const rect = element.getBoundingClientRect();
         // Khối đã nằm trong màn hình lúc tải: không ẩn đi để tránh nháy.
         if (rect.top < window.innerHeight && rect.bottom > 0) {
@@ -92,7 +93,7 @@ export default function ScrollExperience() {
 
     const mutationObserver = new MutationObserver(requestObserve);
     mutationObserver.observe(document.body, { childList: true, subtree: true });
-    observe();
+    requestObserve();
     updateScrolled();
 
     window.addEventListener("scroll", requestScrollUpdate, { passive: true, capture: true });
