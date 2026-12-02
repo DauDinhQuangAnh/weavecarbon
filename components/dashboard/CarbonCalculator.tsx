@@ -538,7 +538,7 @@ export default function CarbonCalculator() {
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500">
-                  Hệ số vận chuyển đường biển quốc tế: <span className="font-mono text-slate-700">{TRANSPORT_FACTOR}</span> kg CO₂e/kg.km.
+                  Hệ số vận chuyển đường biển quốc tế: <span className="font-mono text-slate-700">{TRANSPORT_FACTOR.toFixed(5)}</span> kg CO₂e/kg.km.
                 </p>
               </div>
             </div>

@@ -119,7 +119,7 @@ export function section(doc: jsPDF, y: number, text: string): number {
 export function kpiRow(doc: jsPDF, y: number, items: { label: string; value: string; unit?: string }[]): number {
   const gap = 3;
   const cardW = (CONTENT_W - gap * (items.length - 1)) / items.length;
-  const cardH = 18;
+  const cardH = 20;
   items.forEach((it, i) => {
     const x = PAGE.margin + i * (cardW + gap);
     setFill(doc, PDF.brandSoft);
@@ -131,15 +131,16 @@ export function kpiRow(doc: jsPDF, y: number, items: { label: string; value: str
     doc.setFontSize(7.5);
     setText(doc, PDF.brandDark);
     doc.text(it.label, x + 2.5, y + 5, { maxWidth: cardW - 5 });
+    const valueText = String(it.value);
     doc.setFont(PDF_FONT, "bold");
-    doc.setFontSize(13);
+    doc.setFontSize(valueText.length > 10 ? 9.5 : 13);
     setText(doc, PDF.brand);
-    doc.text(String(it.value), x + 2.5, y + 12.5, { maxWidth: cardW - 5 });
+    doc.text(valueText, x + 2.5, y + 12.5, { maxWidth: cardW - 5 });
     if (it.unit) {
       doc.setFont(PDF_FONT, "normal");
       doc.setFontSize(7);
       setText(doc, PDF.muted);
-      doc.text(it.unit, x + 2.5, y + 16, { maxWidth: cardW - 5 });
+      doc.text(it.unit, x + 2.5, y + 17.2, { maxWidth: cardW - 5 });
     }
   });
   return y + cardH + 4;

@@ -413,7 +413,10 @@ export function parseFile(file: File): Promise<Record<string, unknown>[]> {
       try {
         const XLSX = await import("./spreadsheetRuntime");
         const data = event.target?.result;
-        const workbook = XLSX.read(data, { type: "array" });
+        const isCsv = file.name.toLowerCase().endsWith(".csv");
+        const workbook = isCsv && data instanceof ArrayBuffer
+          ? XLSX.read(new TextDecoder("utf-8").decode(new Uint8Array(data)).replace(/^\uFEFF/, ""), { type: "string" })
+          : XLSX.read(data, { type: "array" });
         const headerKeyMap = buildHeaderKeyMap();
         const worksheet = pickBestWorksheet(workbook, headerKeyMap, XLSX);
         if (!worksheet) {

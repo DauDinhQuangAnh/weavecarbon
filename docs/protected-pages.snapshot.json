@@ -187,7 +187,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/CarbonCalculator.tsx",
-      "sha256": "f2cb53cf74af35618a6273db0aa87d715839fe36047c1b4118dd158c826cbfbf"
+      "sha256": "e8efa2c3a6384c6f900d4a8711b86f6e6f19a355d9befb4f9528c5ee26f82852"
     },
     {
       "repo": "FE",
@@ -197,7 +197,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/DashboardLayoutContent.tsx",
-      "sha256": "3e96dc8f2c1ef8600f3e6930c043e1a0fdfdec670fd20f52230fceea6447fb6a"
+      "sha256": "5ee5cb7491d1d11af8f23b3b063fd875b80ca46e5e7228c3a37b276d8b02e9be"
     },
     {
       "repo": "FE",
@@ -577,7 +577,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/products/BulkUploadModal.tsx",
-      "sha256": "ed4f4b5a586dfe72302efb8bd97451107e084d8389797d7bc77d46cf9bd0d411"
+      "sha256": "d37c91229710457323026774acbfe121308022576d51ec9f07778006966af2d0"
     },
     {
       "repo": "FE",
@@ -617,7 +617,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/products/validation.ts",
-      "sha256": "524e303e7dafeac94df03bef46ec022e9205c28460ad59c43ca7634d34fcd6b6"
+      "sha256": "486568b5a79cf53938eec56da42e38b90e7b35459779326233f93d8676947385"
     },
     {
       "repo": "FE",
@@ -742,7 +742,7 @@
     {
       "repo": "FE",
       "path": "components/ui/WeaveyChat.tsx",
-      "sha256": "df024ec1dbc34d75fab4f08ca463651e64aa6a1c37cdad492bc522f3ebb318e0"
+      "sha256": "dffba2153b2a9f7aa27d127525f4b7bc9d5e4c6e8ce1ac6ef6afaea113f4181c"
     },
     {
       "repo": "FE",
@@ -1312,7 +1312,7 @@
     {
       "repo": "FE",
       "path": "lib/reports/pdfTheme.ts",
-      "sha256": "106d9ec7a839298c4ae83cf9fb066e3dd4896c08497b6d3c0309a04602443fc0"
+      "sha256": "09e6b2fad7d8973953dec551d01f5779874be9f2b096a7a7f3f556d484e35fb1"
     },
     {
       "repo": "FE",

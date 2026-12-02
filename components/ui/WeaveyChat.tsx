@@ -728,6 +728,7 @@ const WeaveyChat: React.FC<WeaveyChatProps> = ({
       ) : (
         <Button
           ref={launcherButtonRef}
+          aria-label="Mở trợ lý Weavey"
           onClick={handleLauncherClick}
           className={cn(
             "relative h-12 w-12",

@@ -51,6 +51,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/useToast';
 import { EvidenceLevelBadge } from '@/components/evidence/EvidenceLevelBadge';
 import { EvidenceTrustBadge } from '@/components/evidence/EvidenceTrustBadge';
+import { DATA_QUALITY_LADDER, normalizeDataQualityTier } from '@/lib/design-system/dataQualityLadder';
 import ControlledActivityPromotionPanel from '@/components/evidence/ControlledActivityPromotionPanel';
 import { fetchAllProducts, type ProductRecord } from '@/lib/productsApi';
 
@@ -69,6 +70,20 @@ const PAGE_SIZE = 50;
 
 
 const DEFAULT_GRID_FACTOR = getCarbonFactor('energy-grid-vn-2023');
+
+function resolveEvidenceTrustScore(doc: Pick<EvDoc, 'trustScore' | 'verificationLevel' | 'status'>): number | null {
+  if (typeof doc.trustScore === 'number' && Number.isFinite(doc.trustScore)) {
+    return doc.trustScore;
+  }
+  if (doc.verificationLevel != null || doc.status === 'locked' || doc.status === 'third_party_verified') {
+    const rawLevel = typeof doc.verificationLevel === 'number'
+      ? `L${doc.verificationLevel}`
+      : (doc.verificationLevel || 'L2');
+    const tier = normalizeDataQualityTier(rawLevel);
+    return DATA_QUALITY_LADDER[tier].trustScore;
+  }
+  return null;
+}
 const DEFAULT_GRID_FACTOR_VALUE = String(DEFAULT_GRID_FACTOR?.value ?? 0.6592);
 const DEFAULT_GRID_FACTOR_SOURCE = 'Cục Biến đổi khí hậu — CV 1726/BĐKH-PTCBT (2024), hệ số lưới điện VN 2023';
 export default function EvidencePage() {
@@ -664,7 +679,7 @@ export default function EvidencePage() {
                         <EvidenceLevelBadge level={r.verificationLevel} />
                       </td>
                       <td className="p-3">
-                        <EvidenceTrustBadge score={r.trustScore} />
+                        <EvidenceTrustBadge score={resolveEvidenceTrustScore(r)} />
                       </td>
                       <td className="p-3 text-xs">
                         {STATUS_LABEL[r.status] ?? r.status}
@@ -1573,7 +1588,7 @@ export default function EvidencePage() {
             <div className="space-y-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <EvidenceLevelBadge level={reviewDoc.verificationLevel} />
-                <EvidenceTrustBadge score={reviewDoc.trustScore} />
+                <EvidenceTrustBadge score={resolveEvidenceTrustScore(reviewDoc)} />
                 <Badge variant="outline">
                   {STATUS_LABEL[reviewDoc.status] ?? reviewDoc.status}
                 </Badge>

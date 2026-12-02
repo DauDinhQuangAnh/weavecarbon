@@ -558,7 +558,7 @@ const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
 
       case 2:
         return (
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             {processedRows.length > 0 &&
             <>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -578,8 +578,8 @@ const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
                   <div className="bg-primary/10 rounded-lg p-3 text-center">
                     <Leaf className="w-6 h-6 text-primary mx-auto mb-1" />
                     <p className="text-xl font-bold">
-                      {processedRows.
-                    reduce((sum, r) => sum + (r.calculatedCO2 || 0), 0).
+                      {(processedRows.
+                    reduce((sum, r) => sum + (r.calculatedCO2 || 0), 0) / processedRows.length).
                     toFixed(2)}
                     </p>
                     <p className="text-xs text-muted-foreground">{t("stats.co2ePerUnit")}</p>
@@ -681,7 +681,7 @@ const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && handleClose()}>
-      <DialogContent className="h-dvh w-screen max-w-[100vw] overflow-y-auto rounded-none p-3 md:max-h-[92vh] md:w-[96vw] md:max-w-[1400px] md:rounded-lg md:p-6">
+      <DialogContent className="h-dvh w-screen max-w-[100vw] min-w-0 overflow-x-hidden overflow-y-auto rounded-none p-3 md:max-h-[92vh] md:w-[96vw] md:max-w-[1400px] md:rounded-lg md:p-6">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileSpreadsheet className="w-5 h-5 text-primary" />

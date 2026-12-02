@@ -1123,14 +1123,21 @@ const SystemSettings: React.FC = () => {
               <div className="flex items-center justify-between text-sm mb-1">
                 <span className="text-slate-600">
                   <span className="font-semibold text-slate-900">{usageLimits?.productsUsed || 0}</span>
-                  <span className="text-slate-500"> / {usageLimits?.productsLimit || 0}</span>
+                  <span className="text-slate-500">
+                    {" / "}
+                    {(usageLimits?.productsLimit ?? 0) < 0 ? "Không giới hạn" : usageLimits?.productsLimit || 0}
+                  </span>
                 </span>
                 <span className="font-medium text-slate-600">
-                  {Math.round(getUsagePercentage(usageLimits?.productsUsed || 0, usageLimits?.productsLimit || 0))}%
+                  {(usageLimits?.productsLimit ?? 0) < 0
+                    ? "∞"
+                    : `${Math.round(getUsagePercentage(usageLimits?.productsUsed || 0, usageLimits?.productsLimit || 0))}%`}
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                Còn {Math.max(0, (usageLimits?.productsLimit || 0) - (usageLimits?.productsUsed || 0))} sản phẩm
+                {(usageLimits?.productsLimit ?? 0) < 0
+                  ? "Không giới hạn sản phẩm"
+                  : `Còn ${Math.max(0, (usageLimits?.productsLimit || 0) - (usageLimits?.productsUsed || 0))} sản phẩm`}
               </p>
             </div>
 
@@ -1212,14 +1219,23 @@ const SystemSettings: React.FC = () => {
                 <div className="flex items-center justify-between text-sm mb-1">
                   <span className="text-slate-600">
                     <span className="font-semibold text-slate-900">{(usageLimits?.apiCallsUsed || 0).toLocaleString(displayLocale)}</span>
-                    <span className="text-slate-500"> / {(usageLimits?.apiCallsLimit || 0).toLocaleString(displayLocale)}</span>
+                    <span className="text-slate-500">
+                      {" / "}
+                      {(usageLimits?.apiCallsLimit ?? 0) < 0
+                        ? "Không giới hạn"
+                        : (usageLimits?.apiCallsLimit || 0).toLocaleString(displayLocale)}
+                    </span>
                   </span>
                   <span className="font-medium text-slate-600">
-                    {Math.round(getUsagePercentage(usageLimits?.apiCallsUsed || 0, usageLimits?.apiCallsLimit || 0))}%
+                    {(usageLimits?.apiCallsLimit ?? 0) < 0
+                      ? "∞"
+                      : `${Math.round(getUsagePercentage(usageLimits?.apiCallsUsed || 0, usageLimits?.apiCallsLimit || 0))}%`}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500">
-                  Còn {Math.max(0, (usageLimits?.apiCallsLimit || 0) - (usageLimits?.apiCallsUsed || 0)).toLocaleString(displayLocale)} API calls
+                  {(usageLimits?.apiCallsLimit ?? 0) < 0
+                    ? "Không giới hạn API calls"
+                    : `Còn ${Math.max(0, (usageLimits?.apiCallsLimit || 0) - (usageLimits?.apiCallsUsed || 0)).toLocaleString(displayLocale)} API calls`}
                 </p>
               </div>
             )}

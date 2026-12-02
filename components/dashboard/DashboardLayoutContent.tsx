@@ -350,7 +350,7 @@ export default function DashboardLayoutContent({
       </header>
 
       <div
-        className={`page-stage mx-auto w-full max-w-[1600px] flex-1 px-2.5 pb-4 ${mobileContentTopPadding} md:px-4 md:pb-6 md:pt-24 lg:px-6 lg:pt-4`}
+        className={`page-stage mx-auto w-full max-w-[1600px] flex-1 px-2.5 pb-24 ${mobileContentTopPadding} md:px-4 md:pb-24 md:pt-24 lg:px-6 lg:pt-4`}
       >
         <div className="animate-fade-up">{children}</div>
       </div>
