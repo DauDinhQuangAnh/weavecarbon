@@ -66,6 +66,7 @@ export async function extractDocumentWithContext(
     {
       method: 'POST',
       body: formData as unknown as BodyInit,
+      timeoutMs: 60_000,
     }
   );
 

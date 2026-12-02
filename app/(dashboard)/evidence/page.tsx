@@ -154,7 +154,7 @@ export default function EvidencePage() {
       formData.append('file', selectedFile);
       if (docType) formData.append('hintKind', docType);
 
-      const res = await api.post<{ data?: AiAnalysisResult } | AiAnalysisResult>('/evidence/analyze-file', formData);
+      const res = await api.post<{ data?: AiAnalysisResult } | AiAnalysisResult>('/evidence/analyze-file', formData, { timeoutMs: 60_000 });
       const data = ((res as { data?: AiAnalysisResult })?.data || res) as AiAnalysisResult;
 
       if (data && data.success) {

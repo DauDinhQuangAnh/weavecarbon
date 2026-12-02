@@ -61,7 +61,7 @@ export default function SmartFactorSuggestionCard({
   const [isSearchingRag, setIsSearchingRag] = useState(false);
   const [ragResult, setRagResult] = useState<RagFactorLookupResult | null>(null);
 
-  const handleSearchRag = async (e?: React.FormEvent) => {
+  const handleSearchRag = async (e?: React.SyntheticEvent) => {
     if (e) e.preventDefault();
     if (!ragQuery.trim()) return;
     setIsSearchingRag(true);
@@ -340,17 +340,25 @@ export default function SmartFactorSuggestionCard({
 
           {showRagSearch && (
             <div className="mt-2 space-y-2 rounded-lg border border-sky-200/80 bg-sky-50/50 p-2.5 text-xs dark:border-sky-900/50 dark:bg-sky-950/20">
-              <form onSubmit={handleSearchRag} className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5">
                 <Input
                   placeholder="Nhập tên vật tư, hóa chất, thuốc nhuộm, bao bì..."
                   value={ragQuery}
                   onChange={(e) => setRagQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      void handleSearchRag(e);
+                    }
+                  }}
                   className="h-7 text-xs bg-white dark:bg-slate-900"
                 />
                 <Button
-                  type="submit"
+                  type="button"
                   size="sm"
                   disabled={isSearchingRag || !ragQuery.trim()}
+                  onClick={(e) => void handleSearchRag(e)}
                   className="h-7 px-2.5 text-xs bg-primary hover:bg-primary/90 text-white shrink-0"
                 >
                   {isSearchingRag ? (
@@ -362,7 +370,7 @@ export default function SmartFactorSuggestionCard({
                     </>
                   )}
                 </Button>
-              </form>
+              </div>
 
               {ragResult && (
                 <div className="rounded-md border border-sky-300/80 bg-white p-2.5 text-xs space-y-1.5 dark:bg-slate-900 dark:border-sky-700">

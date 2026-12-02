@@ -236,6 +236,7 @@ export async function analyzeExportDocument(
     {
       method: 'POST',
       body: formData as unknown as BodyInit,
+      timeoutMs: 60_000,
     }
   );
 

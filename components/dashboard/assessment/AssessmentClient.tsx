@@ -772,6 +772,7 @@ export default function AssessmentClient({
   const [draftHistory, setDraftHistory] = useState<DraftVersion[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionMode, setSubmissionMode] = useState<"draft" | "publish" | null>(null);
+  const [publishBlockedNotice, setPublishBlockedNotice] = useState<string | null>(null);
   const [starterDomesticMarket, setStarterDomesticMarket] = useState<string>("vietnam");
   const [availableCertificationDocumentCodes, setAvailableCertificationDocumentCodes] =
     useState<string[]>([]);
@@ -1651,24 +1652,27 @@ export default function AssessmentClient({
   const handlePublish = async () => {
     if (!canMutate) return;
     if (isSubmitting) return;
+    setPublishBlockedNotice(null);
     if (hasTrialDomesticAddressMismatch) {
       const expectedCountry = getExpectedCountryForTrialMarket(starterDomesticMarket);
-      toast.error(
-        t("toast.trialDomesticOnly", {
-          country: expectedCountry
-        })
-      );
+      const msg = t("toast.trialDomesticOnly", { country: expectedCountry });
+      setPublishBlockedNotice(msg);
+      toast.error(msg);
       setCurrentStep(4);
       return;
     }
     if (hasUnusableRoadTransportLegs) {
-      toast.warning(t("toast.roadRouteRequired"));
+      const msg = t("toast.roadRouteRequired");
+      setPublishBlockedNotice(msg);
+      toast.warning(msg);
       setCurrentStep(4);
       return;
     }
     // LOI-027: không xuất bản khi chưa kiểm tra xong / còn thiếu tài liệu bắt buộc của thị trường.
     if (!isTrialPlan && !appRoutes.isDemo && isCertificationAvailabilityLoading) {
-      toast.warning(t("toast.publishBlockedDocumentsChecking"));
+      const msg = t("toast.publishBlockedDocumentsChecking");
+      setPublishBlockedNotice(msg);
+      toast.warning(msg);
       return;
     }
 
@@ -1689,12 +1693,12 @@ export default function AssessmentClient({
         const documentPreview = `${missingRequiredExportDocuments
           .slice(0, 3)
           .join(", ")}${missingRequiredExportDocuments.length > 3 ? "..." : ""}`;
-        toast.error(
-          t("toast.publishBlockedMissingDocuments", {
-            count: missingRequiredExportDocuments.length,
-            documents: documentPreview
-          })
-        );
+        const msg = t("toast.publishBlockedMissingDocuments", {
+          count: missingRequiredExportDocuments.length,
+          documents: documentPreview
+        });
+        setPublishBlockedNotice(msg);
+        toast.error(msg);
         setCurrentStep(6);
         return;
       }
@@ -1860,6 +1864,14 @@ export default function AssessmentClient({
         </CardContent>
       </Card>
 
+      {publishBlockedNotice &&
+      <div
+        role="alert"
+        className="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
+      >
+        {publishBlockedNotice}
+      </div>
+      }
       {currentStep === 1 &&
       <p className="mt-4 rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
           Biểu mẫu này hiện hỗ trợ sản phẩm dệt may. Sản phẩm công nghiệp (thép, xi măng, nhôm, phân bón…)

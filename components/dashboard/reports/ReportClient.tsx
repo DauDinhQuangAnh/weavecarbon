@@ -710,7 +710,8 @@ const ReportsPage: React.FC = () => {
         await new Promise(r => setTimeout(r, 3000));
         try {
           const status = await api.get<{ status: string; download_url?: string; downloadUrl?: string }>(
-            `/reports/${reportId}/status`
+            `/reports/${reportId}/status`,
+            { disableResponseCache: true }
           );
           if (status?.status === "completed") {
             const demoDownloadPath = status.download_url || status.downloadUrl;
@@ -743,18 +744,22 @@ const ReportsPage: React.FC = () => {
             done = true;
           } else if (status?.status === "failed") {
             setPdfGenState(prev => ({ ...prev, [cardKey]: "error" }));
+            toast.error("Tạo báo cáo PDF thất bại. Vui lòng thử lại.");
             done = true;
           }
-        } catch {
+        } catch (pollErr) {
           setPdfGenState(prev => ({ ...prev, [cardKey]: "error" }));
+          toast.error(pollErr instanceof Error ? pollErr.message : "Không thể kiểm tra trạng thái báo cáo PDF.");
           done = true;
         }
       }
       if (!done) {
         setPdfGenState(prev => ({ ...prev, [cardKey]: "error" }));
+        toast.error("Tạo báo cáo PDF quá thời gian chờ. Vui lòng kiểm tra mục Lịch sử báo cáo.");
       }
-    } catch {
+    } catch (err) {
       setPdfGenState(prev => ({ ...prev, [cardKey]: "error" }));
+      toast.error(err instanceof Error ? err.message : "Không thể khởi tạo báo cáo PDF.");
     }
   }, [currentPlan, ensureReportActionAllowed, isDemoRuntime, loadReports, locale, pdfGenState, user?.email]);
 

@@ -338,6 +338,8 @@ export const sendChatMessage = async (payload: {
     conversation_id: payload.conversationId || undefined,
     content: payload.content,
     current_page: payload.currentPage || undefined,
+  }, {
+    timeoutMs: 60_000,
   });
 
   const candidate = isObject(response) ? response : {};
