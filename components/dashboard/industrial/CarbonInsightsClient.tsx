@@ -49,11 +49,21 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import WorkspaceFrame, { EmptyWorkspace } from "./WorkspaceFrame";
 import { buildMonthlyCadence } from "@/lib/emissions/monthlyCadence";
+import { assuranceStatusVi, ghgDisclaimerVi, ghgFindingVi, ghgScopeLabelVi, severityVi } from "@/lib/i18n/serverMessagesVi";
+
+const INVENTORY_STATUS_LABEL: Record<string, string> = {
+  needs_information: "Thiếu dữ liệu",
+  inventory_review_required: "Chờ rà soát",
+  approved_for_internal_report: "Đã duyệt nội bộ",
+  evidence_review_required: "Rà soát chứng từ",
+  rejected: "Bị từ chối",
+  superseded: "Đã có bản mới hơn"
+};
 
 const fmt = (value: number | null | undefined) =>
   value == null || !Number.isFinite(value)
     ? "Chưa định lượng"
-    : (value / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 3 }) + " tCO₂e";
+    : (value / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 2 }) + " tCO₂e";
 
 const fmtKg = (value: number | null | undefined) =>
   value == null || !Number.isFinite(value)
@@ -415,9 +425,9 @@ export default function CarbonInsightsClient({
       ["Inventory Reference", inventory.inventoryReference],
       ["Revision", inventory.revision],
       ["Kỳ báo cáo", `${inventory.reportingPeriodStart} đến ${inventory.reportingPeriodEnd}`],
-      ["Trạng thái kiểm kê", inventory.inventoryStatus],
-      ["Mức bảo chứng (Assurance)", inventory.result.assuranceStatus],
-      ["Phạm vi kiểm kê", inventory.result.inventoryScopeLabel],
+      ["Trạng thái kiểm kê", INVENTORY_STATUS_LABEL[inventory.inventoryStatus] || inventory.inventoryStatus],
+      ["Mức bảo chứng (Assurance)", assuranceStatusVi(inventory.result.assuranceStatus)],
+      ["Phạm vi kiểm kê", ghgScopeLabelVi(inventory.result.inventoryScopeLabel)],
       ["Mã băm toàn vẹn (Result SHA-256)", inventory.resultSha256],
       [],
       ["TỔNG HỢP PHÁT THẢI THEO PHẠM VI", "kgCO2e", "tCO2e"],
@@ -518,17 +528,15 @@ export default function CarbonInsightsClient({
           {/* Audit & Integrity Header Strip */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border/80 bg-card/60 p-3.5 text-xs text-muted-foreground shadow-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold text-foreground">Trạng thái inventory:</span>
-              <strong>{inventory.inventoryStatus}</strong>
-              <div className="hidden sm:inline-block h-3 w-px bg-border mx-1" />
+              <span className="font-semibold text-foreground">Trạng thái kiểm kê:</span>
               {getStatusBadge(inventory.inventoryStatus)}
               <Badge variant="outline" className="gap-1 border-border/80">
                 <ShieldCheck className="h-3 w-3 text-primary" />
-                {inventory.result.assuranceStatus}
+                {assuranceStatusVi(inventory.result.assuranceStatus)}
               </Badge>
               <Badge variant="outline" className="gap-1 border-border/80">
                 <Layers className="h-3 w-3 text-muted-foreground" />
-                {inventory.result.inventoryScopeLabel}
+                {ghgScopeLabelVi(inventory.result.inventoryScopeLabel)}
               </Badge>
             </div>
             <div className="flex items-center gap-2">
@@ -1709,7 +1717,7 @@ export default function CarbonInsightsClient({
           {/* Audit Findings, Limitations and Tamper-Proof Cryptographic Hash */}
           <section className="rounded-xl border border-border bg-card p-5 shadow-xs">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-foreground">Finding và giới hạn kiểm toán</h2>
+              <h2 className="font-semibold text-foreground">Điểm cần xử lý và giới hạn</h2>
               <span className="text-xs text-muted-foreground">
                 {inventory.result.findings.length} ghi nhận rà soát
               </span>
@@ -1731,15 +1739,15 @@ export default function CarbonInsightsClient({
                   </span>
                   <div className="flex-1">
                     <span className="font-medium text-foreground">
-                      {item.severity} · {item.code}:
+                      {severityVi(item.severity)}:
                     </span>{" "}
-                    <span>{item.message}</span>
+                    <span>{ghgFindingVi(item.code, item.message)}</span>
                   </div>
                 </li>
               ))}
             </ul>
             <p className="mt-4 text-xs text-muted-foreground leading-relaxed border-t border-border/60 pt-3">
-              {inventory.result.disclaimer}
+              {ghgDisclaimerVi(inventory.result.disclaimer)}
             </p>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/40 p-2.5 font-mono text-xs text-muted-foreground">
               <span className="break-all">Result SHA-256: {inventory.resultSha256}</span>

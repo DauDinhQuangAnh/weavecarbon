@@ -24,13 +24,38 @@ const applyAuthoritativeReportCarbonV2 = (
 ): ReportPayloadV2 => {
   const authoritative = getProductAuthoritativeCarbonV2(product);
   if (!authoritative) return payload;
+  const qty = Math.max(1, product.quantity || 1);
   const total = authoritative.carbonResults.perProduct.total;
-  const batchTotal = authoritative.carbonResults.totalBatch?.total ??
-    total * Math.max(1, product.quantity || 1);
+  const batchTotal = authoritative.carbonResults.totalBatch?.total ?? total * qty;
+  const hasAuthoritativeScopes =
+    typeof authoritative.carbonResults.scope1 === "number" ||
+    typeof authoritative.carbonResults.scope2 === "number" ||
+    typeof authoritative.carbonResults.scope3 === "number";
+  const scope1Tonnes = Number((((Number(authoritative.carbonResults.scope1) || 0) * qty) / 1000).toFixed(4));
+  const scope2Tonnes = Number((((Number(authoritative.carbonResults.scope2) || 0) * qty) / 1000).toFixed(4));
+  const scope3Tonnes = Number((((Number(authoritative.carbonResults.scope3) || 0) * qty) / 1000).toFixed(4));
+  const syncedEsgRows = hasAuthoritativeScopes
+    ? [
+        { scope: "Scope 1", tCO2e: scope1Tonnes, source: authoritative.carbonAuthority.source },
+        { scope: "Scope 2", tCO2e: scope2Tonnes, source: authoritative.carbonAuthority.source },
+        { scope: "Scope 3", tCO2e: scope3Tonnes, source: authoritative.carbonAuthority.source }
+      ]
+    : payload.esgRows;
+  const syncedOfficialCbamRows = hasAuthoritativeScopes && payload.officialCbamRows.B_EMINST.length > 0
+    ? {
+        ...payload.officialCbamRows,
+        B_EMINST: [
+          { field: "Scope 1 emissions", value: scope1Tonnes, unit: "tCO2e" },
+          { field: "Scope 2 emissions", value: scope2Tonnes, unit: "tCO2e" }
+        ]
+      }
+    : payload.officialCbamRows;
   return {
     ...payload,
     carbonAuthority: authoritative.carbonAuthority,
     carbonResults: authoritative.carbonResults,
+    esgRows: syncedEsgRows,
+    officialCbamRows: syncedOfficialCbamRows,
     totals: {
       ...payload.totals,
       pcfKgPerUnit: total,
@@ -141,8 +166,15 @@ export const productToDemoSkuV2 = (product: ProductRecord, evidence: EvidenceDoc
     total: 0
   };
   const materialsKg = asPositive(perProduct.materials, 0);
-  const energyKg = asPositive(perProduct.energy, 0);
+  const rawEnergyKg = asPositive(perProduct.energy, 0);
   const productionKg = asPositive(perProduct.production, 0);
+  const scope1PerUnit = typeof product.carbonResults?.scope1 === "number" && Number.isFinite(product.carbonResults.scope1)
+    ? Math.max(0, product.carbonResults.scope1)
+    : null;
+  const scope2PerUnit = typeof product.carbonResults?.scope2 === "number" && Number.isFinite(product.carbonResults.scope2)
+    ? Math.max(0, product.carbonResults.scope2)
+    : null;
+  const energyKg = rawEnergyKg > 0 ? rawEnergyKg : (scope2PerUnit ?? 0);
   const transportKg = asPositive(perProduct.transport, 0);
 
   // Map real materials
@@ -269,7 +301,7 @@ export const productToDemoSkuV2 = (product: ProductRecord, evidence: EvidenceDoc
     materials: mappedMaterials,
     energy: mappedEnergy,
     transport: mappedTransport,
-    scope1KgCo2eBatch: Number((productionKg * quantity).toFixed(2)),
+    scope1KgCo2eBatch: Number(((scope1PerUnit ?? (scope2PerUnit != null ? 0 : productionKg)) * quantity).toFixed(2)),
     cbamPenaltyEurPerUnit: 0,
     evidence: mapEvidence(product, evidence),
     verifier: "Chưa có bản ghi đảm bảo độc lập",

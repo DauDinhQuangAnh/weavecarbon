@@ -281,13 +281,65 @@ const normalizeBulkImportPayload = (payload: unknown): BulkImportResult => {
   };
 };
 
+const BULK_VALIDATE_CHUNK_SIZE = 20;
+
 export const validateProductsBulkImport = async (
 rows: Record<string, unknown>[])
 : Promise<BulkValidationResult> => {
-  const payload = await api.post<unknown>("/products/bulk-import/validate", {
-    rows
-  });
-  return normalizeBulkValidationPayload(payload);
+  if (rows.length <= BULK_VALIDATE_CHUNK_SIZE) {
+    const payload = await api.post<unknown>("/products/bulk-import/validate", {
+      rows
+    });
+    return normalizeBulkValidationPayload(payload);
+  }
+
+  let totalRows = 0;
+  let validCount = 0;
+  let errorCount = 0;
+  let warningCount = 0;
+  const validRows: BulkValidationResult["validRows"] = [];
+  const warnings: BulkValidationResult["warnings"] = [];
+  const invalidRows: BulkValidationResult["invalidRows"] = [];
+
+  for (let offset = 0; offset < rows.length; offset += BULK_VALIDATE_CHUNK_SIZE) {
+    const chunk = rows.slice(offset, offset + BULK_VALIDATE_CHUNK_SIZE);
+    const payload = await api.post<unknown>("/products/bulk-import/validate", {
+      rows: chunk
+    });
+    const part = normalizeBulkValidationPayload(payload);
+    totalRows += part.totalRows;
+    validCount += part.validCount;
+    errorCount += part.errorCount;
+    warningCount += part.warningCount;
+    validRows.push(...part.validRows);
+    warnings.push(
+      ...part.warnings.map((w) => ({
+        ...w,
+        row: (w.row || 1) + offset
+      }))
+    );
+    invalidRows.push(
+      ...part.invalidRows.map((inv) => ({
+        ...inv,
+        row: (inv.row || 1) + offset,
+        errors: inv.errors.map((err) => ({
+          ...err,
+          row: (err.row || inv.row || 1) + offset
+        }))
+      }))
+    );
+  }
+
+  return {
+    isValid: errorCount === 0 && invalidRows.length === 0,
+    totalRows,
+    validCount,
+    errorCount,
+    warningCount,
+    validRows,
+    warnings,
+    invalidRows
+  };
 };
 
 export const importProductsBulkRows = async (

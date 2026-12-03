@@ -32,6 +32,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { blockerLabelVi } from "@/lib/i18n/serverMessagesVi";
 import { Textarea } from "@/components/ui/textarea";
 import { EvidenceSelector } from "@/components/evidence/EvidenceSelector";
 import { isApiError } from "@/lib/apiClient";
@@ -48,6 +49,26 @@ import { demoCache, demoData, loadDemoData } from "@/lib/dashboard/loadDemoData"
 import { selectLatestRevisions } from "@/lib/industrialOperations";
 const ids = (value: string) => value.split(",").map((item) => item.trim()).filter(Boolean);
 const select = "h-10 w-full rounded-md border bg-background px-3 text-sm";
+
+const omitEconomics = <T extends { capexUsd: string; annualSavingsUsd: string; lifetimeYears: string }>(value: T) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { capexUsd, annualSavingsUsd, lifetimeYears, ...rest } = value;
+  return rest;
+};
+
+const INSTRUMENT_VI: Record<string, string> = {
+  authority_quota: "hạn ngạch cơ quan cấp",
+  internal_budget: "ngân sách nội bộ",
+  transfer_reference: "chuyển nhượng",
+  credit_reference: "tín chỉ"
+};
+
+const READINESS_VI: Record<string, string> = {
+  needs_information: "Cần bổ sung",
+  ready_for_internal_review: "Sẵn sàng rà soát nội bộ",
+  surplus_projected: "Dự kiến dư",
+  deficit_warning: "Cảnh báo thiếu hụt"
+};
 
 const LIFECYCLE_LABEL: Record<string, string> = {
   proposed: "Đề xuất (proposed)",
@@ -103,7 +124,7 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
   const [showEtsModal, setShowEtsModal] = useState(false);
   const [etsPriceUsd, setEtsPriceUsd] = useState(10);
 
-  const [initiative, setInitiative] = useState({ initiativeReference: "", facilityRevisionId: "", title: "", lifecycleStatus: "proposed", ownerName: "", baselineYear: 2025, targetReductionTco2e: 0, plannedStart: "2026-01-01", plannedEnd: "2027-12-31", methodology: "", assumptions: "", evidenceDocumentIds: "" });
+  const [initiative, setInitiative] = useState({ initiativeReference: "", facilityRevisionId: "", title: "", lifecycleStatus: "proposed", ownerName: "", baselineYear: 2025, targetReductionTco2e: 0, plannedStart: "2026-01-01", plannedEnd: "2027-12-31", methodology: "", assumptions: "", evidenceDocumentIds: "", capexUsd: "", annualSavingsUsd: "", lifetimeYears: "" });
   const [scenario, setScenario] = useState({ initiativeId: "", scenarioReference: "", scenarioType: "planned", periodStart: "2026-01-01", periodEnd: "2026-12-31", baselineEmissionsTco2e: 0, projectedEmissionsTco2e: 0, assumptions: "", sensitivity: "", evidenceDocumentIds: "" });
   const [allocation, setAllocation] = useState({ allocationReference: "", facilityRevisionId: "", reportingYear: 2026, instrumentType: "authority_quota", recordStatus: "draft_reference", quantityTco2e: 0, vintageYear: 2026, externalReference: "", evidenceDocumentId: "", notes: "" });
   const [position, setPosition] = useState({ facilityRevisionId: "", corporateInventoryId: "", reportingYear: 2026, allocationIds: "", scenarioIds: "" });
@@ -226,9 +247,15 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
       e,
       () =>
         mitigationOperationsApi.createInitiative({
-          ...initiative,
+          ...omitEconomics(initiative),
           methodology: { description: initiative.methodology },
-          assumptions: { description: initiative.assumptions },
+          assumptions: {
+            description: initiative.assumptions,
+            // Optional economics used by the MACC view; omitted when not entered.
+            ...(Number(initiative.capexUsd) > 0 ? { capexUsd: Number(initiative.capexUsd) } : {}),
+            ...(Number(initiative.annualSavingsUsd) > 0 ? { annualSavingsUsd: Number(initiative.annualSavingsUsd) } : {}),
+            ...(Number(initiative.lifetimeYears) > 0 ? { lifetimeYears: Number(initiative.lifetimeYears) } : {})
+          },
           evidenceDocumentIds: ids(initiative.evidenceDocumentIds),
         }),
       () => {
@@ -258,6 +285,9 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
           methodology: "",
           assumptions: "",
           evidenceDocumentIds: "",
+          capexUsd: "",
+          annualSavingsUsd: "",
+          lifetimeYears: "",
         });
       }
     );
@@ -481,7 +511,7 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
     if (!itemsToSimulate.length) {
       toast.info(
         active.length ?
-        `Chưa tính được MACC: ${active.length} sáng kiến chưa có CAPEX (capexUsd) và tiết kiệm năm (annualSavingsUsd) trong giả định. Hệ thống không dùng số minh họa.` :
+        `Chưa tính được MACC: ${active.length} sáng kiến chưa nhập CAPEX và tiết kiệm năm. Nhập hai số này khi tạo sáng kiến; hệ thống không dùng số minh họa.` :
         "Chưa có sáng kiến nào để tính MACC. Hệ thống không dùng số minh họa."
       );
       return;
@@ -612,6 +642,12 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
               <div className="space-y-1 md:col-span-2">
                 <label className="text-xs font-semibold text-slate-700 block">Giả định tính toán</label>
                 <Textarea required disabled={saving || (!demo && !isCompanyAdmin)} placeholder={t("assumptions")} value={initiative.assumptions} onChange={e => setInitiative({ ...initiative, assumptions: e.target.value })} />
+                <div className="grid grid-cols-3 gap-2">
+                  <Input type="number" min={0} step="any" disabled={saving || (!demo && !isCompanyAdmin)} placeholder="CAPEX (USD, tùy chọn)" value={initiative.capexUsd} onChange={e => setInitiative({ ...initiative, capexUsd: e.target.value })} />
+                  <Input type="number" min={0} step="any" disabled={saving || (!demo && !isCompanyAdmin)} placeholder="Tiết kiệm/năm (USD)" value={initiative.annualSavingsUsd} onChange={e => setInitiative({ ...initiative, annualSavingsUsd: e.target.value })} />
+                  <Input type="number" min={0} step="1" disabled={saving || (!demo && !isCompanyAdmin)} placeholder="Vòng đời (năm)" value={initiative.lifetimeYears} onChange={e => setInitiative({ ...initiative, lifetimeYears: e.target.value })} />
+                </div>
+                <p className="text-[11px] text-slate-500">CAPEX và tiết kiệm năm dùng để tính MACC ($/tCO₂e); bỏ trống thì sáng kiến không được đưa vào MACC.</p>
               </div>
 
               {!isCompanyAdmin && !demo && (
@@ -638,7 +674,7 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
                         <span className="text-xs text-slate-500 ml-1.5">(rev {x.revision}) · {x.title}</span>
                       </div>
                       <Badge variant="outline" className={`font-mono text-xs ${getLifecycleBadge(x.lifecycleStatus)}`}>
-                        {x.lifecycleStatus}
+                        {LIFECYCLE_LABEL[x.lifecycleStatus] || x.lifecycleStatus}
                       </Badge>
                     </div>
                     <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-200/50">
@@ -798,10 +834,10 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
               </Button>
             </form>
             <div className="pt-2 space-y-2">
-              <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Hạn ngạch đã cấp</h4>
+              <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tham chiếu hạn ngạch / phân bổ</h4>
               {allocations.slice(0, 4).map(x => (
                 <div key={x.id} className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 hover:bg-slate-50 transition-colors">
-                  <span className="text-sm"><b>{x.allocationReference}</b> · {x.instrumentType}</span>
+                  <span className="text-sm"><b>{x.allocationReference}</b> · {INSTRUMENT_VI[x.instrumentType] || x.instrumentType} · <span className={x.recordStatus === "evidence_confirmed" ? "text-emerald-700" : "text-amber-700"}>{x.recordStatus === "evidence_confirmed" ? "đã xác nhận" : "bản nháp"}</span></span>
                   <Badge variant="outline" className="font-mono text-slate-800">{x.quantityTco2e} tCO₂e</Badge>
                 </div>
               ))}
@@ -864,7 +900,7 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
                 <div key={x.id} className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2 hover:bg-slate-50 transition-colors">
                   <div className="flex items-center justify-between">
                     <Scale className="h-4 w-4 text-emerald-600" />
-                    <Badge variant="outline" className="font-semibold">{x.readinessStatus}</Badge>
+                    <Badge variant="outline" className="font-semibold">{READINESS_VI[x.readinessStatus] || x.readinessStatus}</Badge>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <span>Tổng phát thải: <b className="font-mono text-slate-900">{x.grossEmissionsTco2e} t</b></span>
@@ -873,7 +909,7 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
                     <span>Vị thế ròng: <b className="font-mono text-cyan-800">{x.projectedPositionTco2e} t</b></span>
                   </div>
                   <p className="text-xs text-muted-foreground pt-1 border-t border-slate-200/60">
-                    {x.blockers.length ? x.blockers.join(" · ") : t("noBlockers")}
+                    {x.blockers.length ? x.blockers.map(blockerLabelVi).join(" · ") : t("noBlockers")}
                   </p>
                 </div>
               ))}
@@ -902,7 +938,7 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
               Chuyển trạng thái Vòng đời Sáng kiến
             </DialogTitle>
             <DialogDescription className="text-xs text-slate-500">
-              {transitioningInitiative?.initiativeReference} · {transitioningInitiative?.title} (Hiện tại: <span className="font-semibold">{transitioningInitiative?.lifecycleStatus}</span>)
+              {transitioningInitiative?.initiativeReference} · {transitioningInitiative?.title} (Hiện tại: <span className="font-semibold">{LIFECYCLE_LABEL[transitioningInitiative?.lifecycleStatus || ""] || transitioningInitiative?.lifecycleStatus}</span>)
             </DialogDescription>
           </DialogHeader>
 
@@ -1140,7 +1176,7 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
                         netPosition >= 0 ? "text-emerald-700" : "text-rose-700"
                       }`}
                     >
-                      {netPosition >= 0 ? `+${netPosition}` : `${netPosition}`} tCO2e
+                      {netPosition >= 0 ? "+" : ""}{netPosition.toLocaleString("vi-VN")} tCO2e
                     </p>
                   </div>
                 </div>
@@ -1194,9 +1230,11 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
                 </div>
 
                 <div className="p-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 text-[11px] leading-relaxed space-y-1">
-                  <p className="font-semibold">Khuyến nghị Chiến lược Vận hành Carbon:</p>
+                  <p className="font-semibold">Gợi ý theo số liệu hiện có:</p>
                   <p>
-                    Chi phí mua bù hạn ngạch ở mức ${etsPriceUsd}/tCO2e cao hơn chi phí giảm phát thải của các sáng kiến biến tần và bọc bảo ôn (MACC &lt; 0 $/tCO2e). Doanh nghiệp nên kích hoạt ngay sáng kiến giảm thiểu nội bộ để xóa bỏ khoản thâm hụt {deficitTco2e} tCO2e thay vì chi trả tiền mua hạn ngạch trên sàn.
+                    {deficitTco2e > 0 ?
+                    `Thiếu ${deficitTco2e.toLocaleString("vi-VN")} tCO₂e so với hạn ngạch. Ở mức giá giả định ${etsPriceUsd} USD/tCO₂e, chi phí mua bù khoảng ${Math.round(financialExposureUsd).toLocaleString("vi-VN")} USD. So sánh với chi phí giảm phát thải của chính các sáng kiến (nhập CAPEX và tiết kiệm năm để tính MACC) trước khi quyết định.` :
+                    "Hạn ngạch hiện đủ cho phát thải dự kiến sau kế hoạch giảm. Tính lại khi inventory được duyệt nội bộ và hạn ngạch có quyết định chính thức."}
                   </p>
                 </div>
               </div>

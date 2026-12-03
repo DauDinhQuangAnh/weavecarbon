@@ -521,6 +521,12 @@ const BulkUploadModal: React.FC<BulkUploadModalProps> = ({
       case 1:
         return (
           <div className="space-y-4">
+            {error && (
+              <div role="alert" className="bg-destructive/10 border border-destructive/30 rounded-lg p-3 flex items-center gap-2">
+                <AlertCircle className="w-5 h-5 text-destructive shrink-0" />
+                <p className="text-sm text-destructive">{error}</p>
+              </div>
+            )}
             {validationResult &&
             <>
                 <ValidationResults result={validationResult} />

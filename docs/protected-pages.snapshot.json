@@ -577,7 +577,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/products/BulkUploadModal.tsx",
-      "sha256": "d37c91229710457323026774acbfe121308022576d51ec9f07778006966af2d0"
+      "sha256": "13318348c5a72ccefca49de3918031eb6523ced95dd1fdf1beb3707f93efc501"
     },
     {
       "repo": "FE",
@@ -1447,7 +1447,7 @@
     {
       "repo": "FE",
       "path": "lib/weave-v2/productReportAdapter.ts",
-      "sha256": "7fcd72c60ffe5410fef0e7e4d22969bee5db1765d3061351c61d9f033543c6c3"
+      "sha256": "64d95313a44825d70a7ff016402ab4f1ad2d68c1c6bb2f10da2a6108ae2da97a"
     },
     {
       "repo": "FE",
