@@ -47,7 +47,7 @@
     {
       "repo": "FE",
       "path": "app/(dashboard)/evidence/page.tsx",
-      "sha256": "246aa6ef9182e02bf0fc58edda64657f00f2f74866dea03dd2c7cfb421528732"
+      "sha256": "065775e6706c5a651714ab101d3bf020e549bc9fb1b3d10774454818dd36cfce"
     },
     {
       "repo": "FE",
@@ -572,7 +572,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/products/BatchManagementModal.tsx",
-      "sha256": "ae5fcf52cf96963a28043cf23cb92da9217fc3d0a3aad8f9a9d54547093125d7"
+      "sha256": "78e9460a5886c2df00d56046a1622040c052be062feaf1b3380c18aec4670e37"
     },
     {
       "repo": "FE",
@@ -622,7 +622,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/reports/CorporateGhgInventoryPanel.tsx",
-      "sha256": "c052d3f934f6a7ed7e1693e6e32d6e1dc1b1d2f488c4e97208c0ac60500c0f63"
+      "sha256": "97f2758c8ba8c7328b63f2556b5149553bf4e49a0ecd908ef1d129f884c1ee1f"
     },
     {
       "repo": "FE",

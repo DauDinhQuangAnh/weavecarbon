@@ -71,6 +71,45 @@ const PAGE_SIZE = 50;
 
 const DEFAULT_GRID_FACTOR = getCarbonFactor('energy-grid-vn-2023');
 
+function formatReviewFieldValue(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    return String(value);
+  }
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => {
+        if (item && typeof item === 'object') {
+          const rec = item as Record<string, unknown>;
+          const label = rec.facility_name || rec.description || rec.name || rec.item_type;
+          const parts: string[] = [];
+          if (label) parts.push(String(label));
+          if (rec.item_type && label !== rec.item_type) parts.push(`(${String(rec.item_type)})`);
+          if (rec.quantity !== null && rec.quantity !== undefined) {
+            const qty = Number(rec.quantity);
+            const qtyText = Number.isFinite(qty) ? qty.toLocaleString('en-US') : String(rec.quantity);
+            parts.push(`${qtyText}${rec.unit ? ` ${String(rec.unit)}` : ''}`);
+          }
+          if (parts.length > 0) return parts.join(' ');
+          return Object.entries(rec)
+            .filter(([, v]) => v !== null && v !== undefined && v !== '')
+            .map(([k, v]) => `${k}: ${formatReviewFieldValue(v)}`)
+            .join(', ');
+        }
+        return formatReviewFieldValue(item);
+      })
+      .filter(Boolean)
+      .join('; ');
+  }
+  if (typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>).filter(
+      ([, v]) => v !== null && v !== undefined && v !== ''
+    );
+    return entries.map(([k, v]) => `${k}: ${formatReviewFieldValue(v)}`).join(', ');
+  }
+  return String(value);
+}
+
 function resolveEvidenceTrustScore(doc: Pick<EvDoc, 'trustScore' | 'verificationLevel' | 'status'>): number | null {
   if (typeof doc.trustScore === 'number' && Number.isFinite(doc.trustScore)) {
     return doc.trustScore;
@@ -1636,10 +1675,12 @@ export default function EvidencePage() {
                       reviewFields.map((f, i) => (
                         <tr key={f.id} className="border-t">
                           <td className="p-2 font-medium">{f.label || f.id}</td>
-                          <td className="p-2 text-slate-600 max-w-[220px]">
-                            <div className="truncate">{f.ai_value ?? '—'}</div>
+                          <td className="p-2 text-slate-600 max-w-[260px]">
+                            <div className="truncate" title={formatReviewFieldValue(f.ai_value) || undefined}>
+                              {formatReviewFieldValue(f.ai_value) || '—'}
+                            </div>
                             {f.user_entered_value && (
-                              <div className="text-[10px] text-sky-800">Bạn đã nhập: {f.user_entered_value}</div>
+                              <div className="text-[10px] text-sky-800">Bạn đã nhập: {formatReviewFieldValue(f.user_entered_value)}</div>
                             )}
                             {f.warning && (
                               <div className="text-[10px] text-amber-800">⚠ {f.warning}</div>
@@ -1649,7 +1690,7 @@ export default function EvidencePage() {
                             <Input
                               className="h-7 text-xs"
                               value={
-                                f.confirmed_value ?? f.ai_value ?? ''
+                                formatReviewFieldValue(f.confirmed_value ?? f.ai_value ?? '')
                               }
                               onChange={(e) => {
                                 const v = e.target.value;

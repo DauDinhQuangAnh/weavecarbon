@@ -155,6 +155,7 @@ const BatchManagementModal: React.FC<BatchManagementModalProps> = ({
 
   const [newBatchName, setNewBatchName] = useState("");
   const [newBatchDescription, setNewBatchDescription] = useState("");
+  const [publishPeriod, setPublishPeriod] = useState(() => new Date().toISOString().slice(0, 7));
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
   const addProductSearchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -570,7 +571,13 @@ const BatchManagementModal: React.FC<BatchManagementModalProps> = ({
     setActiveAction("publish");
 
     try {
-      const publishResult = await publishProductBatch(selectedBatchId);
+      const normalizedPeriod = /^\d{4}-(0[1-9]|1[0-2])$/.test(publishPeriod.trim())
+        ? publishPeriod.trim()
+        : undefined;
+      const publishResult = await publishProductBatch(
+        selectedBatchId,
+        normalizedPeriod ? { batchPeriod: normalizedPeriod } : undefined
+      );
       await Promise.all([loadBatchDetail(selectedBatchId), loadBatches()]);
       onCompleted?.();
 
@@ -1041,7 +1048,19 @@ const BatchManagementModal: React.FC<BatchManagementModalProps> = ({
                 </div>
 
                   {selectedBatch.status === "draft" && selectedBatchHasValidId && selectedBatchDetail &&
-              <div className="pt-4 border-t">
+              <div className="pt-4 border-t space-y-3">
+                    <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+                      <label htmlFor="batch-publish-period" className="text-xs font-medium text-slate-700">
+                        Kỳ / Tháng xuất lô (ghi nhận trên biểu đồ phát thải theo tháng)
+                      </label>
+                      <Input
+                        id="batch-publish-period"
+                        type="month"
+                        value={publishPeriod}
+                        onChange={(e) => setPublishPeriod(e.target.value)}
+                        className="h-8 w-full text-xs sm:w-44"
+                      />
+                    </div>
                     <Button
                   onClick={() => void handlePublishBatch()}
                   className="w-full"

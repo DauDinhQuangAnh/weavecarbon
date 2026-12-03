@@ -498,9 +498,17 @@ productId: string) =>
 };
 
 export const publishProductBatch = async (
-batchId: string)
+batchId: string,
+options?: { batchPeriod?: string; publishedAt?: string })
 : Promise<PublishBatchResult> => {
-  const payload = await api.patch<unknown>(`/product-batches/${batchId}/publish`);
+  const body =
+    options && (options.batchPeriod || options.publishedAt)
+      ? {
+          ...(options.batchPeriod ? { batchPeriod: options.batchPeriod } : {}),
+          ...(options.publishedAt ? { publishedAt: options.publishedAt } : {})
+        }
+      : undefined;
+  const payload = await api.patch<unknown>(`/product-batches/${batchId}/publish`, body);
   invalidateProductCaches("batch-published");
 
   if (!isObject(payload)) {

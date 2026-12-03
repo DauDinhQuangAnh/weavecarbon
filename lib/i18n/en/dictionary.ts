@@ -7862,5 +7862,8 @@ export const EN_DICTIONARY: Record<string, string> = {
 "Tên pháp nhân báo cáo": "Reporting entity name",
 "Ngày bắt đầu kỳ báo cáo": "Reporting period start",
 "Ngày kết thúc kỳ báo cáo": "Reporting period end",
-"Phương pháp hợp nhất": "Consolidation approach"
+"Phương pháp hợp nhất": "Consolidation approach",
+"Hiện chưa có tuyên bố môi trường nào được duyệt để công bố trên hộ chiếu này. Số liệu carbon nội bộ, phát thải vận chuyển và nhãn tự khai không được hiển thị.": "No environmental claims have been approved for publication on this passport yet. Internal carbon figures, transport emissions, and self-declared labels are not displayed.",
+"Theo lô hàng": "By shipment batch",
+"Kỳ / Tháng xuất lô (ghi nhận trên biểu đồ phát thải theo tháng)": "Batch reporting month (used for monthly emissions chart)"
 };

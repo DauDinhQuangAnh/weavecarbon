@@ -224,7 +224,7 @@ export default function CorporateGhgInventoryPanel() {
       <CardContent className="space-y-5 pt-4">
         <div className="rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900 leading-relaxed">
           <AlertTriangle className="mr-2 inline h-4 w-4 align-[-2px] text-amber-700" />
-          Kiểm kê nội bộ có kiểm soát. Không phải chứng nhận hay đảm bảo theo ISO 14064; tín chỉ bù trừ không được trừ khỏi tổng phát thải.
+          Kiểm kê nội bộ có kiểm soát. Không phải ISO 14064 certification hay assurance; offsets không được trừ khỏi gross inventory.
           Bộ GHG Protocol/ISO hợp nhất đang phát triển, dự kiến công bố năm 2028.
         </div>
 
@@ -279,7 +279,7 @@ export default function CorporateGhgInventoryPanel() {
 
             {canMutate && (
               <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-4">
-                <b className="text-xs font-semibold text-slate-800 uppercase tracking-wider">Rà soát kiểm kê (ghi nối tiếp, không sửa)</b>
+                <b className="text-xs font-semibold text-slate-800 uppercase tracking-wider">Rà soát kiểm kê · Named inventory review (append-only)</b>
                 <Textarea
                   value={reviewNotes}
                   onChange={(e) => setReviewNotes(e.target.value)}
@@ -504,6 +504,7 @@ export default function CorporateGhgInventoryPanel() {
             <Button
               disabled={!input.inventoryReference || !input.reportingEntityName || Boolean(busy)}
               onClick={() => void create()}
+              aria-label="Create immutable inventory revision"
               className="bg-amber-700 hover:bg-amber-800 text-white font-medium"
             >
               <LockKeyhole className="mr-2 h-4 w-4" />
