@@ -622,7 +622,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/reports/CorporateGhgInventoryPanel.tsx",
-      "sha256": "4550f87fbe8c7db8ec0971ca67663d3ce352a24aad7bda9b5df409cdb6b6ff54"
+      "sha256": "c052d3f934f6a7ed7e1693e6e32d6e1dc1b1d2f488c4e97208c0ac60500c0f63"
     },
     {
       "repo": "FE",
@@ -642,7 +642,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/track-shipment/ShipmentDetails.tsx",
-      "sha256": "77c187b528084568677df6ec25148781b6096c12623e3daf62bc13729c73895f"
+      "sha256": "88d46471c52c43bbc5afc796004b24364786ea911a10eebec89384afc83a5d67"
     },
     {
       "repo": "FE",
@@ -652,7 +652,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/track-shipment/TrackShipmentClient.tsx",
-      "sha256": "12b6ad966b9ce13497584726cade84402cd0aa9bfe0e1acd69e89333a7b40507"
+      "sha256": "edb1c09209f037ae3b5aff948dd3b1302523922882e161f441c5a4edb14f5134"
     },
     {
       "repo": "FE",
@@ -1227,7 +1227,7 @@
     {
       "repo": "FE",
       "path": "lib/logisticsApi.ts",
-      "sha256": "be1245e12dc1f6d42b14dd78ee55c7f0cb18d1e604810b0fe106acf318176d1c"
+      "sha256": "c6b4bb159519bf3951957b1efadba6565bb438d90c786aed5c137b2f17d22423"
     },
     {
       "repo": "FE",
@@ -1477,7 +1477,7 @@
     {
       "repo": "FE",
       "path": "locales/vi/common.json",
-      "sha256": "29ed62116d51cdabea93001959fa82aca931e2846e41d0b58643de7a58f1bb43"
+      "sha256": "4a051dc5c16cb4696b2992db140762069e30cd65fbfa5336a748d24badd161fa"
     },
     {
       "repo": "FE",

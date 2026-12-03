@@ -1984,6 +1984,7 @@
     },
     "skuLabel": "SKU",
     "containerLabel": "Container",
+    "containerUnknown": "chưa có số container",
     "fallbacks": {
       "unknownCarrier": "Chưa rõ hãng vận chuyển",
       "shipment": "Lô hàng"

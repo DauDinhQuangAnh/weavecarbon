@@ -257,7 +257,7 @@ const ShipmentDetails: React.FC<ShipmentDetailsProps> = ({
                 <span className="truncate">{shipment.productName}</span>
               </CardTitle>
               <CardDescription className="mt-1 break-words text-xs text-slate-600 sm:text-sm">
-                {shipment.id} | {t("containerLabel")}: {shipment.containerNo}
+                {shipment.id} | {t("containerLabel")}: {shipment.containerNo || t("containerUnknown")}
               </CardDescription>
             </div>
             <div className="self-start sm:self-auto">

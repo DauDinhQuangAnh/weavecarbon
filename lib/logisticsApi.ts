@@ -645,11 +645,12 @@ const resolveCoordinates = (location: LogisticsLocation) => {
   return { lat: 10.8231, lng: 106.6297 };
 };
 
-const modeToTransportLegMode = (mode: LogisticsTransportMode): TransportLeg["mode"] => {
+const modeToTransportLegMode = (mode: LogisticsTransportMode, vehicleType = ""): TransportLeg["mode"] => {
   if (mode === "sea") return "ship";
   if (mode === "air") return "air";
   if (mode === "rail") return "rail";
-  return "truck_heavy";
+  // Road legs keep the vehicle class the factor was taken from (e.g. van_diesel → light truck).
+  return /van|light|lgv|small/i.test(vehicleType) ? "truck_light" : "truck_heavy";
 };
 
 const modeToRouteType = (
@@ -1175,7 +1176,7 @@ export const toTransportLegs = (shipment: LogisticsShipmentDetail): TransportLeg
     const destinationName =
     sanitizeTransitPlaceholder(destinationCandidate, fallbackDestinationName) || fallbackDestinationName;
 
-    const mode = modeToTransportLegMode(leg.transportMode);
+    const mode = modeToTransportLegMode(leg.transportMode, leg.vehicleType);
     const routeType = modeToRouteType(leg.transportMode);
     const fallbackDistancePerLeg =
     shipment.totalDistanceKm > 0 ? shipment.totalDistanceKm / totalLegs : 0;

@@ -225,6 +225,7 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
       };
       const x = await vnMrvApi.createCase(payload);
       setCases((v) => [x, ...v]);
+      toast.success(`Đã tạo hồ sơ áp dụng ${x.caseReference}.`);
       setCaseForm({
         caseReference: "",
         facilityRevisionId: "",
@@ -299,6 +300,7 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
         evidenceDocumentIds: ids(planForm.evidenceIds),
       });
       setPlans((v) => [x, ...v]);
+      toast.success(`Đã tạo kế hoạch đo lường ${x.planReference}.`);
       setPlanForm({
         caseId: "",
         planReference: "",
@@ -349,6 +351,7 @@ export default function VnMrvClient({ demo = false }: { demo?: boolean }) {
     try {
       const x = await vnMrvApi.prepareFiling(filingForm);
       setFilings((v) => [x, ...v]);
+      toast.success("Đã tạo snapshot chuẩn bị hồ sơ.");
     } catch (x) {
       setError(isApiError(x) ? x.message : t("saveError"));
     } finally {

@@ -21,14 +21,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
 
-const buildContainerNo = (referenceNumber: string, fallbackId: string) => {
-  const normalizedReference = referenceNumber.replace(/[^a-zA-Z0-9]/g, "");
-  if (normalizedReference) {
-    return `CNT-${normalizedReference.slice(-10).toUpperCase()}`;
-  }
-  return `CNT-${fallbackId.slice(0, 8).toUpperCase()}`;
-};
-
 const mapShipmentToTrackShipment = (
 shipment: LogisticsShipmentDetail,
 fallbacks: {unknownCarrier: string;shipmentName: string;})
@@ -63,7 +55,8 @@ fallbacks: {unknownCarrier: string;shipmentName: string;})
     legs: toTransportLegs(shipment),
     totalCO2: shipment.totalCo2e,
     carrier,
-    containerNo: buildContainerNo(shipment.referenceNumber, shipment.id)
+    // No container number is stored for shipments; do not make one up.
+    containerNo: ""
   };
 };
 
