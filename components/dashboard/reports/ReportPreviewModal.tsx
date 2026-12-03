@@ -35,6 +35,12 @@ const formatNumber = (value: number, digits = 3) =>
     maximumFractionDigits: digits
   }).format(value);
 
+const formatCbamScreeningVi = (status: string | null | undefined) => {
+  if (status === "REVIEW_ANNEX_I_MATCH") return "Cần rà soát Annex I";
+  if (status === "CBAM_CODE_MISSING") return "Thiếu mã HS/CN";
+  return "Không thuộc phạm vi CBAM";
+};
+
 const DonutChart: React.FC<{ data: Array<{ name: string; value: number; color: string }> }> = ({ data }) => {
   const total = data.reduce((sum, item) => sum + Math.max(0, item.value), 0) || 1;
   const segments = data.map((item) => (Math.max(0, item.value) / total) * 100);
@@ -313,84 +319,107 @@ const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({ open, onOpenCha
                 <div className="mt-5 space-y-4">
                   <p className="text-xs text-slate-600">Data sources: {payload.sources.join(", ")}</p>
                   <div className="grid gap-3 md:grid-cols-3">
-                    <div className="rounded-xl p-4 text-white" style={{ backgroundColor: WEAVE_V2_COLORS.secondary }}>
+                    <div className="flex flex-col justify-between rounded-xl p-4 text-white" style={{ backgroundColor: WEAVE_V2_COLORS.secondary }}>
                       <p className="text-sm font-semibold">1. Tổng dấu chân carbon sản phẩm</p>
-                      <p className="mt-3 text-4xl font-bold">{formatNumber(payload.totals.pcfKgPerUnit)}</p>
-                      <p className="text-sm">kg CO2e/đơn vị</p>
+                      <div className="mt-3">
+                        <p className="text-3xl font-bold tabular-nums">{formatNumber(payload.totals.pcfKgPerUnit)}</p>
+                        <p className="mt-1 text-xs text-white/90">kg CO2e/đơn vị</p>
+                      </div>
                     </div>
-                    <div className="rounded-xl bg-emerald-700 p-4 text-white">
+                    <div className="flex flex-col justify-between rounded-xl bg-emerald-700 p-4 text-white">
                       <p className="text-sm font-semibold">2. Mức phát thải tối ưu có thể đạt</p>
-                      <p className="mt-3 text-4xl font-bold">{formatNumber(payload.totals.optimalKgPerUnit)}</p>
-                      <p className="text-sm">kg CO2e/đơn vị</p>
+                      <div className="mt-3">
+                        <p className="text-3xl font-bold tabular-nums">{formatNumber(payload.totals.optimalKgPerUnit)}</p>
+                        <p className="mt-1 text-xs text-white/90">kg CO2e/đơn vị</p>
+                      </div>
                     </div>
-                    <div className="rounded-xl p-4 text-white" style={{ backgroundColor: WEAVE_V2_COLORS.red }}>
+                    <div className="flex flex-col justify-between rounded-xl p-4 text-white" style={{ backgroundColor: WEAVE_V2_COLORS.red }}>
                       <p className="text-sm font-semibold">3. Kiểm tra phạm vi CBAM</p>
-                      <p className="mt-3 text-lg font-bold">{payload.cbamApplicability}</p>
-                      <p className="text-sm">Không phải kết luận hoặc nghĩa vụ thanh toán</p>
+                      <div className="mt-3">
+                        <p className="text-xl font-bold leading-snug">{formatCbamScreeningVi(payload.cbamApplicability)}</p>
+                        <p className="mt-1 text-xs text-white/90">Sàng lọc sơ bộ · không phải nghĩa vụ thanh toán</p>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr_1fr]">
-                    <div className="rounded-xl border border-slate-200 p-3">
-                      <h3 className="mb-3 text-sm font-bold">BẢNG PHÂN RÃ PCF (MÃ SKU: {payload.sku.sku})</h3>
-                      <table className="w-full text-xs">
+                  <div className="rounded-xl border border-slate-200 p-4">
+                    <h3 className="mb-3 text-sm font-bold text-slate-900">BẢNG PHÂN RÃ PCF (MÃ SKU: {payload.sku.sku})</h3>
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[640px] text-xs">
                         <thead>
-                          <tr className="border-b text-left text-slate-600">
-                            <th className="py-2">Giai đoạn</th>
-                            <th>Hoạt động</th>
-                            <th>Khối lượng</th>
-                            <th>Nguồn hệ số EF</th>
-                            <th className="text-right">kg CO2e</th>
+                          <tr className="border-b border-slate-200 bg-slate-50/70 text-left text-slate-600">
+                            <th className="px-3 py-2.5 font-semibold">Giai đoạn</th>
+                            <th className="px-3 py-2.5 font-semibold">Hoạt động</th>
+                            <th className="whitespace-nowrap px-3 py-2.5 text-right font-semibold">Khối lượng</th>
+                            <th className="px-3 py-2.5 font-semibold">Nguồn hệ số EF</th>
+                            <th className="whitespace-nowrap px-3 py-2.5 text-right font-semibold">kg CO2e</th>
                           </tr>
                         </thead>
                         <tbody>
                           {payload.breakdownRows.map((row) => (
                             <tr
                               key={`${row.stage}-${row.activity}`}
-                              className={row.isDefault ? "bg-red-50 text-red-800" : "border-b"}
+                              className={row.isDefault ? "border-b bg-red-50 text-red-800" : "border-b border-slate-100"}
                             >
-                              <td className="py-2 font-medium">{row.stage}</td>
-                              <td>{row.activity}</td>
-                              <td>
+                              <td className="px-3 py-2.5 font-medium text-slate-900">{row.stage}</td>
+                              <td className="px-3 py-2.5 text-slate-700">{row.activity}</td>
+                              <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-slate-700">
                                 {row.amount} {row.unit}
                               </td>
-                              <td>{row.source}</td>
-                              <td className="text-right font-semibold">{formatNumber(row.kgCo2e)}</td>
+                              <td className="px-3 py-2.5 text-slate-600">{row.source}</td>
+                              <td className="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">
+                                {formatNumber(row.kgCo2e)}
+                              </td>
                             </tr>
                           ))}
-                          <tr className="bg-emerald-50 font-bold">
-                            <td colSpan={4} className="py-2">
-                              Tổng
+                          <tr className="bg-emerald-50/90 font-bold text-emerald-950">
+                            <td colSpan={4} className="px-3 py-2.5">
+                              Tổng PCF / đơn vị
                             </td>
-                            <td className="text-right">{formatNumber(payload.totals.pcfKgPerUnit)}</td>
+                            <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">
+                              {formatNumber(payload.totals.pcfKgPerUnit)}
+                            </td>
                           </tr>
                         </tbody>
                       </table>
                     </div>
-                    <div className="rounded-xl border border-slate-200 p-3">
-                      <h3 className="mb-2 text-sm font-bold">CẤU TRÚC PHÁT THẢI</h3>
-                      <div className="mx-auto grid h-48 w-48 place-items-center">
-                        <DonutChart data={payload.pieData} />
-                      </div>
-                      <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                        {payload.pieData.map((item) => (
-                          <div key={item.name} className="flex items-center gap-2">
-                            <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-                            <span>
-                              {item.name}: {item.value}%
-                            </span>
-                          </div>
-                        ))}
+                  </div>
+
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    <div className="rounded-xl border border-slate-200 p-4">
+                      <h3 className="mb-3 text-sm font-bold text-slate-900">CẤU TRÚC PHÁT THẢI</h3>
+                      <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:justify-around">
+                        <div className="grid h-44 w-44 shrink-0 place-items-center">
+                          <DonutChart data={payload.pieData} />
+                        </div>
+                        <div className="w-full space-y-2.5 text-xs sm:max-w-[260px]">
+                          {payload.pieData.map((item) => (
+                            <div key={item.name} className="flex items-start justify-between gap-3">
+                              <div className="flex items-start gap-2">
+                                <span
+                                  className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
+                                  style={{ backgroundColor: item.color }}
+                                />
+                                <span className="leading-snug text-slate-700">{item.name}</span>
+                              </div>
+                              <span className="shrink-0 font-semibold tabular-nums text-slate-900">
+                                {item.value}%
+                              </span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                    <div className="rounded-xl border border-slate-200 p-3">
-                      <h3 className="mb-3 text-sm font-bold">THEO DÕI ĐỘ HOÀN THIỆN VÀ NGUỒN DỮ LIỆU</h3>
-                      <div className="space-y-2 text-sm">
+                    <div className="rounded-xl border border-slate-200 p-4">
+                      <h3 className="mb-3 text-sm font-bold text-slate-900">THEO DÕI ĐỘ HOÀN THIỆN VÀ NGUỒN DỮ LIỆU</h3>
+                      <div className="space-y-2.5 text-sm">
                         <p>
-                          <span className="text-slate-500">Tên cơ sở:</span> {payload.facility.name}
+                          <span className="text-slate-500">Tên cơ sở:</span>{" "}
+                          <span className="font-medium text-slate-900">{payload.facility.name}</span>
                         </p>
                         <p>
-                          <span className="text-slate-500">Mã HS:</span> {payload.sku.cnCode || "Chưa khai báo"}
+                          <span className="text-slate-500">Mã HS:</span>{" "}
+                          <span className="font-mono text-xs text-slate-900">{payload.sku.cnCode || "Chưa khai báo"}</span>
                         </p>
                         <p className="font-semibold text-red-700">
                           Cảnh báo: {gapRow ? "CẢNH BÁO ĐỎ: KHUYẾT SCOPE 3" : payload.dataGaps?.length ? "Còn thiếu dữ liệu" : "Không có red flag"}
@@ -423,48 +452,50 @@ const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({ open, onOpenCha
 
               {activeTab !== "overview" && (
                 <div className="mt-5 rounded-xl border border-slate-200 p-4">
-                  <h3 className="mb-3 text-base font-bold">
+                  <h3 className="mb-3 text-base font-bold text-slate-900">
                     {REPORT_TABS_V2.find((tab) => tab.key === activeTab)?.label}
                   </h3>
-                  <table className="w-full text-sm">
-                    <tbody>
-                      {(activeTab === "input"
-                        ? payload.evidence.map((item) => ({
-                            field: item.kind,
-                            value: item.fileName,
-                            source: item.lookupCode,
-                            hash: item.sha256
-                          }))
-                        : activeTab === "iso14067"
-                        ? payload.breakdownRows.map((item) => ({
-                            field: item.stage,
-                            value: item.formula,
-                            source: item.source,
-                            hash: item.kgCo2e.toFixed(4)
-                          }))
-                        : activeTab === "esgTt01"
-                        ? payload.esgRows.map((item) => ({
-                            field: item.scope,
-                            value: item.tCO2e,
-                            source: item.source,
-                            hash: "tCO2e"
-                          }))
-                        : payload.cbamRows.map((item) => ({
-                            field: item.field,
-                            value: item.value,
-                            source: "DG TAXUD",
-                            hash: item.unit || ""
-                          }))
-                      ).map((row) => (
-                        <tr key={`${row.field}-${row.value}`} className="border-b">
-                          <td className="w-1/4 py-2 font-medium">{row.field}</td>
-                          <td>{row.value}</td>
-                          <td className="text-slate-600">{row.source}</td>
-                          <td className="font-mono text-xs text-slate-500">{row.hash}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[600px] text-sm">
+                      <tbody>
+                        {(activeTab === "input"
+                          ? payload.evidence.map((item) => ({
+                              field: item.kind,
+                              value: item.fileName,
+                              source: item.lookupCode,
+                              hash: item.sha256
+                            }))
+                          : activeTab === "iso14067"
+                          ? payload.breakdownRows.map((item) => ({
+                              field: item.stage,
+                              value: item.formula,
+                              source: item.source,
+                              hash: item.kgCo2e.toFixed(4)
+                            }))
+                          : activeTab === "esgTt01"
+                          ? payload.esgRows.map((item) => ({
+                              field: item.scope,
+                              value: item.tCO2e,
+                              source: item.source,
+                              hash: "tCO2e"
+                            }))
+                          : payload.cbamRows.map((item) => ({
+                              field: item.field,
+                              value: item.value,
+                              source: "DG TAXUD",
+                              hash: item.unit || ""
+                            }))
+                        ).map((row) => (
+                          <tr key={`${row.field}-${row.value}`} className="border-b border-slate-100">
+                            <td className="w-1/4 px-3 py-2.5 font-medium text-slate-900">{row.field}</td>
+                            <td className="px-3 py-2.5 text-slate-700">{row.value}</td>
+                            <td className="px-3 py-2.5 text-slate-600">{row.source}</td>
+                            <td className="break-all px-3 py-2.5 font-mono text-xs text-slate-500">{row.hash}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
 

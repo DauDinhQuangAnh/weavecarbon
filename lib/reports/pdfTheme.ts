@@ -183,6 +183,44 @@ export function pageBreak(doc: jsPDF, y: number, needed: number): number {
   return y;
 }
 
+/**
+ * Split cell text into lines without breaking dotted/underscored tokens mid-word
+ * (e.g., keep `carbonResults.perProduct.materials` breaking at `.` instead of `perProd`/`uct`).
+ */
+export function splitPdfCellLines(doc: jsPDF, raw: string, maxWidth: number): string[] {
+  const text = String(raw || "");
+  if (!text) return [""];
+  if (doc.getTextWidth(text) <= maxWidth) return [text];
+
+  // For single long unspaced tokens with `.` or `_`, wrap cleanly at delimiter boundaries.
+  const hasDelimiters = /[._/]/.test(text);
+  if (hasDelimiters) {
+    const tokens = text.split(/(?<=[._/])|\s+/).filter(Boolean);
+    const wrapped: string[] = [];
+    let current = "";
+    for (const token of tokens) {
+      const separator = current && !/[._/]$/.test(current) ? " " : "";
+      const candidate = current ? `${current}${separator}${token}` : token;
+      if (doc.getTextWidth(candidate) <= maxWidth) {
+        current = candidate;
+      } else {
+        if (current) wrapped.push(current);
+        if (doc.getTextWidth(token) <= maxWidth) {
+          current = token;
+        } else {
+          const chunks = doc.splitTextToSize(token, maxWidth) as string[];
+          wrapped.push(...chunks.slice(0, -1));
+          current = chunks[chunks.length - 1] || "";
+        }
+      }
+    }
+    if (current) wrapped.push(current);
+    return wrapped.length > 0 ? wrapped : [""];
+  }
+
+  return doc.splitTextToSize(text, maxWidth) as string[];
+}
+
 /** The workhorse: a styled, page-breaking data table. Returns y below the table. */
 export function table<T>(
   doc: jsPDF,
@@ -232,7 +270,7 @@ export function table<T>(
   rows.forEach((row, ri) => {
     // Measure wrapped height for this row.
     doc.setFont(PDF_FONT, "normal");
-    const lineCounts = cols.map((c) => doc.splitTextToSize(c.value(row) || "", c.w - pad * 2).length);
+    const lineCounts = cols.map((c) => splitPdfCellLines(doc, c.value(row) || "", c.w - pad * 2).length);
     const lines = Math.max(1, ...lineCounts);
     const rowH = Math.max(6, lines * (fs * 0.42) + 2.5);
 
@@ -249,7 +287,7 @@ export function table<T>(
     let cx = x0;
     cols.forEach((c) => {
       const raw = c.value(row) || "";
-      const txt = doc.splitTextToSize(raw, c.w - pad * 2);
+      const txt = splitPdfCellLines(doc, raw, c.w - pad * 2);
       setText(doc, c.color?.(row) ?? PDF.ink);
       doc.setFont(PDF_FONT, "normal");
       const tx = c.align === "right" ? cx + c.w - pad : c.align === "center" ? cx + c.w / 2 : cx + pad;

@@ -77,6 +77,9 @@ export const isStarterPlan = (value: string | null | undefined) =>
 export const isStandardPlan = (value: string | null | undefined) =>
   getSubscriptionPlanFamily(value) === "standard";
 
+export const hasStandardOrHigherPlan = (value: string | null | undefined) =>
+  getSubscriptionPlanRank(value) >= 2;
+
 export const getStandardSkuLimitFromPlan = (
   value: string | null | undefined
 ): StandardSkuLimit | null => {

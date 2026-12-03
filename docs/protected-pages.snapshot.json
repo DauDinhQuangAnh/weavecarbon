@@ -237,7 +237,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/SummaryClient.tsx",
-      "sha256": "c98816a3faaece506d38ebc47a389b812fe1e10c002da6a65fd78cfd57b30c7c"
+      "sha256": "1be6e829a53d4f208208cfdd6c5eab36d4d08186c9b9176011dd659527ad967e"
     },
     {
       "repo": "FE",
@@ -632,12 +632,12 @@
     {
       "repo": "FE",
       "path": "components/dashboard/reports/ReportClient.tsx",
-      "sha256": "550b29713c4631f42ec427ef1af9438340399d73a727ec97d283ab405ae1d5df"
+      "sha256": "296d77acf463c0597aa1ea79d17872aee43c1b6c974230543f6d9560c11dcad0"
     },
     {
       "repo": "FE",
       "path": "components/dashboard/reports/ReportPreviewModal.tsx",
-      "sha256": "54cb750abc6e4c5f93d5d84b739a4d77ddd5c2f46a73ad0a8a945a2f882a93bb"
+      "sha256": "e649f55e7dd623294228bbb51fa31f4c05b1cbf11cdcf20e063ad0811a527b25"
     },
     {
       "repo": "FE",
@@ -1312,7 +1312,7 @@
     {
       "repo": "FE",
       "path": "lib/reports/pdfTheme.ts",
-      "sha256": "09e6b2fad7d8973953dec551d01f5779874be9f2b096a7a7f3f556d484e35fb1"
+      "sha256": "1dd51dbc31f010a18cf6ea47b9305d3290d824ea8ee25be08eea267d6f4ef329"
     },
     {
       "repo": "FE",
@@ -1322,7 +1322,7 @@
     {
       "repo": "FE",
       "path": "lib/reports/standardReportPdf.ts",
-      "sha256": "230f067c11c3bb1afef6162eb11eead572f9d98942932f46e4452a5db89807ee"
+      "sha256": "92a21ab8cde3e5b5930f981dd3daf821fa197fa66099faef616d9b6a54b4ab4c"
     },
     {
       "repo": "FE",
@@ -1367,7 +1367,7 @@
     {
       "repo": "FE",
       "path": "lib/subscriptionPlans.ts",
-      "sha256": "a1c867a362c9db1d4f9aa6f659aaf267fc94d6cf26c4af51014eecd1fa644240"
+      "sha256": "b7ad4c9197103a8359f5c3491ef4887431b3e2f327d940707ef6f553087ceab2"
     },
     {
       "repo": "FE",

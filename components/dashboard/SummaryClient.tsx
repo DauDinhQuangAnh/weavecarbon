@@ -111,10 +111,6 @@ export default function SummaryClient({ productId }: SummaryClientProps) {
   const [accountPlan, setAccountPlan] = useState<string | null>(null);
   const [starterDomesticMarket, setStarterDomesticMarket] = useState<string>("vietnam");
   const displayLocale = "vi-VN";
-  const initialPrefetchedProduct = useMemo(
-    () => readSummaryPrefetchedProduct(productId),
-    [productId]
-  );
   // Product snapshot carried in the QR link (`?p=`). Lets a scanned demo passport
   // render on any device even when the product isn't in that device's local demo
   // dataset (e.g. a product created on another browser). See lib/demo/passportSnapshot.
@@ -125,12 +121,18 @@ export default function SummaryClient({ productId }: SummaryClientProps) {
     return decoded ? normalizeProductFromUnknown(decoded) : null;
   }, [searchParams]);
   const [showQRModal, setShowQRModal] = useState(false);
-  const [product, setProduct] = useState<ProductRecord | null>(
-    initialPrefetchedProduct ?? snapshotProduct
-  );
-  const [loading, setLoading] = useState(
-    !(initialPrefetchedProduct ?? snapshotProduct)
-  );
+  // Keep initial SSR and client hydration state identical; hydrate sessionStorage
+  // prefetched cache inside useEffect to prevent React hydration mismatch (#418).
+  const [product, setProduct] = useState<ProductRecord | null>(snapshotProduct);
+  const [loading, setLoading] = useState(!snapshotProduct);
+  useEffect(() => {
+    if (snapshotProduct) return;
+    const cached = readSummaryPrefetchedProduct(productId);
+    if (cached) {
+      setProduct(cached);
+      setLoading(false);
+    }
+  }, [productId, snapshotProduct]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [marketComplianceMap, setMarketComplianceMap] =
   useState<Record<MarketCode, MarketCompliance> | null>(null);

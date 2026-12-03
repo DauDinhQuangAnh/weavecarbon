@@ -51,16 +51,17 @@ export function buildStandardReportPdf(doc: jsPDF, payload: ReportPayloadV2): vo
   // ── Bóc tách PCF nội bộ ───────────────────────────────────────────────────
   y = section(doc, y, "Bóc tách PCF nội bộ theo giai đoạn");
   const bcols: PdfColumn<ReportPayloadV2["breakdownRows"][number]>[] = [
-    { header: "Giai đoạn", width: 26, value: (r) => str(r.stage) },
-    { header: "Hoạt động", width: 40, value: (r) => str(r.activity) },
-    { header: "Lượng", width: 24, align: "right", value: (r) => `${num(r.amount, 2)} ${str(r.unit)}` },
-    { header: "Nguồn", width: 34, value: (r) => str(r.source) },
-    { header: "kg CO₂e", width: 22, align: "right", value: (r) => num(r.kgCo2e, 3), color: (r) => (r.isDefault ? PDF.red : PDF.ink) },
-    { header: "Công thức", width: 36, value: (r) => str(r.formula) },
+    { header: "Giai đoạn", width: 24, value: (r) => str(r.stage) },
+    { header: "Hoạt động", width: 36, value: (r) => str(r.activity) },
+    { header: "Lượng", width: 25, align: "right", value: (r) => `${num(r.amount, 2)} ${str(r.unit)}` },
+    { header: "Nguồn", width: 33, value: (r) => str(r.source) },
+    { header: "kg CO₂e", width: 20, align: "right", value: (r) => num(r.kgCo2e, 3), color: (r) => (r.isDefault ? PDF.red : PDF.ink) },
+    { header: "Công thức", width: 44, value: (r) => str(r.formula) },
   ];
   y = table(doc, y, bcols, payload.breakdownRows, {
     footRow: ["Tổng PCF", "", "", "", `${num(payload.totals.pcfKgPerUnit, 3)}`, ""],
     emptyText: "Chưa có dữ liệu bóc tách.",
+    fontSize: 7.5,
   });
 
   // ── Cơ cấu phát thải ──────────────────────────────────────────────────────

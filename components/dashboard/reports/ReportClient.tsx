@@ -81,7 +81,7 @@ import {
 "../../../lib/reportsApi";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useSubscriptionLock } from "@/hooks/useSubscriptionLock";
-import { isStandardPlan, normalizeSubscriptionPlan } from "@/lib/subscriptionPlans";
+import { hasStandardOrHigherPlan, normalizeSubscriptionPlan } from "@/lib/subscriptionPlans";
 import { isDemoPath } from "@/lib/demo/routes";
 import { downloadDemoReportFromPath } from "@/lib/demo/domain/reports";
 import { cn } from "@/lib/utils";
@@ -472,7 +472,7 @@ const ReportsPage: React.FC = () => {
   const [hasHydrated, setHasHydrated] = useState(false);
   const effectivePlan = hasHydrated ? currentPlan : null;
   const normalizedPlan = normalizeSubscriptionPlan(effectivePlan, "free");
-  const hasStandardReportingAccess = isStandardPlan(effectivePlan);
+  const hasStandardReportingAccess = hasStandardOrHigherPlan(effectivePlan);
   const standardPlanLabel = normalizedPlan.replace(/_/g, " ").toUpperCase();
 
   const pathname = usePathname();
@@ -1147,7 +1147,7 @@ const ReportsPage: React.FC = () => {
                 "Loại báo cáo PDF"}
             </h3>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-3">
             {([
               {
                 key: "product",
@@ -1192,23 +1192,25 @@ const ReportsPage: React.FC = () => {
               return (
                 <Card
                   key={card.key}
-                  className="rounded-xl border border-slate-100 shadow-sm"
+                  className="rounded-xl border border-slate-200/80 shadow-sm"
                 >
-                  <CardContent className="flex flex-col gap-3 p-4">
-                    <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${card.iconBg}`}>
-                      <Icon className="h-5 w-5" />
+                  <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-start gap-3.5">
+                      <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${card.iconBg}`}>
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900">{card.title}</p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-slate-600">{card.desc}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">{card.title}</p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{card.desc}</p>
-                    </div>
-                    <div className="mt-auto flex gap-2">
+                    <div className="flex shrink-0 gap-2">
                       <Button
                         type="button"
                         size="sm"
                         disabled={pdfGenState[card.key] === "generating" || !canMutate}
                         onClick={() => handleGeneratePdf(card.key)}
-                        className="h-8 flex-1 rounded-lg bg-emerald-800 text-xs text-white hover:bg-emerald-900 disabled:opacity-50"
+                        className="h-9 min-w-[120px] rounded-lg bg-emerald-800 px-4 text-xs font-medium text-white hover:bg-emerald-900 disabled:opacity-50"
                       >
                         {pdfGenState[card.key] === "generating" ? (
                           <>
