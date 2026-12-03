@@ -93,15 +93,15 @@ export const EMISSION_COLOR_PALETTE = [
 
 export const PRICING_MODAL_OPEN_EVENT = "weavecarbon:open-pricing-modal";
 export const OVERVIEW_STAT_HEADER_CLASS =
-  "rounded-t-[inherit] border-b border-border/60 p-3 pb-2 md:p-6 md:pb-3";
+  "rounded-t-[inherit] border-b border-border/60 p-3.5 pb-3 md:p-5 md:pb-3.5";
 export const OVERVIEW_STAT_HEADER_INNER_CLASS =
-  "grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2";
+  "flex flex-col gap-1.5";
 export const OVERVIEW_STAT_LABEL_CLASS =
-  "line-clamp-2 text-sm font-semibold leading-snug text-slate-700 md:text-[15px]";
+  "text-xs font-semibold leading-snug text-slate-600 md:text-sm";
 export const OVERVIEW_STAT_VALUE_CLASS =
-  "shrink-0 text-right font-display text-2xl font-semibold leading-none tabular-nums text-foreground md:text-3xl";
+  "font-display text-xl font-semibold leading-tight tabular-nums text-foreground sm:text-2xl xl:text-[28px] break-words";
 export const OVERVIEW_STAT_ACCENT_VALUE_CLASS =
-  "shrink-0 text-right font-display text-2xl font-semibold leading-none tabular-nums md:text-3xl";
+  "font-display text-xl font-semibold leading-tight tabular-nums sm:text-2xl xl:text-[28px]";
 
 export const normalizeEmissionKey = (value: string) =>
 value.

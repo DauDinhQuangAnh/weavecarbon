@@ -573,29 +573,35 @@ export default function EvidencePage() {
             Tải hóa đơn, BOM, vận đơn hoặc chứng từ nhà cung ứng để hệ thống đọc dữ liệu, kiểm tra tính nhất quán và tự động lưu vết minh bạch vào Audit Trail.
           </p>
         </div>
-        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-          <Button
-            type="button"
-            onClick={() => {
-              setUploadMode('manual');
-              setUploadOpen(true);
-            }}
-            variant="outline"
-            className="border-slate-300 text-slate-700 hover:bg-slate-50 shadow-sm font-medium"
-          >
-            <PenLine className="h-4 w-4 mr-1.5 text-slate-600" /> Nhập thủ công
-          </Button>
-          <Button
-            type="button"
-            onClick={() => {
-              setUploadMode('ai_import');
-              setUploadOpen(true);
-            }}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-semibold"
-          >
-            <Sparkles className="h-4 w-4 mr-1.5 text-emerald-100" /> Quét bằng AI (Tự nhận diện)
-          </Button>
-        </div>
+        {!isViewer ? (
+          <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+            <Button
+              type="button"
+              onClick={() => {
+                setUploadMode('manual');
+                setUploadOpen(true);
+              }}
+              variant="outline"
+              className="border-slate-300 text-slate-700 hover:bg-slate-50 shadow-sm font-medium"
+            >
+              <PenLine className="h-4 w-4 mr-1.5 text-slate-600" /> Nhập thủ công
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                setUploadMode('ai_import');
+                setUploadOpen(true);
+              }}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-semibold"
+            >
+              <Sparkles className="h-4 w-4 mr-1.5 text-emerald-100" /> Quét bằng AI (Tự nhận diện)
+            </Button>
+          </div>
+        ) : (
+          <Badge variant="outline" className="w-fit border-slate-300 bg-slate-50 text-slate-700">
+            Chế độ chỉ đọc (Viewer)
+          </Badge>
+        )}
       </div>
 
       {/* 4 Metric Summary Cards */}
@@ -1689,18 +1695,20 @@ export default function EvidencePage() {
           )}
           <DialogFooter className="gap-2">
             <Button variant="ghost" onClick={() => setReviewOpen(false)}>
-              Huỷ
+              {isViewer ? 'Đóng' : 'Huỷ'}
             </Button>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setReviewOpen(false);
-                setUploadOpen(true);
-              }}
-            >
-              Tải lại chứng từ
-            </Button>
-            {reviewFields.length > 0 && !['locked', 'verified', 'third_party_verified'].includes(reviewDoc?.status || '') && (
+            {!isViewer && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setReviewOpen(false);
+                  setUploadOpen(true);
+                }}
+              >
+                Tải lại chứng từ
+              </Button>
+            )}
+            {!isViewer && reviewFields.length > 0 && !['locked', 'verified', 'third_party_verified'].includes(reviewDoc?.status || '') && (
               <Button
                 onClick={confirmReview}
                 disabled={!reviewChecked}

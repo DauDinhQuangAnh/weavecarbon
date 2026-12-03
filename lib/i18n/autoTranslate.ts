@@ -53,9 +53,22 @@ patterns.sort((a, b) => b.anchor.length - a.anchor.length);
 
 const cache = new Map<string, string>();
 
+const PROPER_NOUN_PREFIX = /^(Công ty\s+(TNHH|Cổ phần|CP)|Nhà máy\s+|Xưởng\s+)/i;
+
 const translateCore = (text: string): string => {
   const direct = exact.get(text);
   if (direct !== undefined) return direct;
+
+  // Preserve real Vietnamese legal entity / facility names instead of partial Vietglish mangling.
+  if (PROPER_NOUN_PREFIX.test(text)) return text;
+
+  // Pagination pattern: "Trang 1/3" -> "Page 1/3"
+  const pageMatch = /^Trang\s+(\d+)\s*\/\s*(\d+)$/i.exec(text);
+  if (pageMatch) return `Page ${pageMatch[1]}/${pageMatch[2]}`;
+
+  // Period date range pattern: "Kỳ 1/1/2027 – 31/1/2027" -> "Period 1/1/2027 – 31/1/2027"
+  const periodMatch = /^Kỳ\s+(.+)$/i.exec(text);
+  if (periodMatch && /\d/.test(periodMatch[1])) return `Period ${periodMatch[1]}`;
 
   // Chart libraries append their own suffixes (e.g. "<series> legend icon").
   const suffix = / (legend icon)$/.exec(text);
@@ -101,13 +114,17 @@ const translateMonthLabels = (input: string) =>
 
 export function translateToEnglish(input: string): string {
   if (!input) return input;
-  if (/\bT(1[0-2]|[1-9])\b/.test(input) && !VI_CHARS.test(input)) return translateMonthLabels(input);
-  if (!VI_CHARS.test(input)) return input;
+  const trimmed = normalize(input);
+  const needsDiacriticFreeLookup = exact.has(trimmed) || /^Trang\s+\d+\s*\/\s*\d+$/i.test(trimmed);
+  if (/\bT(1[0-2]|[1-9])\b/.test(input) && !VI_CHARS.test(input) && !needsDiacriticFreeLookup) {
+    return translateMonthLabels(input);
+  }
+  if (!VI_CHARS.test(input) && !needsDiacriticFreeLookup) return input;
   const cached = cache.get(input);
   if (cached !== undefined) return cached;
   const leading = input.match(/^\s*/)?.[0] ?? "";
   const trailing = input.match(/\s*$/)?.[0] ?? "";
-  const result = `${leading}${translateCore(normalize(input))}${trailing}`;
+  const result = `${leading}${translateCore(trimmed)}${trailing}`;
   if (cache.size > 20000) cache.clear();
   cache.set(input, result);
   return result;

@@ -1120,7 +1120,7 @@ const ProductsClient: React.FC = () => {
                 </div>
                 <div className="min-w-0">
                   <p className="text-lg font-bold leading-tight text-slate-900 sm:text-2xl">{stats.published}</p>
-                  <p className="text-xs text-slate-500 font-medium truncate">{t("stats.published")}</p>
+                  <p className="text-[11px] sm:text-xs text-slate-500 font-medium leading-tight">{t("stats.published")}</p>
                 </div>
               </div>
             </CardContent>

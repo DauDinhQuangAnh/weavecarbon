@@ -645,7 +645,7 @@ const LogisticsClient: React.FC = () => {
 
       {/* ── Stats Cards ── */}
       {overview && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6 sm:gap-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 2xl:grid-cols-6 sm:gap-3">
           {[
             {
               label: "Tổng lô",
@@ -704,7 +704,7 @@ const LogisticsClient: React.FC = () => {
                   <p className={`text-lg font-bold leading-tight ${stat.valueColor || "text-slate-900"}`}>
                     {stat.value}
                   </p>
-                  <p className="text-[11px] text-slate-500 font-medium truncate">
+                  <p className="text-xs text-slate-500 font-medium leading-snug">
                     {stat.label}
                   </p>
                 </div>
@@ -736,9 +736,9 @@ const LogisticsClient: React.FC = () => {
               </Button>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
             <Select value={marketFilter} onValueChange={setMarketFilter}>
-              <SelectTrigger className="h-9.5 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-700 w-full sm:w-[140px]">
+              <SelectTrigger className="h-9.5 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-700 w-full sm:w-[175px]">
                 <SelectValue placeholder="Thị trường" />
               </SelectTrigger>
               <SelectContent>
@@ -756,7 +756,7 @@ const LogisticsClient: React.FC = () => {
                 setModeFilter(v as "all" | LogisticsTransportMode)
               }
             >
-              <SelectTrigger className="h-9.5 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-700 w-full sm:w-[140px]">
+              <SelectTrigger className="h-9.5 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-700 w-full sm:w-[180px]">
                 <SelectValue placeholder="Vận chuyển" />
               </SelectTrigger>
               <SelectContent>
@@ -860,10 +860,10 @@ const LogisticsClient: React.FC = () => {
                           {getTransportIcon(primaryMode)}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 group-hover:text-emerald-700 transition-colors">
-                            <span className="truncate">{s.origin.city || s.origin.country}</span>
+                          <div className="flex flex-wrap items-center gap-1.5 text-sm font-semibold leading-snug text-slate-900 group-hover:text-emerald-700 transition-colors">
+                            <span>{s.origin.city || s.origin.country}</span>
                             <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                            <span className="truncate">{s.destination.city || s.destination.country}</span>
+                            <span>{s.destination.city || s.destination.country}</span>
                           </div>
                           <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
                             {getTransportBadge(primaryMode)}

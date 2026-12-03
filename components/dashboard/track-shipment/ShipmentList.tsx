@@ -79,7 +79,7 @@ const ShipmentList: React.FC<ShipmentListProps> = ({
               className="pl-10" />
             
           </div>
-          <div className="mobile-scroll-row flex gap-2 whitespace-nowrap pb-1">
+          <div className="flex flex-wrap gap-1.5">
             {[
             { value: "all", label: t("filterAll") },
             { value: "in_transit", label: t("filterInTransit") },
@@ -91,7 +91,7 @@ const ShipmentList: React.FC<ShipmentListProps> = ({
               key={filter.value}
               variant={statusFilter === filter.value ? "default" : "outline"}
               size="sm"
-              className="h-9"
+              className="h-8 px-2.5 text-xs"
               onClick={() => onStatusFilterChange(filter.value)}>
               
                 {filter.label}

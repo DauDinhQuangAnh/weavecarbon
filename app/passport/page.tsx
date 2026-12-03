@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import PassportClient from "@/components/passport/PassportClient";
 import ScopedIntlProvider from "@/components/i18n/ScopedIntlProvider";
+import AutoLocalizer from "@/components/i18n/AutoLocalizer";
 import { DASHBOARD_PASSPORT_NAMESPACES } from "@/lib/i18n/namespaces";
 
 function PassportLoading() {
@@ -14,6 +15,7 @@ function PassportLoading() {
 export default function PassportPage() {
   return (
     <ScopedIntlProvider namespaces={DASHBOARD_PASSPORT_NAMESPACES}>
+      <AutoLocalizer />
       <Suspense fallback={<PassportLoading />}>
         <PassportClient />
       </Suspense>

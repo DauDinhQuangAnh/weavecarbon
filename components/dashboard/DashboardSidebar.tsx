@@ -199,7 +199,7 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                 <span className="block font-display text-sm font-semibold leading-tight text-foreground">
                   Weave<span className="text-primary">Carbon</span>
                 </span>
-                <span className="block truncate text-[10px] text-muted-foreground">Dữ liệu carbon công nghiệp</span>
+                <span className="block text-[10px] leading-tight text-muted-foreground">Carbon công nghiệp</span>
               </span>
             )}
           </Link>
@@ -230,10 +230,10 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
         <div className="border-t border-border px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:p-3">
           {sidebarOpen && (
             <div className="mb-2 px-1">
-              <p className="truncate text-sm font-medium text-foreground">
+              <p className="truncate text-sm font-medium text-foreground" data-no-auto-i18n>
                 {profile?.full_name || user?.email}
               </p>
-              <p className="truncate text-xs text-muted-foreground">
+              <p className="truncate text-xs text-muted-foreground" data-no-auto-i18n>
                 {company?.name || (companyLoading ? "" : companyConfirmedMissing ? "No company" : "")}
               </p>
             </div>

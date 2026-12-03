@@ -24,6 +24,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { useAppLanguage } from "@/lib/i18n/appLanguage";
 
 interface CarbonBreakdownChartProps {
   breakdown: CarbonBreakdownItem[];
@@ -52,7 +53,8 @@ const CarbonBreakdownChart: React.FC<CarbonBreakdownChartProps> = ({
   quantity = 1,
 }) => {
   const t = useTranslations("productDetail.carbonBreakdown");
-  const displayLocale = "vi-VN";
+  const appLanguage = useAppLanguage();
+  const displayLocale = appLanguage === "en" ? "en-US" : "vi-VN";
   const quantityForBatch = Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
   const batchUnitLabel = t("batchUnit");
   const isMobile = useIsMobile();
@@ -123,18 +125,18 @@ const CarbonBreakdownChart: React.FC<CarbonBreakdownChartProps> = ({
         </div>
       </CardHeader>
 
-      <CardContent>
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="h-64 sm:h-72">
+      <CardContent className="pt-5">
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+          <div className="min-w-0 h-72 sm:h-80">
             {chartData.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 320, height: 200 }}>
-                <PieChart>
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 320, height: 220 }}>
+                <PieChart margin={{ top: 4, right: 8, bottom: 4, left: 8 }}>
                   <Pie
                     data={chartData}
                     cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={100}
+                    cy="45%"
+                    innerRadius={52}
+                    outerRadius={86}
                     paddingAngle={2}
                     dataKey="value"
                   >
@@ -145,8 +147,9 @@ const CarbonBreakdownChart: React.FC<CarbonBreakdownChartProps> = ({
                   <Tooltip content={<CustomTooltip />} />
                   <Legend
                     verticalAlign="bottom"
-                    height={36}
-                    formatter={(value) => <span className="text-sm">{value}</span>}
+                    align="center"
+                    wrapperStyle={{ paddingTop: 12, fontSize: 12, lineHeight: "18px" }}
+                    formatter={(value) => <span className="text-xs sm:text-sm">{value}</span>}
                   />
                 </PieChart>
               </ResponsiveContainer>

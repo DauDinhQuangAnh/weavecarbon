@@ -35,6 +35,7 @@ import { isApiError } from "@/lib/apiClient";
 import { toast } from "sonner";
 import { usePermissions } from "@/hooks/usePermissions";
 import { showNoPermissionToast } from "@/lib/noPermissionToast";
+import { useAppLanguage } from "@/lib/i18n/appLanguage";
 
 interface ShipmentDetailsProps {
   shipment: TrackShipment | null;
@@ -121,7 +122,8 @@ const ShipmentDetails: React.FC<ShipmentDetailsProps> = ({
   onRefresh
 }) => {
   const t = useTranslations("trackShipment");
-  const displayLocale = "vi-VN";
+  const appLanguage = useAppLanguage();
+  const displayLocale = appLanguage === "en" ? "en-US" : "vi-VN";
   const router = useRouter();
   const appRoutes = useAppRoutes();
   const { canMutate } = usePermissions();

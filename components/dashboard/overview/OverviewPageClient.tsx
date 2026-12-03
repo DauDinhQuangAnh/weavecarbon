@@ -740,23 +740,25 @@ const OverviewPage: React.FC = () => {
             navigate.push(appRoutes.toAppPath("/assessment"));
           }}>
 
-          <CardContent className="p-3 md:p-4">
-            <div className="flex items-center gap-3">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-4">
+            <div className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-primary">
                 <PlusCircle className="h-5 w-5" />
               </span>
-              <div className="min-w-0 flex-1">
-                <CardTitle className="text-base leading-tight md:text-lg">
+              <div className="min-w-0 flex-1 space-y-1">
+                <CardTitle className="text-base leading-snug">
                   {t("quickActions.addProduct.title")}
                 </CardTitle>
-                <CardDescription className="line-clamp-1 text-xs text-slate-700 md:text-sm">
+                <CardDescription className="text-xs leading-relaxed text-slate-600 sm:text-sm">
                   {t("quickActions.addProduct.description")}
                 </CardDescription>
               </div>
+            </div>
+            <div className="flex justify-end">
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 shrink-0 border-slate-300 bg-white px-2.5 text-xs text-slate-800 hover:bg-slate-100 md:px-3 md:text-sm">
+                className="h-8 border-slate-300 bg-white px-3 text-xs text-slate-800 hover:bg-slate-100">
                 {t("quickActions.getStarted")}
                 <ChevronRight className="ml-1 h-4 w-4" />
               </Button>
@@ -770,23 +772,25 @@ const OverviewPage: React.FC = () => {
             navigate.push(appRoutes.toAppPath("/logistics"));
           }}>
 
-          <CardContent className="p-3 md:p-4">
-            <div className="flex items-center gap-3">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-4">
+            <div className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-primary">
                 <Truck className="h-5 w-5" />
               </span>
-              <div className="min-w-0 flex-1">
-                <CardTitle className="text-base leading-tight md:text-lg">
+              <div className="min-w-0 flex-1 space-y-1">
+                <CardTitle className="text-base leading-snug">
                   {t("quickActions.trackShipment.title")}
                 </CardTitle>
-                <CardDescription className="line-clamp-1 text-xs text-slate-700 md:text-sm">
+                <CardDescription className="text-xs leading-relaxed text-slate-600 sm:text-sm">
                   {t("quickActions.trackShipment.description")}
                 </CardDescription>
               </div>
+            </div>
+            <div className="flex justify-end">
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 shrink-0 border-slate-300 bg-white px-2.5 text-xs text-slate-800 hover:bg-slate-100 md:px-3 md:text-sm">
+                className="h-8 border-slate-300 bg-white px-3 text-xs text-slate-800 hover:bg-slate-100">
                 {t("quickActions.getStarted")}
                 <ChevronRight className="ml-1 h-4 w-4" />
               </Button>
@@ -800,23 +804,25 @@ const OverviewPage: React.FC = () => {
             navigate.push(appRoutes.toAppPath("/reports"));
           }}>
 
-          <CardContent className="p-3 md:p-4">
-            <div className="flex items-center gap-3">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-4">
+            <div className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-primary">
                 <FileCheck className="h-5 w-5" />
               </span>
-              <div className="min-w-0 flex-1">
-                <CardTitle className="text-base leading-tight md:text-lg">
+              <div className="min-w-0 flex-1 space-y-1">
+                <CardTitle className="text-base leading-snug">
                   {t("quickActions.generateReport.title")}
                 </CardTitle>
-                <CardDescription className="line-clamp-1 text-xs text-slate-700 md:text-sm">
+                <CardDescription className="text-xs leading-relaxed text-slate-600 sm:text-sm">
                   {t("quickActions.generateReport.description")}
                 </CardDescription>
               </div>
+            </div>
+            <div className="flex justify-end">
               <Button
                 variant="outline"
                 size="sm"
-                className="h-9 shrink-0 border-slate-300 bg-white px-2.5 text-xs text-slate-800 hover:bg-slate-100 md:px-3 md:text-sm">
+                className="h-8 border-slate-300 bg-white px-3 text-xs text-slate-800 hover:bg-slate-100">
                 {t("quickActions.getStarted")}
                 <ChevronRight className="ml-1 h-4 w-4" />
               </Button>

@@ -16,6 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { usePermissions } from '@/hooks/usePermissions';
 import {
   createEuTextileEprAssessment,
   fetchEuTextileEprAssessments,
@@ -60,6 +61,7 @@ export default function EuTextileEprPanel() {
   const [event, setEvent] = useState({ eventType: 'authority_registration_confirmed', externalReference: '',
     actorName: '', occurredAt: new Date().toISOString().slice(0, 16), evidenceDocumentId: '', amount: '', currency: 'EUR',
     reportingPeriodStart: '', reportingPeriodEnd: '' });
+  const { canMutate } = usePermissions();
   const [busy, setBusy] = useState('');
   const [openCreateDialog, setOpenCreateDialog] = useState(false);
   const [openEventDialog, setOpenEventDialog] = useState(false);
@@ -130,27 +132,29 @@ export default function EuTextileEprPanel() {
               </Badge>
             </CardTitle>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              size="sm"
-              className="h-8 bg-primary hover:bg-primary/90 text-white text-xs font-medium shadow-xs"
-              onClick={() => setOpenCreateDialog(true)}
-            >
-              <Plus className="mr-1 h-3.5 w-3.5" />
-              Tạo Revision EPR
-            </Button>
-            {latest && (
+          {canMutate && (
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 size="sm"
-                variant="outline"
-                className="h-8 text-xs border-blue-300 text-blue-800 hover:bg-blue-50"
-                onClick={() => setOpenEventDialog(true)}
+                className="h-8 bg-primary hover:bg-primary/90 text-white text-xs font-medium shadow-xs"
+                onClick={() => setOpenCreateDialog(true)}
               >
-                <FileText className="mr-1 h-3.5 w-3.5" />
-                Ghi nhận sự kiện
+                <Plus className="mr-1 h-3.5 w-3.5" />
+                Tạo Revision EPR
               </Button>
-            )}
-          </div>
+              {latest && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-8 text-xs border-blue-300 text-blue-800 hover:bg-blue-50"
+                  onClick={() => setOpenEventDialog(true)}
+                >
+                  <FileText className="mr-1 h-3.5 w-3.5" />
+                  Ghi nhận sự kiện
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </CardHeader>
       <CardContent className="space-y-5 pt-4">
@@ -203,35 +207,39 @@ export default function EuTextileEprPanel() {
               </a>
             </div>
 
-            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-4">
-              <b className="text-xs font-semibold text-slate-800 uppercase tracking-wider">Named EU EPR specialist review</b>
-              <Textarea
-                value={reviewNotes}
-                onChange={(e) => setReviewNotes(e.target.value)}
-                placeholder="Producer role, Member-State adapter, PRO mandate, CN scope and volume reconciliation reviewed"
-                className="text-xs min-h-[60px]"
-              />
-              <div className="flex flex-wrap gap-2 pt-1">
-                <Button size="sm" className="h-8 text-xs bg-primary hover:bg-primary/90 text-white" disabled={!reviewNotes || latest.automatedStatus !== 'specialist_review_required' || Boolean(busy)} onClick={() => void review('approved_for_internal_planning')}>
-                  Approve internal planning
-                </Button>
-                <Button size="sm" variant="outline" className="h-8 text-xs" disabled={!reviewNotes || Boolean(busy)} onClick={() => void review('needs_information')}>
-                  Needs information
-                </Button>
-                <Button size="sm" variant="outline" className="h-8 text-xs text-red-700 border-red-200 hover:bg-red-50" disabled={!reviewNotes || Boolean(busy)} onClick={() => void review('rejected')}>
-                  Reject
-                </Button>
+            {canMutate && (
+              <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-4">
+                <b className="text-xs font-semibold text-slate-800 uppercase tracking-wider">Named EU EPR specialist review</b>
+                <Textarea
+                  value={reviewNotes}
+                  onChange={(e) => setReviewNotes(e.target.value)}
+                  placeholder="Producer role, Member-State adapter, PRO mandate, CN scope and volume reconciliation reviewed"
+                  className="text-xs min-h-[60px]"
+                />
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button size="sm" className="h-8 text-xs bg-primary hover:bg-primary/90 text-white" disabled={!reviewNotes || latest.automatedStatus !== 'specialist_review_required' || Boolean(busy)} onClick={() => void review('approved_for_internal_planning')}>
+                    Approve internal planning
+                  </Button>
+                  <Button size="sm" variant="outline" className="h-8 text-xs" disabled={!reviewNotes || Boolean(busy)} onClick={() => void review('needs_information')}>
+                    Needs information
+                  </Button>
+                  <Button size="sm" variant="outline" className="h-8 text-xs text-red-700 border-red-200 hover:bg-red-50" disabled={!reviewNotes || Boolean(busy)} onClick={() => void review('rejected')}>
+                    Reject
+                  </Button>
+                </div>
               </div>
-            </div>
+            )}
           </section>
         ) : (
           <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center space-y-3">
             <ShieldCheck className="mx-auto h-8 w-8 text-slate-400" />
             <p className="text-sm text-slate-600">Chưa có bản đánh giá EU Textile EPR nào.</p>
-            <Button size="sm" className="bg-primary hover:bg-primary/90 text-white text-xs" onClick={() => setOpenCreateDialog(true)}>
-              <Plus className="mr-1 h-3.5 w-3.5" />
-              Tạo bản đánh giá đầu tiên
-            </Button>
+            {canMutate && (
+              <Button size="sm" className="bg-primary hover:bg-primary/90 text-white text-xs" onClick={() => setOpenCreateDialog(true)}>
+                <Plus className="mr-1 h-3.5 w-3.5" />
+                Tạo bản đánh giá đầu tiên
+              </Button>
+            )}
           </div>
         )}
       </CardContent>

@@ -693,11 +693,11 @@ const SystemSettings: React.FC = () => {
             </div>
             <div className="w-full md:w-auto">
               {!personalEditMode ?
-              <div className="grid grid-cols-2 gap-2 md:flex">
+              <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0 md:flex-wrap md:justify-end">
                   <Button
                   size="sm"
                   variant="outline"
-                  className="w-full gap-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
+                  className="w-full md:w-auto gap-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
                   type="button"
                   onClick={() => setPersonalEditMode(true)}>
 
@@ -706,11 +706,11 @@ const SystemSettings: React.FC = () => {
                   <Button
                   size="sm"
                   variant="outline"
-                  className="w-full gap-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
+                  className="w-full md:w-auto gap-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
                   type="button"
                   onClick={() => setPasswordDialogOpen(true)}>
 
-                    <KeyRound className="w-4 h-4" />
+                    <KeyRound className="w-4 h-4 shrink-0" />
                     {t("changePassword")}
                   </Button>
                 </div> :

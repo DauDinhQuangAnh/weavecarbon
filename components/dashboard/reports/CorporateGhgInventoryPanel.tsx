@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { usePermissions } from '@/hooks/usePermissions';
 import {
   createCorporateGhgInventory,
   fetchCorporateGhgInventories,
@@ -65,6 +66,7 @@ const defaultInput = (): CorporateGhgInventoryInput => ({
 });
 
 export default function CorporateGhgInventoryPanel() {
+  const { canMutate } = usePermissions();
   const [input, setInput] = useState<CorporateGhgInventoryInput>(defaultInput);
   const [inventories, setInventories] = useState<CorporateGhgInventory[]>([]);
   const [additionalSourcesJson, setAdditionalSourcesJson] = useState('[]');
@@ -126,14 +128,16 @@ export default function CorporateGhgInventoryPanel() {
               </Badge>
             </CardTitle>
           </div>
-          <Button
-            size="sm"
-            className="h-8 shrink-0 bg-amber-700 hover:bg-amber-800 text-white text-xs font-medium shadow-xs"
-            onClick={() => setOpenCreateDialog(true)}
-          >
-            <Plus className="mr-1 h-3.5 w-3.5" />
-            Tạo Inventory Revision
-          </Button>
+          {canMutate && (
+            <Button
+              size="sm"
+              className="h-8 shrink-0 bg-amber-700 hover:bg-amber-800 text-white text-xs font-medium shadow-xs"
+              onClick={() => setOpenCreateDialog(true)}
+            >
+              <Plus className="mr-1 h-3.5 w-3.5" />
+              Tạo Inventory Revision
+            </Button>
+          )}
         </div>
       </CardHeader>
       <CardContent className="space-y-5 pt-4">
@@ -192,35 +196,39 @@ export default function CorporateGhgInventoryPanel() {
               </a>
             </div>
 
-            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-4">
-              <b className="text-xs font-semibold text-slate-800 uppercase tracking-wider">Named inventory review (append-only)</b>
-              <Textarea
-                value={reviewNotes}
-                onChange={(e) => setReviewNotes(e.target.value)}
-                placeholder="Boundary, completeness, factors, uncertainty and limitations reviewed"
-                className="text-xs min-h-[60px]"
-              />
-              <div className="flex flex-wrap gap-2 pt-1">
-                <Button size="sm" className="h-8 text-xs bg-emerald-700 hover:bg-emerald-800 text-white" disabled={!reviewNotes || latest.automatedStatus !== 'inventory_review_required' || Boolean(busy)} onClick={() => void review('approved_for_internal_report')}>
-                  Approve internal report
-                </Button>
-                <Button size="sm" variant="outline" className="h-8 text-xs" disabled={!reviewNotes || Boolean(busy)} onClick={() => void review('needs_information')}>
-                  Needs information
-                </Button>
-                <Button size="sm" variant="outline" className="h-8 text-xs text-red-700 border-red-200 hover:bg-red-50" disabled={!reviewNotes || Boolean(busy)} onClick={() => void review('rejected')}>
-                  Reject
-                </Button>
+            {canMutate && (
+              <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-4">
+                <b className="text-xs font-semibold text-slate-800 uppercase tracking-wider">Named inventory review (append-only)</b>
+                <Textarea
+                  value={reviewNotes}
+                  onChange={(e) => setReviewNotes(e.target.value)}
+                  placeholder="Boundary, completeness, factors, uncertainty and limitations reviewed"
+                  className="text-xs min-h-[60px]"
+                />
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button size="sm" className="h-8 text-xs bg-emerald-700 hover:bg-emerald-800 text-white" disabled={!reviewNotes || latest.automatedStatus !== 'inventory_review_required' || Boolean(busy)} onClick={() => void review('approved_for_internal_report')}>
+                    Approve internal report
+                  </Button>
+                  <Button size="sm" variant="outline" className="h-8 text-xs" disabled={!reviewNotes || Boolean(busy)} onClick={() => void review('needs_information')}>
+                    Needs information
+                  </Button>
+                  <Button size="sm" variant="outline" className="h-8 text-xs text-red-700 border-red-200 hover:bg-red-50" disabled={!reviewNotes || Boolean(busy)} onClick={() => void review('rejected')}>
+                    Reject
+                  </Button>
+                </div>
               </div>
-            </div>
+            )}
           </section>
         ) : (
           <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center space-y-3">
             <Building2 className="mx-auto h-8 w-8 text-slate-400" />
             <p className="text-sm text-slate-600">Chưa có bản kiểm kê phát thải GHG nào được ghi nhận.</p>
-            <Button size="sm" className="bg-amber-700 hover:bg-amber-800 text-white text-xs" onClick={() => setOpenCreateDialog(true)}>
-              <Plus className="mr-1 h-3.5 w-3.5" />
-              Tạo bản kiểm kê đầu tiên
-            </Button>
+            {canMutate && (
+              <Button size="sm" className="bg-amber-700 hover:bg-amber-800 text-white text-xs" onClick={() => setOpenCreateDialog(true)}>
+                <Plus className="mr-1 h-3.5 w-3.5" />
+                Tạo bản kiểm kê đầu tiên
+              </Button>
+            )}
           </div>
         )}
       </CardContent>
@@ -239,19 +247,37 @@ export default function CorporateGhgInventoryPanel() {
             <section className="space-y-3">
               <b className="text-xs font-semibold uppercase tracking-wider text-slate-700">Identity, period và organizational boundary</b>
               <div className="grid gap-3 sm:grid-cols-3">
-                <Input placeholder="Inventory reference (VD: GHG-2026-V1)" value={input.inventoryReference} onChange={(e) => setInput((v) => ({ ...v, inventoryReference: e.target.value }))} />
-                <Input type="date" value={input.inventoryDate} onChange={(e) => setInput((v) => ({ ...v, inventoryDate: e.target.value }))} />
-                <Input placeholder="Reporting entity name" value={input.reportingEntityName} onChange={(e) => setInput((v) => ({ ...v, reportingEntityName: e.target.value, organizationalBoundary: { ...v.organizationalBoundary, entities: [{ ...v.organizationalBoundary.entities[0], name: e.target.value }] } }))} />
-                <Input aria-label="Reporting period start" type="date" value={input.reportingPeriodStart} onChange={(e) => setInput((v) => ({ ...v, reportingPeriodStart: e.target.value }))} />
-                <Input aria-label="Reporting period end" type="date" value={input.reportingPeriodEnd} onChange={(e) => setInput((v) => ({ ...v, reportingPeriodEnd: e.target.value }))} />
-                <Select value={input.organizationalBoundary.approach} onValueChange={(approach: CorporateGhgInventoryInput['organizationalBoundary']['approach']) => setInput((v) => ({ ...v, organizationalBoundary: { ...v.organizationalBoundary, approach } }))}>
-                  <SelectTrigger aria-label="Consolidation approach"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="operational_control">Operational control</SelectItem>
-                    <SelectItem value="financial_control">Financial control</SelectItem>
-                    <SelectItem value="equity_share">Equity share</SelectItem>
-                  </SelectContent>
-                </Select>
+                <div className="space-y-1">
+                  <Label className="text-xs text-slate-700">Mã kiểm kê (Inventory reference)</Label>
+                  <Input placeholder="VD: INV-2027-01" value={input.inventoryReference} onChange={(e) => setInput((v) => ({ ...v, inventoryReference: e.target.value }))} />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs text-slate-700">Ngày lập kiểm kê</Label>
+                  <Input type="date" value={input.inventoryDate} onChange={(e) => setInput((v) => ({ ...v, inventoryDate: e.target.value }))} />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs text-slate-700">Tên pháp nhân báo cáo</Label>
+                  <Input placeholder="Tên doanh nghiệp báo cáo" value={input.reportingEntityName} onChange={(e) => setInput((v) => ({ ...v, reportingEntityName: e.target.value, organizationalBoundary: { ...v.organizationalBoundary, entities: [{ ...v.organizationalBoundary.entities[0], name: e.target.value }] } }))} />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs text-slate-700">Ngày bắt đầu kỳ báo cáo</Label>
+                  <Input aria-label="Reporting period start" type="date" value={input.reportingPeriodStart} onChange={(e) => setInput((v) => ({ ...v, reportingPeriodStart: e.target.value }))} />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs text-slate-700">Ngày kết thúc kỳ báo cáo</Label>
+                  <Input aria-label="Reporting period end" type="date" value={input.reportingPeriodEnd} onChange={(e) => setInput((v) => ({ ...v, reportingPeriodEnd: e.target.value }))} />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs text-slate-700">Phương pháp hợp nhất</Label>
+                  <Select value={input.organizationalBoundary.approach} onValueChange={(approach: CorporateGhgInventoryInput['organizationalBoundary']['approach']) => setInput((v) => ({ ...v, organizationalBoundary: { ...v.organizationalBoundary, approach } }))}>
+                    <SelectTrigger aria-label="Consolidation approach"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="operational_control">Operational control</SelectItem>
+                      <SelectItem value="financial_control">Financial control</SelectItem>
+                      <SelectItem value="equity_share">Equity share</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               <Textarea placeholder="Intended use" value={input.intendedUse} onChange={(e) => setInput((v) => ({ ...v, intendedUse: e.target.value }))} rows={2} />
               <Textarea placeholder="Organizational boundary description" value={input.organizationalBoundary.description} onChange={(e) => setInput((v) => ({ ...v, organizationalBoundary: { ...v.organizationalBoundary, description: e.target.value } }))} rows={2} />

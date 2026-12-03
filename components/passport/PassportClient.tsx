@@ -60,6 +60,7 @@ import {
   type LogisticsShipmentDetail } from
 "@/lib/logisticsApi";
 import { fetchPublicPassportPayload, type PublicEnvironmentalClaim } from "@/lib/b2cApi";
+import AppLanguageToggle from "@/components/i18n/AppLanguageToggle";
 
 
 interface StoredProduct extends ProductAssessmentData {
@@ -1171,7 +1172,10 @@ const PassportClient: React.FC = () => {
             </div>
             <span className="text-xl font-semibold text-slate-900">Hộ chiếu sản phẩm</span>
           </div>
-          <Badge variant="outline" className="rounded-full">Thông tin công khai</Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="hidden rounded-full sm:inline-flex">Thông tin công khai</Badge>
+            <AppLanguageToggle compact />
+          </div>
         </div>
       </header>
 

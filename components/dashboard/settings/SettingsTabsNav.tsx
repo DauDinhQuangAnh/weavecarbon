@@ -156,7 +156,7 @@ const SettingsTabsNav: React.FC<SettingsTabsNavProps> = ({
               >
                 <Icon className="h-3.5 w-3.5" />
               </span>
-              <span className="max-w-full truncate whitespace-nowrap px-1 sm:max-w-none sm:px-0">
+              <span className="max-w-full truncate px-0.5 sm:max-w-none sm:overflow-visible sm:text-clip sm:whitespace-nowrap sm:px-0">
                 {item.label}
               </span>
             </Link>

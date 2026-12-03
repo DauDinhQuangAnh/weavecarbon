@@ -79,12 +79,20 @@ export default function DashboardSidebarShell({
       }
     };
 
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && window.innerWidth < 1024) {
+        setSidebarOpen(false);
+      }
+    };
+
     window.addEventListener("sidebarNavigate", handleCloseOnNavigation);
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
       window.removeEventListener("toggleSidebar", handleToggle);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("sidebarNavigate", handleCloseOnNavigation);
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
 

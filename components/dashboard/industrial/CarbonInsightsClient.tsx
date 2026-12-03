@@ -577,16 +577,16 @@ export default function CarbonInsightsClient({
                   const sourcesCount = (inventory.activitySnapshot as ActivitySnapshotRow[]).filter((r) => r.scope === "scope1").length;
                   return (
                     <section className="relative overflow-hidden rounded-xl border border-border bg-card p-5 shadow-xs transition-shadow hover:shadow-sm">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5">
-                          <Flame className="h-4 w-4 text-amber-500" />
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <Flame className="h-4 w-4 shrink-0 text-amber-500" />
                           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             Scope 1 · Phát thải trực tiếp
                           </h2>
                         </div>
                         {delta !== null ? (
                           <span
-                            className={`inline-flex items-center text-[11px] font-medium ${
+                            className={`inline-flex shrink-0 items-center rounded-full bg-muted/60 px-1.5 py-0.5 text-[11px] font-medium ${
                               delta <= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
                             }`}
                           >
@@ -622,16 +622,16 @@ export default function CarbonInsightsClient({
                   const sourcesCount = (inventory.activitySnapshot as ActivitySnapshotRow[]).filter((r) => r.scope === "scope2").length;
                   return (
                     <section className="relative overflow-hidden rounded-xl border border-border bg-card p-5 shadow-xs transition-shadow hover:shadow-sm">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5">
-                          <Zap className="h-4 w-4 text-sky-500" />
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <Zap className="h-4 w-4 shrink-0 text-sky-500" />
                           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             Scope 2 · Location-based
                           </h2>
                         </div>
                         {delta !== null ? (
                           <span
-                            className={`inline-flex items-center text-[11px] font-medium ${
+                            className={`inline-flex shrink-0 items-center rounded-full bg-muted/60 px-1.5 py-0.5 text-[11px] font-medium ${
                               delta <= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
                             }`}
                           >
