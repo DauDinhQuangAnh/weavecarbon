@@ -17,6 +17,7 @@ import {
   createCorrelationId,
   fetchWithPolicy
 } from "@/lib/http/requestPolicy";
+import { localizeServerMessage } from "@/lib/i18n/serverMessagesVi";
 
 const DEFAULT_API_BASE_URL = "/api";
 
@@ -59,12 +60,15 @@ export class ApiError extends Error {
   status: number;
   code?: string;
   details?: unknown;
+  serverMessage: string;
 
   constructor(
     message: string,
     options: { status: number; code?: string; details?: unknown }
   ) {
-    super(message);
+    // Server messages are mostly English; show the Vietnamese text when known.
+    super(localizeServerMessage(options.code, message));
+    this.serverMessage = message;
     this.name = "ApiError";
     this.status = options.status;
     this.code = options.code;
