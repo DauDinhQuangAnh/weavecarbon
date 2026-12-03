@@ -10,11 +10,9 @@ if ! command -v npm >/dev/null 2>&1; then
   printf '✗ pre-push: npm is required to verify the protected pages.\n'
   exit 1
 fi
-if [ -d ../BE/src ]; then
-  node scripts/check-protected-pages.mjs || exit 1
-else
-  node scripts/check-protected-pages.mjs --frontend-only || exit 1
-fi
+# Match frontend-ci.yml: validate frontend protected pages without coupling FE pushes
+# to sibling ../BE/src working-tree changes.
+node scripts/check-protected-pages.mjs --frontend-only || exit 1
 npx vitest run lib/dashboard/navigation.test.ts components/dashboard/DashboardSidebar.navigation.test.tsx || exit 1
 printf '\n▶ pre-push: npm run verify (lint + typecheck)…\n'
 if ! npm run verify --silent; then
