@@ -2,17 +2,13 @@
 
 import { useMemo, useState } from "react";
 import {
-  AlertCircle,
   AlertTriangle,
-  ArrowRight,
   BookOpen,
   Check,
   ChevronDown,
   ChevronUp,
-  ExternalLink,
   Factory,
   Flame,
-  Info,
   Leaf,
   Loader2,
   Search,
@@ -50,7 +46,6 @@ export default function SmartFactorSuggestionCard({
   reference,
   geography = "VN",
   onApplyFactor,
-  compact = false,
   className = "",
 }: SmartFactorSuggestionCardProps) {
   const [showAlternatives, setShowAlternatives] = useState(false);

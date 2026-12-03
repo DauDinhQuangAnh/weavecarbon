@@ -87,7 +87,6 @@ export async function exportBrandedTradeDocumentXlsx(
   if (type === "packing-list") {
     const sheet = addWorksheet(wb, "Packing List");
     const totalCtns = items.reduce((sum, item) => sum + Math.ceil(item.sku.units / 50), 0);
-    const totalNetWeight = totalUnits * 0.22;
     const totalGrossWeight = totalUnits * 0.25;
     const totalCbm = totalCtns * 0.045;
 

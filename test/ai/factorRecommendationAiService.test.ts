@@ -4,7 +4,6 @@ import {
   checkUnitCompatibility,
   searchExtendedRagKnowledge,
   queryRagSemanticFactor,
-  STANDARD_FACTORS,
 } from "@/lib/ai/factorRecommendationAiService";
 
 describe("factorRecommendationAiService", () => {

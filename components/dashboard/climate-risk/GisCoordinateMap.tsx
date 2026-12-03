@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { Compass, MapPin, Navigation2, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import type { ClimateLocation } from "@/lib/climateRiskApi";
 
 export interface GisCoordinateMapProps {

@@ -35,7 +35,7 @@ import {
 } from "./types";
 import { generateTemplate } from "./template";
 import { parseFile, validateAndTransformData } from "./validation";
-import { calculateBulkCarbon, calculateCarbonForProduct } from "./carbonCalculation";
+import { calculateBulkCarbon } from "./carbonCalculation";
 import ValidationResults from "./ValidationResults";
 import PreviewTable from "./PreviewTable";
 import {

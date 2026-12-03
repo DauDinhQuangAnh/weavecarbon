@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   Activity,
   AlertTriangle,
-  Camera,
   CheckCircle2,
   Download,
   Plus,
@@ -23,12 +22,11 @@ import { analyzeActivityAnomalies, type ActivityAnomalyResult } from "@/lib/ai/c
 import { sha256CanonicalJson } from "@/lib/industrialOperations";
 import DataEntryScanTrigger from "@/components/ui/DataEntryScanTrigger";
 import SmartFactorSuggestionCard from "@/components/ui/SmartFactorSuggestionCard";
-import type { RecommendedFactorItem, InstantEmissionsEstimate } from "@/lib/ai/factorRecommendationAiService";
+import type { RecommendedFactorItem } from "@/lib/ai/factorRecommendationAiService";
 import {
   DATA_QUALITY_LADDER,
   normalizeDataQualityTier,
   calculateDatasetDqi,
-  type DataQualityTier,
 } from "@/lib/design-system/dataQualityLadder";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -88,10 +86,8 @@ export default function ActivityDataClient({ demo = false }: { demo?: boolean })
   const [anomalyResult, setAnomalyResult] = useState<ActivityAnomalyResult | null>(null);
   const [analyzingAi, setAnalyzingAi] = useState(false);
   const [showAnomaliesOnly, setShowAnomaliesOnly] = useState(false);
-  const [selectedFactor, setSelectedFactor] = useState<RecommendedFactorItem | null>(null);
 
-  const handleApplyFactor = (factor: RecommendedFactorItem, estimate?: InstantEmissionsEstimate) => {
-    setSelectedFactor(factor);
+  const handleApplyFactor = (factor: RecommendedFactorItem) => {
     setForm((prev) => {
       const nextUnit = factor.unit.split("/")[1] || prev.canonicalUnit;
       return {

@@ -5,22 +5,14 @@ import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
 import {
   Activity,
   AlertCircle,
-  BarChart2,
-  CheckCircle2,
   Cpu,
-  FileCheck2,
-  Gauge,
   Key,
   Layers,
   Loader2,
   RadioTower,
   RefreshCw,
-  ShieldAlert,
   ShieldCheck,
   Sparkles,
-  Wifi,
-  WifiOff,
-  Zap,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
@@ -52,7 +44,6 @@ import {
 import {
   detectIotSensorAnomalies,
   type IotAnomalyScanResult,
-  type IotAnomalyItem,
 } from "@/lib/ai/carbonDataAiService";
 import { toast } from "sonner";
 import { demoCache, demoData, loadDemoData } from "@/lib/dashboard/loadDemoData";

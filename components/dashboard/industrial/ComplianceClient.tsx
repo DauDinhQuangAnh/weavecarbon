@@ -202,7 +202,7 @@ export default function ComplianceClient({ demo = false }: { demo?: boolean }) {
     }
   };
 
-  const handleAiDocumentImported = (_extractedData: Record<string, unknown>) => {
+  const handleAiDocumentImported = () => {
     setShowAiImport(false);
     toast.success("Đã đọc văn bản. Lưu và khóa chứng từ trong kho chứng từ để mức sẵn sàng được cập nhật.");
   };
@@ -692,7 +692,7 @@ export default function ComplianceClient({ demo = false }: { demo?: boolean }) {
         onOpenChange={setShowAiImport}
         contextKey="facility"
         demo={demo}
-        onApply={(data) => handleAiDocumentImported(data)}
+        onApply={handleAiDocumentImported}
       />
     </WorkspaceFrame>
   );

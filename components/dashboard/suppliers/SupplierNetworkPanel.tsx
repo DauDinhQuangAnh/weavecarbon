@@ -98,7 +98,7 @@ export default function SupplierNetworkPanel({ demo = false }: { demo?: boolean 
   const [openModelDialog, setOpenModelDialog] = useState(false);
   const [openCriticalityDialog, setOpenCriticalityDialog] = useState(false);
   const [openPortfolioDialog, setOpenPortfolioDialog] = useState(false);
-  const [showAiImport, setShowAiImport] = useState(false);
+  const [, setShowAiImport] = useState(false);
 
   const [profileForm, setProfileForm] = useState(emptyProfile);
   const [siteForm, setSiteForm] = useState(emptySite);

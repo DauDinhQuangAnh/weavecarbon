@@ -11,13 +11,7 @@ import {
   Sparkles,
   ShieldCheck,
   CheckCircle2,
-  Target,
-  TrendingDown,
-  Layers,
-  Scale,
-  AlertTriangle,
   Calculator,
-  Sliders,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import DataEntryScanTrigger from "@/components/ui/DataEntryScanTrigger";

@@ -22,7 +22,6 @@ import {
   Package,
   QrCode,
   Save,
-  Send,
   Shield,
   ShieldCheck,
   Ship,
@@ -62,7 +61,6 @@ import { isDemoPath } from "@/lib/demo/routes";
 import { getProductAuthoritativeCarbonV2, getProductEmbeddedBreakdownV2, productToDemoSkuV2 } from "@/lib/weave-v2/productReportAdapter";
 import { listProductEvidenceV2, type EvidenceDocumentV2 } from "@/lib/weave-v2/evidenceV2Api";
 import { buildAuditPackJsonV2, buildAuditPackPayloadV2, buildAuditRowsCsvV2 } from "@/lib/weave-v2/auditPackV2";
-import CompanyDataExportCardV2 from "./CompanyDataExportCardV2";
 import ComplianceDetailModal from "./ComplianceDetailModal";
 import ShipmentExportPortal from "./ShipmentExportPortal";
 import { DEMO_EXPORT_COPY } from "@/lib/demo/exportPortalDemoCopy";

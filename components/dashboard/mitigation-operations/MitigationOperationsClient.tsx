@@ -3,19 +3,13 @@ import PageHeader from "@/components/app/PageHeader";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
-  ArrowUpRight,
   BarChart3,
-  CheckCircle2,
-  ChevronRight,
-  DollarSign,
   FileLock2,
   Leaf,
   Loader2,
   Scale,
   ShieldAlert,
   SlidersHorizontal,
-  Sparkles,
-  TrendingDown,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import DataEntryScanTrigger from "@/components/ui/DataEntryScanTrigger";
@@ -42,7 +36,6 @@ import { mitigationOperationsApi, type AllowanceAllocation, type AllowancePositi
 import {
   simulateMaccInitiatives,
   type MaccSimulationResult,
-  type MaccInitiativeItem,
 } from "@/lib/ai/carbonDataAiService";
 import { toast } from "sonner";
 import { demoCache, demoData, loadDemoData } from "@/lib/dashboard/loadDemoData";
@@ -116,7 +109,6 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
   const [transitionNotes, setTransitionNotes] = useState("");
   const [transitioning, setTransitioning] = useState(false);
   const [transitionError, setTransitionError] = useState<string | null>(null);
-  const [showAiImport, setShowAiImport] = useState(false);
 
   const [showMaccModal, setShowMaccModal] = useState(false);
   const [maccResult, setMaccResult] = useState<MaccSimulationResult | null>(null);

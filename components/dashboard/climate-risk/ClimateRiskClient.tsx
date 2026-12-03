@@ -15,10 +15,6 @@ import {
   FileText,
   ShieldCheck,
   Grid,
-  Flame,
-  Droplets,
-  Sun,
-  Layers,
   Sparkles,
   Wand2,
   Shield,
@@ -114,7 +110,7 @@ export default function ClimateRiskClient({ demo = false }: { demo?: boolean }) 
   const isViewer = user?.company_role === "viewer";
 
   const [facilities, setFacilities] = useState<IndustrialFacility[]>([]);
-  const [evidence, setEvidence] = useState<EvidenceDocumentV2[]>([]);
+  const [, setEvidence] = useState<EvidenceDocumentV2[]>([]);
   const [locations, setLocations] = useState<ClimateLocation[]>([]);
   const [assessments, setAssessments] = useState<ClimateAssessment[]>([]);
   const [portfolios, setPortfolios] = useState<ClimatePortfolio[]>([]);

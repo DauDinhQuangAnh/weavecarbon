@@ -19,12 +19,10 @@ import {
   AlertCircle,
   CheckCircle2,
   Copy,
-  FileCheck2,
   FileText,
   Loader2,
   Mail,
   Plus,
-  ShieldAlert,
   Sparkles,
 } from 'lucide-react';
 import { api } from '@/lib/apiClient';
@@ -87,7 +85,7 @@ export default function SuppliersPage() {
   // AI Dialogs & Inspectors
   const [showAiImport, setShowAiImport] = useState(false);
   const [showQuestionnaireModal, setShowQuestionnaireModal] = useState(false);
-  const [selectedQuestionnaireSector, setSelectedQuestionnaireSector] = useState('');
+  const [, setSelectedQuestionnaireSector] = useState('');
   const [generatedQuestionnaire, setGeneratedQuestionnaire] = useState<SupplierScope3Questionnaire | null>(null);
   const [inspectingEsgSupplier, setInspectingEsgSupplier] = useState<SupplierEsgScreeningResult | null>(null);
 

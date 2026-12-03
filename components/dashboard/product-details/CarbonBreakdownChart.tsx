@@ -48,6 +48,26 @@ const COLORS = ["hsl(150 61% 26%)", "hsl(96 49% 14%)", "hsl(93 32% 57%)", "hsl(3
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+interface CarbonChartTooltipProps extends CarbonTooltipProps {
+  batchUnitLabel: string;
+  formatKgValue: (value: number | null | undefined) => string;
+}
+
+function CarbonChartTooltip({ active, payload, batchUnitLabel, formatKgValue }: CarbonChartTooltipProps) {
+  if (active && payload && payload.length) {
+    const data = payload[0].payload;
+    return (
+      <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+        <p className="font-medium text-slate-800">{data.name}</p>
+        <p className="text-sm text-slate-600">
+          {data.value}% ({formatKgValue(data.co2e)} {batchUnitLabel} CO2e)
+        </p>
+      </div>
+    );
+  }
+  return null;
+}
+
 const CarbonBreakdownChart: React.FC<CarbonBreakdownChartProps> = ({
   breakdown,
   quantity = 1,
@@ -93,21 +113,6 @@ const CarbonBreakdownChart: React.FC<CarbonBreakdownChartProps> = ({
 
   const hasAwaitingData = breakdown.some((item) => !item.hasData);
 
-  const CustomTooltip = ({ active, payload }: CarbonTooltipProps) => {
-    if (active && payload && payload.length) {
-      const data = payload[0].payload;
-      return (
-        <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
-          <p className="font-medium text-slate-800">{data.name}</p>
-          <p className="text-sm text-slate-600">
-            {data.value}% ({formatKgValue(data.co2e)} {batchUnitLabel} CO2e)
-          </p>
-        </div>
-      );
-    }
-    return null;
-  };
-
   return (
     <Card className="border shadow-sm">
       <CardHeader className="border-b px-4 py-3 sm:p-6">
@@ -144,7 +149,7 @@ const CarbonBreakdownChart: React.FC<CarbonBreakdownChartProps> = ({
                       <Cell key={`cell-${index}`} fill={entry.fill} />
                     ))}
                   </Pie>
-                  <Tooltip content={<CustomTooltip />} />
+                  <Tooltip content={<CarbonChartTooltip batchUnitLabel={batchUnitLabel} formatKgValue={formatKgValue} />} />
                   <Legend
                     verticalAlign="bottom"
                     align="center"

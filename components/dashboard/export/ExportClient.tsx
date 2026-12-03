@@ -4,10 +4,8 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
-  AlertCircle,
   CheckCircle2,
   ChevronRight,
-  Clock,
   FileCheck,
   FileText,
   Loader2,
@@ -38,7 +36,6 @@ import {
   AlertDialogTitle
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
 import { isUnauthorizedApiError } from "@/lib/apiClient";
 import {
   approveComplianceDocument,
@@ -50,7 +47,6 @@ import {
 import { resolveComplianceDocumentGroup, type ComplianceDocumentGroup } from "@/lib/complianceDocumentGroups";
 import { showNoPermissionToast } from "@/lib/noPermissionToast";
 import { usePermissions } from "@/hooks/usePermissions";
-import { useBreakpoint } from "@/hooks/useBreakpoint";
 import type { MarketCode, MarketCompliance } from "./types";
 import { computeMarketDocumentReadinessScore } from "./readiness";
 import ComplianceDetailModal from "./ComplianceDetailModal";
@@ -60,7 +56,6 @@ import {
   DEFAULT_GROUP_SEARCH,
   DOCUMENT_GROUP_THEME,
   DOCUMENT_GROUPS,
-  PRICING_MODAL_OPEN_EVENT,
   getDocumentStatusMeta,
   getManagerDocumentTone,
   getMarketTone,
@@ -80,7 +75,6 @@ const ExportPage: React.FC = () => {
   const t = useTranslations("export");
   const { setPageTitle } = useDashboardTitle();
   const { canMutate } = usePermissions();
-  const { isMobile } = useBreakpoint();
 
   const [selectedMarket, setSelectedMarket] = useState<MarketCode | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
@@ -88,9 +82,9 @@ const ExportPage: React.FC = () => {
   const [complianceData, setComplianceData] = useState<Record<MarketCode, MarketCompliance> | null>(
     null
   );
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isPlanRestricted, setIsPlanRestricted] = useState(false);
+  const [, setLoading] = useState(true);
+  const [, setError] = useState<string | null>(null);
+  const [, setIsPlanRestricted] = useState(false);
   const [uploadTargetSearchByGroup, setUploadTargetSearchByGroup] = useState<
     Record<ComplianceDocumentGroup, string>
   >(DEFAULT_GROUP_SEARCH);
@@ -340,9 +334,6 @@ const ExportPage: React.FC = () => {
     return readinessMap;
   }, [complianceData, markets]);
 
-  const readyMarkets = markets.filter((market) => (marketReadinessByScore[market] || 0) >= 80).length;
-  const needsWorkMarkets = markets.filter((market) => (marketReadinessByScore[market] || 0) < 80).length;
-
   const handleOpenMarketDetail = (market: MarketCode) => {
     setSelectedMarket(market);
     setIsDetailOpen(true);
@@ -432,11 +423,6 @@ const ExportPage: React.FC = () => {
   const handleUploadFromManager = (group: ComplianceDocumentGroup) => {
     if (uploadingDocument) return;
     openUploadModalForCreate(group);
-  };
-
-  const handleOpenUpgradeModal = () => {
-    if (typeof window === "undefined") return;
-    window.dispatchEvent(new Event(PRICING_MODAL_OPEN_EVENT));
   };
 
   const closePreviewDocument = () => {

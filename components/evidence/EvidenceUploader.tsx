@@ -19,7 +19,6 @@ import {
   ChevronUp,
   ExternalLink,
   Trash2,
-  RefreshCw,
 } from 'lucide-react';
 import { apiRequest } from '@/lib/apiClient';
 import {

@@ -187,7 +187,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/CarbonCalculator.tsx",
-      "sha256": "e8efa2c3a6384c6f900d4a8711b86f6e6f19a355d9befb4f9528c5ee26f82852"
+      "sha256": "9668895ab634b55d83190d035c9ea807bbcad9fefe2a9ef2f53aac2ef077b06d"
     },
     {
       "repo": "FE",
@@ -237,7 +237,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/SummaryClient.tsx",
-      "sha256": "1be6e829a53d4f208208cfdd6c5eab36d4d08186c9b9176011dd659527ad967e"
+      "sha256": "3a1b1380fc51249eda3a70802b6c5f50dc3879f65979715c4f6fba46742c47ce"
     },
     {
       "repo": "FE",
@@ -422,7 +422,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/export/ExportClient.tsx",
-      "sha256": "0afc2d5b30bb7795116b2061ed9f8cc5ede649d4c81ec1d0ccb71a4e93ae3525"
+      "sha256": "40c2a6c76e47c356d59469e491b6b4185f58316c6619c91e33942b22b95dd4bd"
     },
     {
       "repo": "FE",
@@ -517,7 +517,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/product-details/CarbonBreakdownChart.tsx",
-      "sha256": "69ccf5b0293e1b4948208e300679fc5e296af8ff309b79f4b254ce295a728108"
+      "sha256": "4e426ca5c856156203abc56ac8f5987864ecbbd924a21431201ae7691af46480"
     },
     {
       "repo": "FE",
@@ -577,7 +577,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/products/BulkUploadModal.tsx",
-      "sha256": "13318348c5a72ccefca49de3918031eb6523ced95dd1fdf1beb3707f93efc501"
+      "sha256": "bcabd8d418bca3460b034dd694f387c6cf7087c68fa160da1ba4503507177146"
     },
     {
       "repo": "FE",
@@ -702,7 +702,7 @@
     {
       "repo": "FE",
       "path": "components/evidence/EvidenceUploader.tsx",
-      "sha256": "5c9f509b9017a471f17a1aaaf04392ca859bcb95ce365ecb12163cf3026333e2"
+      "sha256": "7992ec796a819af59bfb54043d321d365165adabc17f973a934a519ab16d4b6b"
     },
     {
       "repo": "FE",
@@ -1332,7 +1332,7 @@
     {
       "repo": "FE",
       "path": "lib/reports/tradeDocumentsXlsx.ts",
-      "sha256": "ccd36ca1e88cb81fea9445538305fd32723e8350bba0e0ffe912b625073a555b"
+      "sha256": "3dc2e860a8ed1829bbbd7a8a4a9762d8236ee115b4ffa854bfbaa36d1fbc50e9"
     },
     {
       "repo": "FE",
@@ -3217,7 +3217,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/export/ExportPortal.tsx",
-      "sha256": "93ce762154c1ddda7d4c29901387037b082361f5f86366d32d5dcf6f563d92e8"
+      "sha256": "f3c3ad6f77b957aee17d318ac34445071427176849fa9362951a0478cea5cbd1"
     },
     {
       "repo": "FE",

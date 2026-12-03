@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AlertCircle, Package } from "lucide-react";
-import { MATERIAL_TYPES } from "@/components/dashboard/assessment/steps/types";
 import {
   ProductCarbonDetail,
   CarbonBreakdownItem,
@@ -33,24 +32,18 @@ import {
   decodeProductSnapshot } from
 "@/lib/demo/passportSnapshot";
 import {
-  fetchAllLogisticsShipments,
   fetchLogisticsShipmentById,
-  isValidUuid,
   toTransportLegs,
-  type LogisticsShipmentDetail,
-  type LogisticsShipmentProduct } from
+  type LogisticsShipmentDetail } from
 "@/lib/logisticsApi";
 import {
-  MARKET_REGULATIONS,
   type MarketCompliance,
   type MarketCode } from
 "@/components/dashboard/export/types";
 import { fetchComplianceMarkets } from "@/lib/exportComplianceApi";
 import { useSubscriptionLock } from "@/hooks/useSubscriptionLock";
 import { api } from "@/lib/apiClient";
-import { normalizeDomesticMarketCode } from "@/lib/targetMarkets";
 import { useAppRoutes } from "@/lib/demo/routes";
-import { readSummaryProduct } from "@/lib/summaryProductCache";
 
 
 import ProductOverviewHeader from "@/components/dashboard/product-details/ProductOverviewHeader";

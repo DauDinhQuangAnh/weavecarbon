@@ -3,7 +3,7 @@ import Link from "next/link";
 import PageHeader from "@/components/app/PageHeader";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, DatabaseZap, Eye, Gauge, Info, Loader2, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertCircle, DatabaseZap, Eye, Gauge, Loader2, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/contexts/AuthContext";
 import { Badge } from "@/components/ui/badge";
@@ -39,7 +39,6 @@ const initialFactor = { proposalReference: "", factorId: "", label: "", factorVa
 export default function DataGovernanceClient({ demo = false }: { demo?: boolean }) {
   const t = useTranslations("dataGovernance");
   const { user } = useAuth();
-  const isViewer = user?.company_role === "viewer";
   const isCompanyAdmin = user?.company_role === "root" || user?.is_root === true;
 
   const [dql, setDql] = useState<DqlAssessment[]>([]); const [factors, setFactors] = useState<FactorProposal[]>([]);

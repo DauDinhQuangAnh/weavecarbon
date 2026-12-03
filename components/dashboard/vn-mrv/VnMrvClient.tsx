@@ -8,16 +8,13 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Download,
-  FileCheck2,
   FileLock2,
   FileSpreadsheet,
   FileText,
   Flame,
   Loader2,
-  Scale,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Zap,
 } from "lucide-react";
 import { useTranslations } from "next-intl";

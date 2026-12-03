@@ -16,11 +16,8 @@ import {
   Layers,
   Flame,
   Zap,
-  Target,
   Boxes,
   FileCheck2,
-  TrendingDown,
-  Lightbulb,
 } from "lucide-react";
 import DataEntryScanTrigger from "@/components/ui/DataEntryScanTrigger";
 import {
@@ -97,7 +94,6 @@ export default function FacilityProcessClient({
   });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ error: boolean; text: string } | null>(null);
-  const [showAiImport, setShowAiImport] = useState(false);
 
   const isFacility = mode === "facilities";
 
@@ -188,7 +184,8 @@ export default function FacilityProcessClient({
     return counts;
   }, [isFacility, allFacilities, allProcesses]);
   const rows = isFacility ? latestFacilities : latestProcesses;
-  const allActivities: IndustrialActivity[] = query.data?.activities || [];
+  const rawActivities = query.data?.activities;
+  const allActivities: IndustrialActivity[] = useMemo(() => rawActivities || [], [rawActivities]);
 
   // Map activities to processes
   const activitiesByProcess = useMemo(() => {
