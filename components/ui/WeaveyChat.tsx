@@ -17,6 +17,7 @@ import {
   Send,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -602,7 +603,7 @@ const WeaveyChat: React.FC<WeaveyChatProps> = ({
       className={cn(
         isExpanded || (isMobileViewport && isOpen)
           ? "fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-2 md:p-8"
-          : "fixed bottom-4 right-4 z-50 md:bottom-6 md:right-6"
+          : "fixed bottom-3 right-3 z-50 sm:bottom-5 sm:right-5 md:bottom-6 md:right-6"
       )}
     >
       {isOpen ? (
@@ -612,7 +613,7 @@ const WeaveyChat: React.FC<WeaveyChatProps> = ({
             isExpanded
               ? "h-[86dvh] w-full max-w-6xl md:h-[82vh]"
               : isMobileViewport
-                ? "h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-none"
+                ? "h-[86dvh] w-[calc(100vw-1rem)] max-w-none"
                 : "h-[min(72vh,33rem)] w-[min(24rem,calc(100vw-1rem))] md:h-[36rem] md:w-[min(30rem,calc(100vw-1.5rem))]"
           )}
         >
@@ -653,6 +654,16 @@ const WeaveyChat: React.FC<WeaveyChatProps> = ({
                   {isExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
                 </Button>
               ) : null}
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Đóng trò chuyện"
+                className="h-8 w-8 text-white hover:bg-white/20"
+                onClick={closeChat}
+                title="Đóng"
+              >
+                <X className="h-4 w-4" />
+              </Button>
             </div>
           </div>
 
@@ -731,13 +742,13 @@ const WeaveyChat: React.FC<WeaveyChatProps> = ({
           aria-label="Mở trợ lý Weavey"
           onClick={handleLauncherClick}
           className={cn(
-            "relative h-12 w-12",
+            "relative h-10 w-10 sm:h-12 sm:w-12",
             launcherClassName,
             !isMobileViewport && "hover:scale-105"
           )}
         >
-          <MessageCircle className="h-5 w-5" />
-          <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-green-500" />
+          <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5" />
+          <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-green-500 sm:-right-1 sm:-top-1 sm:h-3 sm:w-3" />
         </Button>
       )}
 

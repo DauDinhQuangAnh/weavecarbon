@@ -47,7 +47,7 @@
     {
       "repo": "FE",
       "path": "app/(dashboard)/evidence/page.tsx",
-      "sha256": "065775e6706c5a651714ab101d3bf020e549bc9fb1b3d10774454818dd36cfce"
+      "sha256": "2db97bbaf766137fb4e8a83ef9c67ff6e5e7df5b44d2429d199dc18551e205dd"
     },
     {
       "repo": "FE",
@@ -202,12 +202,12 @@
     {
       "repo": "FE",
       "path": "components/dashboard/DashboardSidebarShell.tsx",
-      "sha256": "91627d3d852e94d343264a6ef88949d6573ec005f5b9171ad99be6fe1b5f5693"
+      "sha256": "ab2fcc88ea6e580389f4b05a5c8a8dd3bc8af61aff053f31e4b3c8dba44a8b75"
     },
     {
       "repo": "FE",
       "path": "components/dashboard/LogisticsClient.tsx",
-      "sha256": "905e2c54a2c67cd6c022f96dc2ebac059b2aacc8453e1fbba8be88fac61017c0"
+      "sha256": "865fdffc3ab7140efa499c8b1c09d788565e6488632e19be8ee1f6715b0d7656"
     },
     {
       "repo": "FE",
@@ -572,7 +572,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/products/BatchManagementModal.tsx",
-      "sha256": "78e9460a5886c2df00d56046a1622040c052be062feaf1b3380c18aec4670e37"
+      "sha256": "cd2b7fa5481b02996d6293215dfe74a90db7482bebd4fad82a398dc05e92e9c9"
     },
     {
       "repo": "FE",
@@ -632,7 +632,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/reports/ReportClient.tsx",
-      "sha256": "296d77acf463c0597aa1ea79d17872aee43c1b6c974230543f6d9560c11dcad0"
+      "sha256": "7ee3946540a9631f4a69365780dab0a2587ce9f8a12ae6904552d7366e2dc621"
     },
     {
       "repo": "FE",
@@ -732,7 +732,7 @@
     {
       "repo": "FE",
       "path": "components/ui/RouteWeaveyChat.tsx",
-      "sha256": "b1503f524edf2b61db08301d76e32726765cf21d733f1b79d8d8689c3cfe8707"
+      "sha256": "6016050e97e7acf444198f35f3d0649b723c0148caea843e64b5196bd0d2dfd2"
     },
     {
       "repo": "FE",
@@ -742,7 +742,7 @@
     {
       "repo": "FE",
       "path": "components/ui/WeaveyChat.tsx",
-      "sha256": "dffba2153b2a9f7aa27d127525f4b7bc9d5e4c6e8ce1ac6ef6afaea113f4181c"
+      "sha256": "4787709693787b6f4e9d99fc81f877d9fc137e10133b1f91f39816fd02defdee"
     },
     {
       "repo": "FE",

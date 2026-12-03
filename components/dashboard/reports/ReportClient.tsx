@@ -1107,14 +1107,14 @@ const ReportsPage: React.FC = () => {
           }
         />
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
           {reportSummaryCards.map((card) => (
             <StatCard key={card.label} label={card.label} value={String(card.value)} />
           ))}
         </div>
 
         {/* ── Report standard tabs: ESG / GHG / CBAM / ISO ────────── */}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5 sm:gap-2">
           {REPORT_CATEGORIES.map((category) => {
             const CategoryIcon = category.icon;
             const isActive = activeCategory === category.key;
@@ -1125,7 +1125,7 @@ const ReportsPage: React.FC = () => {
                 onClick={() => setActiveCategory(category.key)}
                 aria-pressed={isActive}
                 className={cn(
-                  "flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors",
+                  "flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors sm:gap-2 sm:px-3 sm:py-1.5 sm:text-sm",
                   isActive
                     ? "border-primary bg-primary text-primary-foreground shadow-sm"
                     : "border-white/70 bg-background/60 text-muted-foreground hover:bg-white/70 hover:text-foreground"

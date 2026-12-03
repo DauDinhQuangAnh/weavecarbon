@@ -10,14 +10,14 @@ import { stripDemoPrefix } from "@/lib/demo/routes";
 const WeaveyChat = dynamic(() => import("./WeaveyChat"), {
   ssr: false,
   loading: () => (
-    <div className="fixed bottom-4 right-4 z-50 md:bottom-6 md:right-6">
+    <div className="fixed bottom-3 right-3 z-50 sm:bottom-5 sm:right-5 md:bottom-6 md:right-6">
       <Button
         type="button"
         aria-label="Đang mở trợ lý Weavey"
-        className="h-14 w-14 rounded-full bg-linear-to-r from-primary to-accent text-white shadow-lg"
+        className="h-10 w-10 rounded-full bg-linear-to-r from-primary to-accent text-white shadow-lg sm:h-14 sm:w-14"
         disabled
       >
-        <Loader2 className="h-6 w-6 animate-spin" />
+        <Loader2 className="h-4 w-4 animate-spin sm:h-6 sm:w-6" />
       </Button>
     </div>
   )
@@ -71,16 +71,16 @@ const RouteWeaveyChat = () => {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 md:bottom-6 md:right-6">
+    <div className="fixed bottom-3 right-3 z-50 sm:bottom-5 sm:right-5 md:bottom-6 md:right-6">
       <Button
         type="button"
         aria-label="Mở trợ lý Weavey"
         onClick={() => setActivated(true)}
         onFocus={preloadChat}
         onPointerEnter={preloadChat}
-        className="h-14 w-14 rounded-full bg-linear-to-r from-primary to-accent text-white shadow-lg transition-transform hover:scale-110 hover:shadow-xl"
+        className="h-10 w-10 rounded-full bg-linear-to-r from-primary to-accent text-white shadow-lg transition-transform hover:scale-110 hover:shadow-xl sm:h-14 sm:w-14"
       >
-        <MessageCircle className="h-6 w-6" />
+        <MessageCircle className="h-4 w-4 sm:h-6 sm:w-6" />
       </Button>
     </div>
   );

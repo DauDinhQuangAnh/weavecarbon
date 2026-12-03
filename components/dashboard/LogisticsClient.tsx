@@ -694,17 +694,17 @@ const LogisticsClient: React.FC = () => {
             <Card
               key={stat.label}
               onClick={stat.onClick}
-              className="rounded-xl border p-3 shadow-xs hover:border-slate-300 hover:shadow-md transition-all duration-200 cursor-pointer"
+              className="rounded-xl border p-2.5 sm:p-3 shadow-xs hover:border-slate-300 hover:shadow-md transition-all duration-200 cursor-pointer"
             >
-              <div className="flex items-center gap-2.5">
-                <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${stat.iconBg} shrink-0`}>
+              <div className="flex items-center gap-2 sm:gap-2.5">
+                <div className={`flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg ${stat.iconBg} shrink-0`}>
                   {stat.icon}
                 </div>
                 <div className="min-w-0">
-                  <p className={`text-lg font-bold leading-tight ${stat.valueColor || "text-slate-900"}`}>
+                  <p className={`text-base sm:text-lg font-bold leading-tight ${stat.valueColor || "text-slate-900"}`}>
                     {stat.value}
                   </p>
-                  <p className="text-xs text-slate-500 font-medium leading-snug">
+                  <p className="text-[11px] sm:text-xs text-slate-500 font-medium leading-snug">
                     {stat.label}
                   </p>
                 </div>
@@ -736,9 +736,9 @@ const LogisticsClient: React.FC = () => {
               </Button>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:flex-nowrap">
             <Select value={marketFilter} onValueChange={setMarketFilter}>
-              <SelectTrigger className="h-9.5 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-700 w-full sm:w-[175px]">
+              <SelectTrigger className="h-8.5 sm:h-9.5 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-700 w-full sm:w-[175px]">
                 <SelectValue placeholder="Thị trường" />
               </SelectTrigger>
               <SelectContent>
@@ -756,7 +756,7 @@ const LogisticsClient: React.FC = () => {
                 setModeFilter(v as "all" | LogisticsTransportMode)
               }
             >
-              <SelectTrigger className="h-9.5 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-700 w-full sm:w-[180px]">
+              <SelectTrigger className="h-8.5 sm:h-9.5 rounded-lg border-slate-200 bg-white text-xs font-medium text-slate-700 w-full sm:w-[180px]">
                 <SelectValue placeholder="Vận chuyển" />
               </SelectTrigger>
               <SelectContent>

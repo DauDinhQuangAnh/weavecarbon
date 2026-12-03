@@ -595,45 +595,47 @@ export default function EvidencePage() {
   const statNeedsReview = rows.filter((r) => r.status === 'needs_review' || r.status === 'extract_failed').length;
 
   return (
-    <div className="flex-1 p-4 md:p-6 space-y-6">
+    <div className="flex-1 p-2.5 sm:p-4 md:p-6 space-y-4 sm:space-y-6">
       {/* Header section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-emerald-700 border border-emerald-200">
               <FileText className="h-3.5 w-3.5" />
               Evidence Vault &amp; Audit Trail
             </span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 mt-1 flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-1 flex items-center gap-2">
             Quản lý &amp; Tải chứng từ
           </h1>
-          <p className="text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl leading-relaxed">
             Tải hóa đơn, BOM, vận đơn hoặc chứng từ nhà cung ứng để hệ thống đọc dữ liệu, kiểm tra tính nhất quán và tự động lưu vết minh bạch vào Audit Trail.
           </p>
         </div>
         {!isViewer ? (
-          <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
             <Button
               type="button"
+              size="sm"
               onClick={() => {
                 setUploadMode('manual');
                 setUploadOpen(true);
               }}
               variant="outline"
-              className="border-slate-300 text-slate-700 hover:bg-slate-50 shadow-sm font-medium"
+              className="h-8 sm:h-9 text-xs sm:text-sm border-slate-300 text-slate-700 hover:bg-slate-50 shadow-sm font-medium"
             >
-              <PenLine className="h-4 w-4 mr-1.5 text-slate-600" /> Nhập thủ công
+              <PenLine className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 text-slate-600" /> Nhập thủ công
             </Button>
             <Button
               type="button"
+              size="sm"
               onClick={() => {
                 setUploadMode('ai_import');
                 setUploadOpen(true);
               }}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-semibold"
+              className="h-8 sm:h-9 text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-semibold"
             >
-              <Sparkles className="h-4 w-4 mr-1.5 text-emerald-100" /> Quét bằng AI (Tự nhận diện)
+              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1.5 text-emerald-100" /> Quét bằng AI (Tự nhận diện)
             </Button>
           </div>
         ) : (
@@ -644,26 +646,26 @@ export default function EvidencePage() {
       </div>
 
       {/* 4 Metric Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Tổng chứng từ</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900">{statTotal}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Tài liệu đã lưu</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
+          <p className="text-[11px] sm:text-xs font-medium text-slate-500 uppercase tracking-wider">Tổng chứng từ</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-slate-900">{statTotal}</p>
+          <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">Tài liệu đã lưu</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Xác minh cao</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-700">{statVerified}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Level 4 - 5 hoặc đã khóa</p>
+        <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
+          <p className="text-[11px] sm:text-xs font-medium text-slate-500 uppercase tracking-wider">Xác minh cao</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-emerald-700">{statVerified}</p>
+          <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">Level 4 - 5 hoặc đã khóa</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">AI trích xuất</p>
-          <p className="mt-1 text-2xl font-bold text-sky-700">{statOcr}</p>
-          <p className="text-xs text-slate-500 mt-0.5">RAG &amp; OCR thành công</p>
+        <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
+          <p className="text-[11px] sm:text-xs font-medium text-slate-500 uppercase tracking-wider">AI trích xuất</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-sky-700">{statOcr}</p>
+          <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">RAG &amp; OCR thành công</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Cần đối chiếu</p>
-          <p className="mt-1 text-2xl font-bold text-amber-700">{statNeedsReview}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Chờ người dùng duyệt</p>
+        <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
+          <p className="text-[11px] sm:text-xs font-medium text-slate-500 uppercase tracking-wider">Cần đối chiếu</p>
+          <p className="mt-1 text-xl sm:text-2xl font-bold text-amber-700">{statNeedsReview}</p>
+          <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">Chờ người dùng duyệt</p>
         </div>
       </div>
 
@@ -694,7 +696,80 @@ export default function EvidencePage() {
             </div>
           ) : (
             <>
-            <div className="overflow-x-auto">
+            {/* Mobile Compact Card List (zero horizontal scroll on < md) */}
+            <div className="divide-y divide-slate-200 md:hidden">
+              {rows.map((r) => (
+                <div
+                  key={`mobile-${r.id}`}
+                  className={`space-y-2 p-3 ${r.id === highlightId ? 'bg-sky-50' : 'bg-white'}`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="break-all text-xs font-semibold text-slate-900">
+                        {r.fileName || r.documentName}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-500">
+                        {DOC_TYPES.find((d) => d.value === r.kind)?.label ?? r.kind}
+                      </p>
+                    </div>
+                    <Badge variant="outline" className="shrink-0 text-[10px]">
+                      {STATUS_LABEL[r.status] ?? r.status}
+                    </Badge>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <EvidenceLevelBadge level={r.verificationLevel} />
+                    <EvidenceTrustBadge score={resolveEvidenceTrustScore(r)} />
+                    {r.status === 'ocr_parsed' || r.status === 'logic_checked' || r.status === 'source_matched' || r.status === 'cross_checked' || r.status === 'verified' || r.status === 'locked' ? (
+                      <Badge variant="outline" className="text-[10px] text-blue-600 border-blue-200 gap-1">
+                        <BrainCircuit className="h-3 w-3" /> RAG
+                      </Badge>
+                    ) : null}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <span className="text-[11px] text-slate-500">
+                      {r.createdAt ? new Date(r.createdAt).toLocaleDateString('vi-VN') : '—'}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 px-2.5 text-xs"
+                        onClick={() => openReview(r)}
+                      >
+                        Xem
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 px-2 text-xs text-slate-600"
+                        disabled={downloadingId === r.id}
+                        onClick={() => handleDownloadDoc(r)}
+                        title="Tải file gốc về máy"
+                      >
+                        {downloadingId === r.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Download className="h-3.5 w-3.5" />
+                        )}
+                      </Button>
+                      {!isViewer && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 text-red-500 hover:text-red-600 hover:bg-red-50"
+                          onClick={() => handleDeleteDoc(r)}
+                          title="Xóa chứng từ"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {/* Desktop Table (unchanged) */}
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-sm">
                 <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
                   <tr>
@@ -1618,7 +1693,7 @@ export default function EvidencePage() {
 
       {/* Review Modal */}
       <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
-        <DialogContent className="max-h-[92vh] max-w-6xl overflow-y-auto">
+        <DialogContent className="max-h-[90dvh] w-[calc(100vw-1rem)] max-w-[100vw] overflow-y-auto rounded-xl p-4 sm:max-w-6xl sm:p-6">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-emerald-600" />
@@ -1649,7 +1724,48 @@ export default function EvidencePage() {
                     </AlertDescription>
                   </Alert>
                 )}
-              <div className="overflow-x-auto border rounded-md">
+              {/* Mobile Review Field Cards (zero horizontal scroll on < md) */}
+              <div className="space-y-2 md:hidden">
+                {reviewFields.length === 0 ? (
+                  <div className="rounded-md border p-3 text-center text-xs text-slate-500">
+                    {reviewDoc.status === 'extract_failed' && reviewDoc.extractionError
+                      ? reviewDoc.extractionError
+                      : 'AI chưa trích xuất được trường nào.'}
+                  </div>
+                ) : (
+                  reviewFields.map((f, i) => (
+                    <div key={`m-${f.id}`} className="rounded-lg border border-slate-200 bg-white p-2.5 text-xs space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-slate-800">{f.label || f.id}</span>
+                        <span className="font-mono text-[11px] text-slate-500">
+                          {f.confidence != null ? `${Math.round(Number(f.confidence) * 100)}%` : '—'}
+                        </span>
+                      </div>
+                      <p className="break-words text-[11px] text-slate-600">
+                        AI: {formatReviewFieldValue(f.ai_value) || '—'}
+                      </p>
+                      {f.user_entered_value && (
+                        <p className="text-[10px] text-sky-800">Bạn đã nhập: {formatReviewFieldValue(f.user_entered_value)}</p>
+                      )}
+                      {f.warning && (
+                        <p className="text-[10px] text-amber-800">⚠ {f.warning}</p>
+                      )}
+                      <Input
+                        className="h-8 text-xs"
+                        value={formatReviewFieldValue(f.confirmed_value ?? f.ai_value ?? '')}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setReviewFields((arr) =>
+                            arr.map((x, j) => (j === i ? { ...x, confirmed_value: v } : x))
+                          );
+                        }}
+                      />
+                    </div>
+                  ))
+                )}
+              </div>
+              {/* Desktop Review Table */}
+              <div className="hidden overflow-x-auto border rounded-md md:block">
                 <table className="w-full text-xs">
                   <thead className="bg-slate-50">
                     <tr>

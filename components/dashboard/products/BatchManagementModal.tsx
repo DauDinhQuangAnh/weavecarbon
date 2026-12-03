@@ -620,7 +620,7 @@ const BatchManagementModal: React.FC<BatchManagementModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="flex h-dvh w-screen max-w-[100vw] flex-col overflow-hidden rounded-none p-3 sm:p-4 md:max-h-[92vh] md:w-[96vw] md:max-w-4xl md:rounded-lg md:p-6">
+      <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-1rem)] max-w-[100vw] flex-col overflow-hidden rounded-xl p-3.5 sm:p-4 md:max-h-[92vh] md:w-[96vw] md:max-w-4xl md:rounded-lg md:p-6">
         <DialogHeader className="space-y-1 pb-1">
           <DialogTitle className="flex items-center gap-2">
             <Layers className="w-5 h-5" />

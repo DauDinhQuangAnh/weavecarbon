@@ -867,7 +867,7 @@ const SystemSettings: React.FC = () => {
             <Button
               size="sm"
               variant="outline"
-              className="border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
+              className="w-fit self-start md:self-auto border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
               onClick={() => setEditMode(true)}>
 
                 {t("edit")}

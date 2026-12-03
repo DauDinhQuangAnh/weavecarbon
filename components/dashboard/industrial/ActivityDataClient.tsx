@@ -16,6 +16,7 @@ import { useAppRoutes } from "@/lib/demo/routes";
 import { industrialCoreApi } from "@/lib/industrialCoreApi";
 import { listEvidenceV2 } from "@/lib/weave-v2/evidenceV2Api";
 import { usePermissions } from "@/hooks/usePermissions";
+import { useIsMobile } from "@/hooks/useIsMobile";
 import { useIndustrialWorkspaceQuery } from "@/hooks/useIndustrialWorkspaceQuery";
 import { workspaceCanWrite, csvText } from "@/lib/dashboard/industrialWorkspace";
 import { analyzeActivityAnomalies, type ActivityAnomalyResult } from "@/lib/ai/carbonDataAiService";
@@ -75,6 +76,7 @@ const DQL_REQUIRES_EVIDENCE = new Set(["L3", "L4", "L5"]);
 export default function ActivityDataClient({ demo = false }: { demo?: boolean }) {
   const routes = useAppRoutes();
   const permissions = usePermissions();
+  const isMobile = useIsMobile();
   const canWrite = demo || workspaceCanWrite(permissions, demo);
 
   const [search, setSearch] = useState("");
@@ -597,88 +599,141 @@ export default function ActivityDataClient({ demo = false }: { demo?: boolean })
         </Card>
       ) : (
         <div className="space-y-3">
-          <div className="overflow-x-auto rounded-xl border border-border bg-card">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-muted/40 text-muted-foreground uppercase text-[10px] tracking-wider border-b border-border">
-                <tr>
-                  <th className="p-3">Mã hoạt động</th>
-                  <th className="p-3">Loại phát thải</th>
-                  <th className="p-3">Sản lượng</th>
-                  <th className="p-3">Chu kỳ ghi nhận</th>
-                  <th className="p-3">Nguồn gốc</th>
-                  <th className="p-3">Chất lượng (DQL)</th>
-                  <th className="p-3 text-right">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {filteredActivities.map((act) => {
-                  const isSpike = anomalyResult?.outliers.some((o) => o.activityId === act.id);
-                  const tier = normalizeDataQualityTier(act.dataQualityLevel);
-                  const dqlDef = DATA_QUALITY_LADDER[tier];
-                  return (
-                    <tr
-                      key={act.id}
-                      className={`hover:bg-muted/30 transition-colors ${isSpike ? "bg-amber-50/30" : ""}`}
-                    >
-                      <td className="p-3 font-medium">
-                        <div className="flex items-center gap-1.5">
-                          {isSpike && <AlertTriangle className="h-3.5 w-3.5 text-amber-600 flex-shrink-0" />}
-                          <span className="text-foreground">{act.activityReference}</span>
+          {isMobile ? (
+            /* Mobile Compact Card List (zero horizontal scroll on < md) */
+            <div className="space-y-2">
+              {filteredActivities.map((act) => {
+                const isSpike = anomalyResult?.outliers.some((o) => o.activityId === act.id);
+                const tier = normalizeDataQualityTier(act.dataQualityLevel);
+                const dqlDef = DATA_QUALITY_LADDER[tier];
+                return (
+                  <div
+                    key={act.id}
+                    className={`rounded-xl border border-border bg-card p-3 text-xs space-y-1.5 ${isSpike ? "bg-amber-50/40" : ""}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 font-semibold text-foreground">
+                          {isSpike && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />}
+                          <span className="truncate">{act.activityReference}</span>
                         </div>
                         {act.facilityName && (
-                          <span className="text-[10px] text-muted-foreground block">{act.facilityName}</span>
+                          <p className="truncate text-[11px] text-muted-foreground">{act.facilityName}</p>
                         )}
-                      </td>
-                      <td className="p-3">
-                        <Badge variant="outline" className="text-[10px] uppercase font-normal">
-                          {act.activityType}
-                        </Badge>
-                      </td>
-                      <td className="p-3 font-semibold text-foreground">
+                      </div>
+                      <Badge variant="outline" className="shrink-0 text-[10px] uppercase font-normal">
+                        {act.activityType}
+                      </Badge>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                      <span className="font-semibold text-foreground tabular-nums">
                         {Number(act.quantity).toLocaleString("vi-VN")} {act.canonicalUnit}
-                      </td>
-                      <td className="p-3 text-muted-foreground whitespace-nowrap">
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">
                         {String(act.periodStart || "").slice(0, 10)} → {String(act.periodEnd || "").slice(0, 10)}
-                      </td>
-                      <td className="p-3">
-                        <span className="text-[11px] capitalize text-muted-foreground">
-                          {act.sourceKind}
-                        </span>
-                      </td>
-                      <td className="p-3">
-                        <div className="space-y-0.5">
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] border ${dqlDef.badgeClass}`}
-                            title={dqlDef.descriptionVi}
-                          >
-                            <span>{tier}</span>
-                            <span className="hidden sm:inline font-normal text-[9px] opacity-85">
-                              · {dqlDef.labelVi.replace(`${tier} `, "")}
-                            </span>
-                          </span>
-                          <div
-                            className="text-[10px] text-muted-foreground truncate max-w-[170px]"
-                            title={dqlDef.nextActionVi}
-                          >
-                            💡 {dqlDef.nextActionVi}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2">
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] border ${dqlDef.badgeClass}`}>
+                        {tier}
+                      </span>
+                      <Link
+                        prefetch={false}
+                        href={routes.toAppPath("/evidence-graph")}
+                        className="text-primary hover:underline text-[11px] font-medium"
+                      >
+                        Xem phả hệ →
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            /* Desktop Table */
+            <div className="overflow-x-auto rounded-xl border border-border bg-card">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-muted/40 text-muted-foreground uppercase text-[10px] tracking-wider border-b border-border">
+                  <tr>
+                    <th className="p-3">Mã hoạt động</th>
+                    <th className="p-3">Loại phát thải</th>
+                    <th className="p-3">Sản lượng</th>
+                    <th className="p-3">Chu kỳ ghi nhận</th>
+                    <th className="p-3">Nguồn gốc</th>
+                    <th className="p-3">Chất lượng (DQL)</th>
+                    <th className="p-3 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {filteredActivities.map((act) => {
+                    const isSpike = anomalyResult?.outliers.some((o) => o.activityId === act.id);
+                    const tier = normalizeDataQualityTier(act.dataQualityLevel);
+                    const dqlDef = DATA_QUALITY_LADDER[tier];
+                    return (
+                      <tr
+                        key={act.id}
+                        className={`hover:bg-muted/30 transition-colors ${isSpike ? "bg-amber-50/30" : ""}`}
+                      >
+                        <td className="p-3 font-medium">
+                          <div className="flex items-center gap-1.5">
+                            {isSpike && <AlertTriangle className="h-3.5 w-3.5 text-amber-600 flex-shrink-0" />}
+                            <span className="text-foreground">{act.activityReference}</span>
                           </div>
-                        </div>
-                      </td>
-                      <td className="p-3 text-right whitespace-nowrap">
-                        <Link
-                          prefetch={false}
-                          href={routes.toAppPath("/evidence-graph")}
-                          className="text-primary hover:underline text-xs font-medium"
-                        >
-                          Xem phả hệ bằng chứng →
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                          {act.facilityName && (
+                            <span className="text-[10px] text-muted-foreground block">{act.facilityName}</span>
+                          )}
+                        </td>
+                        <td className="p-3">
+                          <Badge variant="outline" className="text-[10px] uppercase font-normal">
+                            {act.activityType}
+                          </Badge>
+                        </td>
+                        <td className="p-3 font-semibold text-foreground">
+                          {Number(act.quantity).toLocaleString("vi-VN")} {act.canonicalUnit}
+                        </td>
+                        <td className="p-3 text-muted-foreground whitespace-nowrap">
+                          {String(act.periodStart || "").slice(0, 10)} → {String(act.periodEnd || "").slice(0, 10)}
+                        </td>
+                        <td className="p-3">
+                          <span className="text-[11px] capitalize text-muted-foreground">
+                            {act.sourceKind}
+                          </span>
+                        </td>
+                        <td className="p-3">
+                          <div className="space-y-0.5">
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] border ${dqlDef.badgeClass}`}
+                              title={dqlDef.descriptionVi}
+                            >
+                              <span>{tier}</span>
+                              <span className="hidden sm:inline font-normal text-[9px] opacity-85">
+                                · {dqlDef.labelVi.replace(`${tier} `, "")}
+                              </span>
+                            </span>
+                            <div
+                              className="text-[10px] text-muted-foreground truncate max-w-[170px]"
+                              title={dqlDef.nextActionVi}
+                            >
+                              💡 {dqlDef.nextActionVi}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="p-3 text-right whitespace-nowrap">
+                          <Link
+                            prefetch={false}
+                            href={routes.toAppPath("/evidence-graph")}
+                            className="text-primary hover:underline text-xs font-medium"
+                          >
+                            Xem phả hệ bằng chứng →
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
           <div className="text-right text-xs text-muted-foreground">
             Hiển thị {filteredActivities.length} / {activities.length} bản ghi
           </div>

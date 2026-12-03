@@ -86,13 +86,13 @@ export default function DashboardSidebarShell({
     };
 
     window.addEventListener("sidebarNavigate", handleCloseOnNavigation);
-    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown, true);
 
     return () => {
       window.removeEventListener("toggleSidebar", handleToggle);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("sidebarNavigate", handleCloseOnNavigation);
-      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown, true);
     };
   }, []);
 

@@ -21,7 +21,7 @@ interface SettingsTabsNavProps {
 }
 
 const baseTabClassName =
-  "group flex min-h-[52px] h-auto flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-center text-[11px] font-semibold leading-none transition-all sm:min-h-[44px] sm:flex-row sm:justify-center sm:gap-2.5 sm:rounded-lg sm:px-3 sm:py-2.5 sm:text-sm sm:leading-tight sm:shadow-sm sm:hover:-translate-y-0.5 sm:hover:shadow-md";
+  "group flex min-h-[36px] h-auto flex-row items-center justify-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-center text-xs font-semibold leading-tight transition-all sm:min-h-[44px] sm:gap-2.5 sm:px-3 sm:py-2.5 sm:text-sm sm:shadow-sm sm:hover:-translate-y-0.5 sm:hover:shadow-md";
 
 const MOBILE_TAB_TONES: Record<
   SettingsTabId,
@@ -117,16 +117,16 @@ const SettingsTabsNav: React.FC<SettingsTabsNavProps> = ({
     <div className="w-full">
       <div
         className={cn(
-          "grid h-auto w-full gap-1 overflow-visible rounded-2xl border border-slate-200 bg-slate-50/80 p-1 sm:gap-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0",
+          "flex h-auto w-full flex-wrap gap-1.5 overflow-visible rounded-xl border border-slate-200 bg-slate-50/80 p-1.5 sm:grid sm:gap-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0",
           items.length === 1
-            ? "grid-cols-1"
+            ? "sm:grid-cols-1"
             : items.length === 2
-              ? "grid-cols-2"
+              ? "sm:grid-cols-2"
               : items.length === 3
-                ? "grid-cols-3"
+                ? "sm:grid-cols-3"
                 : items.length === 4
-                  ? "grid-cols-4"
-                  : "grid-cols-5"
+                  ? "sm:grid-cols-4"
+                  : "sm:grid-cols-5"
         )}
       >
         {items.map((item) => {

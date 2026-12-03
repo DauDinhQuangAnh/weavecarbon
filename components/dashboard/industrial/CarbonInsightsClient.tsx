@@ -493,14 +493,14 @@ export default function CarbonInsightsClient({
       ) : (
         <>
           {/* Controls Bar */}
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <label className="min-w-0 flex-1 text-sm font-medium">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-3">
+            <label className="min-w-0 flex-1 text-xs font-medium sm:text-sm">
               Inventory và kỳ báo cáo
               <select
                 aria-label="Chọn inventory"
                 value={inventory.id}
                 onChange={(event) => setSelectedId(event.target.value)}
-                className="mt-2 block w-full rounded-lg border border-input bg-background p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="mt-1.5 block w-full rounded-lg border border-input bg-background px-2.5 py-2 text-xs sm:mt-2 sm:p-3 sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
               >
                 {inventories.map((row) => (
                   <option key={row.id} value={row.id}>
@@ -509,15 +509,15 @@ export default function CarbonInsightsClient({
                 ))}
               </select>
             </label>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" onClick={download}>
-                <Download className="mr-2 h-4 w-4" />
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="outline" size="sm" className="h-8 text-xs sm:h-9 sm:text-sm" onClick={download}>
+                <Download className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
                 Xuất CSV
               </Button>
               {mode === "emissions" && (
-                <Button variant="secondary" asChild>
+                <Button variant="secondary" size="sm" className="h-8 text-xs sm:h-9 sm:text-sm" asChild>
                   <Link href={routes.toAppPath("/reports")}>
-                    <FileCheck2 className="mr-2 h-4 w-4" />
+                    <FileCheck2 className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
                     Quản lý báo cáo
                   </Link>
                 </Button>
@@ -1174,8 +1174,51 @@ export default function CarbonInsightsClient({
                   </div>
                 </div>
 
-                {/* Table */}
-                <div className="mt-4 overflow-x-auto rounded-lg border border-border">
+                {/* Mobile Card List (zero horizontal scroll on < md) */}
+                <div className="mt-3 space-y-2 md:hidden">
+                  {activityRows.length === 0 ? (
+                    <div className="rounded-lg border border-border px-4 py-6 text-center text-xs text-muted-foreground">
+                      Không tìm thấy nguồn phát thải nào khớp với bộ lọc hiện tại.
+                    </div>
+                  ) : (
+                    activityRows.map((row, idx) => {
+                      const kg = typeof row.calculatedCo2eKg === "number" ? row.calculatedCo2eKg : 0;
+                      const share = totalQuantifiedKg > 0 ? (kg / totalQuantifiedKg) * 100 : 0;
+                      const scope = String(row.scope || "");
+                      return (
+                        <div
+                          key={`m-${row.facilityReference}:${row.category}:${idx}`}
+                          className="rounded-lg border border-border bg-background/60 p-3 text-xs space-y-1.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-medium ${
+                                scope === "scope1"
+                                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300"
+                                  : scope === "scope2"
+                                  ? "bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300"
+                                  : "bg-purple-100 text-purple-800 dark:bg-purple-950/70 dark:text-purple-300"
+                              }`}
+                            >
+                              {scope === "scope1" ? "Scope 1" : scope === "scope2" ? "Scope 2" : "Scope 3"}
+                            </span>
+                            <span className="font-semibold text-foreground tabular-nums">
+                              {(kg / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 3 })} tCO₂e ({share.toFixed(1)}%)
+                            </span>
+                          </div>
+                          <p className="font-medium text-foreground">{String(row.facilityReference || "—")}</p>
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                            <span className="truncate">{String(row.category || "Chưa phân loại")}</span>
+                            <span className="shrink-0 font-mono">{kg.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} kg</span>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="mt-4 hidden overflow-x-auto rounded-lg border border-border md:block">
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-border bg-muted/40 text-muted-foreground">
                       <tr>
@@ -1338,47 +1381,47 @@ export default function CarbonInsightsClient({
               </div>
 
               {/* Sub-navigation tabs for Hotspot Analysis */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-2">
-                <div className="flex flex-wrap gap-2">
+              <div className="flex flex-col gap-2 border-b border-border pb-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+                <div className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:gap-2">
                   <Button
                     type="button"
                     variant={hotspotActiveTab === "pareto" ? "default" : "outline"}
                     size="sm"
                     onClick={() => setHotspotActiveTab("pareto")}
-                    className="h-8 text-xs font-medium"
+                    className="h-8 justify-start px-2 text-[11px] font-medium sm:justify-center sm:px-3 sm:text-xs"
                   >
-                    <BarChart3 className="mr-1.5 h-3.5 w-3.5" />
-                    Phân bố Pareto 80/20
+                    <BarChart3 className="mr-1 h-3.5 w-3.5 shrink-0 sm:mr-1.5" />
+                    <span className="truncate">Pareto 80/20</span>
                   </Button>
                   <Button
                     type="button"
                     variant={hotspotActiveTab === "macc" ? "default" : "outline"}
                     size="sm"
                     onClick={() => setHotspotActiveTab("macc")}
-                    className="h-8 text-xs font-medium"
+                    className="h-8 justify-start px-2 text-[11px] font-medium sm:justify-center sm:px-3 sm:text-xs"
                   >
-                    <Sparkles className="mr-1.5 h-3.5 w-3.5 text-amber-500" />
-                    Mô phỏng MACC (theo mẫu)
+                    <Sparkles className="mr-1 h-3.5 w-3.5 shrink-0 text-amber-500 sm:mr-1.5" />
+                    <span className="truncate">Mô phỏng MACC</span>
                   </Button>
                   <Button
                     type="button"
                     variant={hotspotActiveTab === "stress" ? "default" : "outline"}
                     size="sm"
                     onClick={() => setHotspotActiveTab("stress")}
-                    className="h-8 text-xs font-medium"
+                    className="h-8 justify-start px-2 text-[11px] font-medium sm:justify-center sm:px-3 sm:text-xs"
                   >
-                    <Scale className="mr-1.5 h-3.5 w-3.5" />
-                    Mô phỏng giá carbon
+                    <Scale className="mr-1 h-3.5 w-3.5 shrink-0 sm:mr-1.5" />
+                    <span className="truncate">Giá carbon</span>
                   </Button>
                   <Button
                     type="button"
                     variant={hotspotActiveTab === "bat" ? "default" : "outline"}
                     size="sm"
                     onClick={() => setHotspotActiveTab("bat")}
-                    className="h-8 text-xs font-medium"
+                    className="h-8 justify-start px-2 text-[11px] font-medium sm:justify-center sm:px-3 sm:text-xs"
                   >
-                    <Target className="mr-1.5 h-3.5 w-3.5" />
-                    Đối sánh Công nghệ BAT
+                    <Target className="mr-1 h-3.5 w-3.5 shrink-0 sm:mr-1.5" />
+                    <span className="truncate">Công nghệ BAT</span>
                   </Button>
                 </div>
 
