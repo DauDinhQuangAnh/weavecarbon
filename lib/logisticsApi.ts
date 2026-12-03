@@ -400,7 +400,7 @@ value: unknown)
   };
 };
 
-const normalizeShipmentDetail = (value: unknown): LogisticsShipmentDetail | null => {
+export const normalizeShipmentDetail = (value: unknown): LogisticsShipmentDetail | null => {
   const summary = normalizeShipmentSummary(value);
   if (!summary || !isObject(value)) return null;
 
@@ -738,9 +738,9 @@ emissionFactor: number) =>
   return 0;
 };
 
-const locationLabel = (location: LogisticsLocation) => {
-  const city = location.city.trim();
-  const country = location.country.trim();
+const locationLabel = (location: LogisticsLocation | null | undefined) => {
+  const city = asString(location?.city).trim();
+  const country = asString(location?.country).trim();
   if (city && country) return `${city}, ${country}`;
   if (city) return city;
   if (country) return country;
@@ -945,7 +945,7 @@ const sanitizeTransitPlaceholder = (
   label: string | null,
   replacement: string) => {
   if (!label) return null;
-  const trimmed = label.trim();
+  const trimmed = asString(label).trim();
   if (TRANSIT_LABEL_PATTERN.test(trimmed)) {
     return replacement;
   }
@@ -1013,8 +1013,8 @@ origin: LogisticsLocation,
 destination: LogisticsLocation)
 : TransportLeg["type"] => {
   const sameCountry =
-  origin.country.trim().toLowerCase() === destination.country.trim().toLowerCase() &&
-  origin.country.trim().length > 0;
+  asString(origin?.country).trim().toLowerCase() === asString(destination?.country).trim().toLowerCase() &&
+  asString(origin?.country).trim().length > 0;
   return sameCountry ? "domestic" : "international";
 };
 

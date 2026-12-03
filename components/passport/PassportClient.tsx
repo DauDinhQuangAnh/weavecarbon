@@ -55,6 +55,7 @@ import {
   fetchAllLogisticsShipments,
   fetchLogisticsShipmentById,
   isValidUuid,
+  normalizeShipmentDetail,
   toTransportLegs,
   type LogisticsShipmentDetail } from
 "@/lib/logisticsApi";
@@ -828,7 +829,7 @@ const PassportClient: React.FC = () => {
           await loadDemoPassportPayload(normalizedProductId, normalizedShipmentId, snapshotParam) :
           await fetchPublicPassportPayload(normalizedProductId, normalizedShipmentId || undefined);
           apiProduct = (publicPayload.product as ProductRecord | null) || null;
-          apiShipment = (publicPayload.shipment as LogisticsShipmentDetail | null) || null;
+          apiShipment = publicPayload.shipment ? normalizeShipmentDetail(publicPayload.shipment) : null;
           resolvedPublicClaims = publicPayload.environmentalClaims || [];
         } catch {
           apiProduct = null;
@@ -891,6 +892,7 @@ const PassportClient: React.FC = () => {
         }
       }
 
+      try {
       if (apiProduct) {
         foundProduct = convertProductRecordToProductData(apiProduct);
         foundTransport = generateTransportFromProductRecord(apiProduct);
@@ -922,6 +924,10 @@ const PassportClient: React.FC = () => {
             resolvedTransportDataSource = "api";
           }
         }
+      }
+
+      } catch (passportError) {
+        console.error("[passport] Failed to normalize public passport payload:", passportError);
       }
 
       const hasApiResolvedData = Boolean(apiProduct || apiShipment || publicLookupAttempted);
