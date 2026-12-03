@@ -27,7 +27,6 @@ import { Badge } from '@/components/ui/badge';
 import {
   BrainCircuit,
   CheckCircle2,
-  AlertTriangle,
   FileText,
   Loader2,
   Trash2,
