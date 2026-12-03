@@ -586,8 +586,8 @@ const LOCATION_COORDINATES: Record<string, {lat: number;lng: number;}> = {
   singapore: { lat: 1.3521, lng: 103.8198 }
 };
 
-const normalizeLocationKey = (value: string) =>
-value.
+const normalizeLocationKey = (value: string | null | undefined) =>
+String(value ?? "").
 normalize("NFD").
 replace(/[\u0300-\u036f]/g, "").
 toLowerCase().

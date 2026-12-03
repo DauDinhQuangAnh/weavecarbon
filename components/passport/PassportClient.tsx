@@ -121,8 +121,8 @@ const isDomesticMarket = (market: string | null | undefined) => {
   return normalized === "vietnam" || normalized === "vn" || normalized === "domestic";
 };
 
-const normalizeLookupValue = (value: string) =>
-value.
+const normalizeLookupValue = (value: string | null | undefined) =>
+String(value ?? "").
 normalize("NFD").
 replace(/[\u0300-\u036f]/g, "").
 toLowerCase().
