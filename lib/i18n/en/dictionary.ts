@@ -654,7 +654,7 @@ export const EN_DICTIONARY: Record<string, string> = {
 "Quản lý gói đăng ký và thanh toán": "Manage subscription and billing",
 "Quản lý hộ chiếu sản phẩm số": "Manage digital product passports",
 "Quản lý runtime cho trợ lý AI": "Runtime management for the AI assistant",
-"Report Scope Engine · tổng hợp theo đúng phạm vi đối tượng và kỳ": "Report Scope Engine · aggregated by the exact entity scope and period",
+"Báo cáo AI · số liệu XLSX và đánh giá PDF": "AI reports · XLSX figures and PDF assessment",
 "Review bằng chứng và chuẩn bị cho bên xác minh": "Review evidence and prepare for the verifier",
 "Rủi ro khí hậu": "Climate risk",
 "Sáng kiến giảm phát thải, kịch bản và hạn ngạch": "Mitigation initiatives, scenarios and allowances",

@@ -110,7 +110,7 @@ const DASHBOARD_ROUTE_TITLES: Record<string, { title: string; subtitle?: string 
   "/reports/registry": { title: "Báo cáo", subtitle: "Trung tâm báo cáo pháp lý & thị trường" },
   "/report-builder": {
     title: "Báo cáo",
-    subtitle: "Report Scope Engine · tổng hợp theo đúng phạm vi đối tượng và kỳ",
+    subtitle: "Báo cáo AI · số liệu XLSX và đánh giá PDF",
   },
   "/demo-lab": {
     title: "Phòng demo theo ngành",
