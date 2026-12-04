@@ -83,7 +83,7 @@ const UserTypeDialog = ({ open, onOpenChange }: UserTypeDialogProps) => {
         return;
       }
 
-      navigateTo("demo-b2c", "/b2c");
+      navigateTo("demo-b2c", "/demo/b2c");
     } finally {
       setDemoLoading(null);
     }

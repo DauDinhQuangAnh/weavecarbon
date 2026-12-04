@@ -86,7 +86,9 @@ import {
   getDemoB2CImageAnalysis,
   getDemoB2CMaterialRewards,
   getDemoB2CRewardTransactions,
+  redeemDemoB2CCoupon,
 } from "@/lib/demo/domain/b2c";
+import { handleB2BDemoV2Endpoint } from "@/lib/demo/v2DemoHandlers";
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -1171,7 +1173,14 @@ export const createDemoApiRequestAdapter = (): ApiRequestAdapter => {
       }
 
       if (method === "POST" && /^\/evidence\/[^/]+\/confirm$/.test(pathname)) {
-        return { handled: true, value: { success: true } };
+        const v2Handled = await handleB2BDemoV2Endpoint({
+          method,
+          pathname,
+          body,
+          getDemoDataset,
+          mutateDemoResult,
+        });
+        if (v2Handled) return v2Handled;
       }
 
       if (method === "POST" && /^\/evidence\/[^/]+\/verify$/.test(pathname)) {
@@ -1418,6 +1427,17 @@ export const createDemoApiRequestAdapter = (): ApiRequestAdapter => {
         return { handled: true, value: { status: "demo", plan: "standard", message: "Demo session — payment not required." } };
       }
 
+      const v2Handled = await handleB2BDemoV2Endpoint({
+        method,
+        pathname,
+        body,
+        getDemoDataset,
+        mutateDemoResult,
+      });
+      if (v2Handled) {
+        return v2Handled;
+      }
+
     } catch (error) {
       if (error instanceof ApiError) {
         return { handled: true, error };
@@ -1458,6 +1478,21 @@ export const createDemoB2CApiRequestAdapter = (): ApiRequestAdapter => {
           pathname === "/account/profile")
       ) {
         return { handled: true, value: getDemoB2CAccount() };
+      }
+
+      if (method === "PUT" && pathname === "/account/profile") {
+        const payload = getBodyObject(body);
+        const current = getDemoB2CAccount();
+        return {
+          handled: true,
+          value: {
+            ...current,
+            profile: {
+              ...current.profile,
+              ...payload,
+            },
+          },
+        };
       }
 
       if (method === "GET" && pathname === "/company/check") {
@@ -1503,6 +1538,24 @@ export const createDemoB2CApiRequestAdapter = (): ApiRequestAdapter => {
       }
 
       // ── Coupons ──────────────────────────────────────────────────
+      if (method === "POST" && /^\/b2c\/coupons\/[^/]+\/redeem$/.test(pathname)) {
+        const match = ensurePathMatches(
+          pathname.match(/^\/b2c\/coupons\/([^/]+)\/redeem$/),
+          pathname
+        );
+        const redeemed = redeemDemoB2CCoupon(decodeURIComponent(match[1]));
+        if ("error" in redeemed) {
+          return {
+            handled: true,
+            error: new ApiError(redeemed.message || "Không thể đổi ưu đãi.", {
+              status: redeemed.error === "COUPON_NOT_FOUND" ? 404 : 400,
+              code: redeemed.error,
+            }),
+          };
+        }
+        return { handled: true, value: redeemed.result };
+      }
+
       if (method === "GET" && pathname.startsWith("/b2c/coupons")) {
         return {
           handled: true,

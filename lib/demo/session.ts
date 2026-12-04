@@ -10,6 +10,21 @@ import { ensureDemoDataset } from "@/lib/demo/storage";
 
 const isBrowser = () => typeof window !== "undefined";
 
+const getSessionStorage = (): Storage | null => {
+  if (!isBrowser()) return null;
+  try {
+    if (window.sessionStorage) return window.sessionStorage;
+  } catch {
+    // ignore
+  }
+  try {
+    if (window.localStorage) return window.localStorage;
+  } catch {
+    return null;
+  }
+  return null;
+};
+
 const validateSession = (session: unknown): DemoSession => {
   const parsed = DemoSessionSchema.safeParse(session);
   if (!parsed.success) {
@@ -30,9 +45,10 @@ export const createDemoSession = (): DemoSession => {
 };
 
 export const readDemoSession = (): DemoSession | null => {
-  if (!isBrowser()) return null;
+  const storage = getSessionStorage();
+  if (!storage) return null;
   try {
-    const raw = window.localStorage.getItem(DEMO_SESSION_STORAGE_KEY);
+    const raw = storage.getItem(DEMO_SESSION_STORAGE_KEY);
     if (!raw) return null;
     return validateSession(JSON.parse(raw));
   } catch {
@@ -41,15 +57,25 @@ export const readDemoSession = (): DemoSession | null => {
 };
 
 export const writeDemoSession = (session: DemoSession) => {
-  if (!isBrowser()) return session;
+  const storage = getSessionStorage();
+  if (!storage) return session;
   const normalized = validateSession(session);
-  window.localStorage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(normalized));
+  storage.setItem(DEMO_SESSION_STORAGE_KEY, JSON.stringify(normalized));
   return normalized;
 };
 
 export const clearDemoSession = () => {
   if (!isBrowser()) return;
-  window.localStorage.removeItem(DEMO_SESSION_STORAGE_KEY);
+  try {
+    window.sessionStorage?.removeItem(DEMO_SESSION_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+  try {
+    window.localStorage?.removeItem(DEMO_SESSION_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
 };
 
 export const ensureDemoSession = () => {

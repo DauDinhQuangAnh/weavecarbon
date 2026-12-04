@@ -12,6 +12,7 @@ import { Loader2 } from "lucide-react";
 import { createDemoApiRequestAdapter } from "@/lib/demo/apiAdapter";
 import { ensureDemoDataset, resetDemoDataset } from "@/lib/demo/storage";
 import { ensureDemoSession } from "@/lib/demo/session";
+import { demoCache } from "@/lib/dashboard/loadDemoData";
 import { setApiRequestAdapter } from "@/lib/apiClient";
 import { writeSubscriptionLockState } from "@/lib/subscriptionLockState";
 
@@ -71,6 +72,11 @@ const DemoProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => 
 
   const resetDemo = useCallback(async () => {
     resetDemoDataset();
+    try {
+      demoCache().clear();
+    } catch {
+      // ignore if industrial demo cache is not initialized yet
+    }
     ensureDemoSession();
     setDemoSubscriptionState();
     window.location.reload();

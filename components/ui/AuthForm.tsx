@@ -49,7 +49,7 @@ const parseAccountTypeMismatch = (message?: string | null) => {
 const AuthForm: React.FC = () => {
   const t = useTranslations("auth");
   const tUserType = useTranslations("userType");
-  const { signUp, signIn, signInWithGoogle, signInDemo, startLocalDemo, signOut, user, loading } =
+  const { signUp, signIn, signInWithGoogle, startLocalDemo, startLocalB2CDemo, signOut, user, loading } =
   useAuth();
   const authDisabled = AUTH_DISABLED;
   const router = useRouter();
@@ -448,7 +448,7 @@ const AuthForm: React.FC = () => {
   const handleB2CDemoLogin = async () => {
     setIsLoading(true);
     setDemoLoading("b2c");
-    const { error } = await signInDemo("b2c");
+    const { error } = await startLocalB2CDemo();
 
     if (error) {
       setIsLoading(false);
@@ -463,7 +463,7 @@ const AuthForm: React.FC = () => {
 
     setIsLoading(false);
     setDemoLoading(null);
-    router.push("/b2c");
+    router.push("/demo/b2c");
   };
 
   if (loading) {

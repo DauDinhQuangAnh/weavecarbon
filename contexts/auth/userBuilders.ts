@@ -71,7 +71,9 @@ export const loadDemoUser = (): User | null => {
 export const loadB2CDemoUser = (): User | null => {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(B2C_DEMO_SESSION_KEY);
+    const raw =
+      window.sessionStorage?.getItem(B2C_DEMO_SESSION_KEY) ||
+      window.localStorage?.getItem(B2C_DEMO_SESSION_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     if (parsed.user_type === "b2c" && parsed.is_demo === true) {

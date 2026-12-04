@@ -1,7 +1,7 @@
 'use client';
 
-import type { Dispatch, SetStateAction } from 'react';
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
+import { AlertTriangle, CheckCircle2, Eye, FileText, Loader2 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -32,6 +32,7 @@ interface EvidenceReviewModalProps {
   isViewer: boolean;
   onReupload: () => void;
   onConfirm: () => void;
+  onPreviewPdf?: (doc: EvDoc) => Promise<string | null>;
 }
 
 export function EvidenceReviewModal({
@@ -46,9 +47,37 @@ export function EvidenceReviewModal({
   isViewer,
   onReupload,
   onConfirm,
+  onPreviewPdf,
 }: EvidenceReviewModalProps) {
+  const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
+  const [loadingPdf, setLoadingPdf] = useState(false);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen && pdfPreviewUrl) {
+      URL.revokeObjectURL(pdfPreviewUrl);
+      setPdfPreviewUrl(null);
+    }
+    onOpenChange(nextOpen);
+  };
+
+  const handleTogglePdfPreview = async () => {
+    if (!reviewDoc || !onPreviewPdf) return;
+    if (pdfPreviewUrl) {
+      URL.revokeObjectURL(pdfPreviewUrl);
+      setPdfPreviewUrl(null);
+      return;
+    }
+    setLoadingPdf(true);
+    try {
+      const url = await onPreviewPdf(reviewDoc);
+      if (url) setPdfPreviewUrl(url);
+    } finally {
+      setLoadingPdf(false);
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-h-[90dvh] w-[calc(100vw-1rem)] max-w-[100vw] overflow-y-auto rounded-xl p-4 sm:max-w-6xl sm:p-6">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -62,13 +91,43 @@ export function EvidenceReviewModal({
         </DialogHeader>
         {reviewDoc && (
           <div className="space-y-3">
-            <div className="flex items-center gap-2 flex-wrap">
-              <EvidenceLevelBadge level={reviewDoc.verificationLevel} />
-              <EvidenceTrustBadge score={resolveEvidenceTrustScore(reviewDoc)} />
-              <Badge variant="outline">
-                {STATUS_LABEL[reviewDoc.status] ?? reviewDoc.status}
-              </Badge>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap">
+                <EvidenceLevelBadge level={reviewDoc.verificationLevel} />
+                <EvidenceTrustBadge score={resolveEvidenceTrustScore(reviewDoc)} />
+                <Badge variant="outline">
+                  {STATUS_LABEL[reviewDoc.status] ?? reviewDoc.status}
+                </Badge>
+              </div>
+              {onPreviewPdf && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void handleTogglePdfPreview()}
+                  disabled={loadingPdf}
+                  className="h-7 gap-1.5 text-xs"
+                >
+                  {loadingPdf ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : pdfPreviewUrl ? (
+                    <FileText className="h-3.5 w-3.5" />
+                  ) : (
+                    <Eye className="h-3.5 w-3.5" />
+                  )}
+                  {pdfPreviewUrl ? 'Ẩn bản xem trước PDF' : 'Xem tài liệu gốc (PDF)'}
+                </Button>
+              )}
             </div>
+            {pdfPreviewUrl && (
+              <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                <iframe
+                  title={reviewDoc.fileName || reviewDoc.documentName || 'PDF Preview'}
+                  src={pdfPreviewUrl}
+                  className="h-[420px] w-full sm:h-[520px]"
+                />
+              </div>
+            )}
             {Array.isArray(reviewDoc.warnings) &&
               reviewDoc.warnings.length > 0 && (
                 <Alert className="border-amber-200 bg-amber-50">

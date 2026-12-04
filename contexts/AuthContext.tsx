@@ -721,7 +721,9 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({
         is_demo: true,
         company_id: null,
       };
-      window.localStorage.setItem(B2C_DEMO_SESSION_KEY, JSON.stringify(mockUser));
+      const storage = window.sessionStorage || window.localStorage;
+      storage.setItem(B2C_DEMO_SESSION_KEY, JSON.stringify(mockUser));
+      window.localStorage?.removeItem(B2C_DEMO_SESSION_KEY);
       writeDemoLockState();
       applyRuntimeUser(mockUser);
       setAuthStatus("authenticated");
@@ -735,7 +737,8 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({
   };
 
   const exitDemoSession = async () => {
-    window.localStorage.removeItem(B2C_DEMO_SESSION_KEY);
+    window.sessionStorage?.removeItem(B2C_DEMO_SESSION_KEY);
+    window.localStorage?.removeItem(B2C_DEMO_SESSION_KEY);
     clearDemoSession();
     clearSubscriptionLockStateCache();
     setDemoUser(null);
@@ -744,7 +747,8 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({
   };
 
   const signOut = async () => {
-    window.localStorage.removeItem(B2C_DEMO_SESSION_KEY);
+    window.sessionStorage?.removeItem(B2C_DEMO_SESSION_KEY);
+    window.localStorage?.removeItem(B2C_DEMO_SESSION_KEY);
 
     if (isDemoRuntime) {
       await exitDemoSession();

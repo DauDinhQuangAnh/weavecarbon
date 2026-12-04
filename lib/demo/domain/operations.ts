@@ -102,15 +102,48 @@ export const getDemoSuppliers = (dataset: DemoDataset) => {
   }));
 };
 
+const DEMO_EVIDENCE_PDF_BY_ID: Record<string, string> = {
+  "ev-demo-electricity": "/demo-assets/documents/evn-invoice-factory-monthly.pdf",
+  "ev-demo-fuel": "/demo-assets/documents/petrolimex-diesel-receipt.pdf",
+  "ev-demo-bol": "/demo-assets/documents/ocean-bill-of-lading.pdf",
+  "ev-demo-grs": "/demo-assets/documents/responsible-steel-certificate.pdf",
+  "ev-demo-bom": "/demo-assets/documents/bom-material-breakdown.pdf",
+  "ev-demo-supplier": "/demo-assets/documents/supplier-declaration-scope3.pdf",
+};
+
+const DEMO_EVIDENCE_PDF_BY_KIND: Record<string, string> = {
+  electricity_bill: "/demo-assets/documents/evn-invoice-factory-monthly.pdf",
+  fuel_receipt: "/demo-assets/documents/petrolimex-diesel-receipt.pdf",
+  bill_of_lading: "/demo-assets/documents/ocean-bill-of-lading.pdf",
+  air_waybill: "/demo-assets/documents/ocean-bill-of-lading.pdf",
+  logistics_invoice: "/demo-assets/documents/ocean-bill-of-lading.pdf",
+  supplier_certificate: "/demo-assets/documents/responsible-steel-certificate.pdf",
+  supplier_declaration: "/demo-assets/documents/supplier-declaration-scope3.pdf",
+  bom: "/demo-assets/documents/bom-material-breakdown.pdf",
+  material_invoice: "/demo-assets/documents/bom-material-breakdown.pdf",
+  export_invoice: "/demo-assets/documents/customs-commercial-invoice.pdf",
+  packing_list: "/demo-assets/documents/customs-commercial-invoice.pdf",
+  calibration_certificate: "/demo-assets/documents/meter-calibration-cert.pdf",
+};
+
+export const resolveDemoEvidencePdfUrl = (doc?: { id?: string; kind?: string; fileUrl?: string; downloadUrl?: string } | null): string => {
+  if (doc?.fileUrl && doc.fileUrl.startsWith("/demo-assets/")) return doc.fileUrl;
+  if (doc?.downloadUrl && doc.downloadUrl.startsWith("/demo-assets/")) return doc.downloadUrl;
+  if (doc?.id && DEMO_EVIDENCE_PDF_BY_ID[doc.id]) return DEMO_EVIDENCE_PDF_BY_ID[doc.id];
+  if (doc?.kind && DEMO_EVIDENCE_PDF_BY_KIND[doc.kind]) return DEMO_EVIDENCE_PDF_BY_KIND[doc.kind];
+  return "/demo-assets/documents/demo-placeholder.pdf";
+};
+
 export const getDemoEvidenceDocuments = (dataset: DemoDataset) => {
   const products = getProducts(dataset);
   const shipments = getShipments(dataset);
   const firstProduct = products[0] || {};
   const exportShipment = shipments.find((shipment) => asString(shipment.referenceNumber).includes("EU")) || shipments[0] || {};
   const supplier = getDemoSuppliers(dataset)[0];
+  const confirmedMap = asRecord(dataset.uiState.confirmedEvidenceStatus);
 
   // Returns camelCase to match BE formatEvidence() output
-  return [
+  const baseDocs = [
     {
       id: "ev-demo-electricity",
       kind: "electricity_bill",
@@ -223,6 +256,17 @@ export const getDemoEvidenceDocuments = (dataset: DemoDataset) => {
       createdAt: fromSeed(dataset, -2, 13),
     },
   ];
+
+  return baseDocs.map((doc) => {
+    const pdfUrl = resolveDemoEvidencePdfUrl(doc);
+    const overriddenStatus = typeof confirmedMap[doc.id] === "string" ? String(confirmedMap[doc.id]) : null;
+    return {
+      ...doc,
+      status: overriddenStatus || doc.status,
+      fileUrl: pdfUrl,
+      downloadUrl: pdfUrl,
+    };
+  });
 };
 
 export const getDemoEvidenceFields = (dataset: DemoDataset, evidenceId: string) => {

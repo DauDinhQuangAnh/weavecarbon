@@ -479,6 +479,21 @@ export default function EvidencePage() {
     if (highlighted) void openReview(highlighted);
   }, [highlightId, openReview, reviewDoc?.id, reviewOpen, rows]);
 
+  const handlePreviewDocPdf = async (doc: EvDoc): Promise<string | null> => {
+    try {
+      const blob = await api.get<Blob>(`/evidence/${doc.id}/download`, { responseType: 'blob' });
+      const pdfBlob = blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' });
+      return window.URL.createObjectURL(pdfBlob);
+    } catch (err) {
+      toast({
+        title: 'Không thể xem trước PDF',
+        description: err instanceof Error ? err.message : 'Tệp tin không khả dụng.',
+        variant: 'destructive',
+      });
+      return null;
+    }
+  };
+
   const handleDownloadDoc = async (doc: EvDoc) => {
     try {
       setDownloadingId(doc.id);
@@ -1653,6 +1668,7 @@ export default function EvidencePage() {
           setUploadOpen(true);
         }}
         onConfirm={confirmReview}
+        onPreviewPdf={handlePreviewDocPdf}
       />
     </div>
   );

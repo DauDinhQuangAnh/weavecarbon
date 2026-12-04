@@ -1862,7 +1862,9 @@
           "status": "approved",
           "downloadUrl": "/demo-assets/documents/eia-vn.pdf",
           "uploadedBy": "Demo Admin",
-          "uploadedDate": "2026-03-02T08:00:00.000Z"
+          "uploadedDate": "2026-03-02T08:00:00.000Z",
+          "fileUrl": "/demo-assets/documents/eia-vn.pdf",
+          "fileName": "eia-vn.pdf"
         },
         {
           "id": "vn_import_dossier",
@@ -1871,7 +1873,10 @@
           "required": true,
           "status": "uploaded",
           "uploadedBy": "Demo Admin",
-          "uploadedDate": "2026-03-02T08:00:00.000Z"
+          "uploadedDate": "2026-03-02T08:00:00.000Z",
+          "fileUrl": "/demo-assets/documents/customs-commercial-invoice.pdf",
+          "downloadUrl": "/demo-assets/documents/customs-commercial-invoice.pdf",
+          "fileName": "customs-commercial-invoice.pdf"
         },
         {
           "id": "vn_co_fta",
@@ -1888,7 +1893,9 @@
           "status": "approved",
           "downloadUrl": "/demo-assets/documents/eia-vn.pdf",
           "uploadedBy": "Demo Admin",
-          "uploadedDate": "2026-03-02T08:00:00.000Z"
+          "uploadedDate": "2026-03-02T08:00:00.000Z",
+          "fileUrl": "/demo-assets/documents/eia-vn.pdf",
+          "fileName": "eia-vn.pdf"
         },
         {
           "id": "cert_meter_calibration",
@@ -1897,7 +1904,10 @@
           "required": false,
           "status": "uploaded",
           "uploadedBy": "Demo Admin",
-          "uploadedDate": "2026-03-02T08:00:00.000Z"
+          "uploadedDate": "2026-03-02T08:00:00.000Z",
+          "fileUrl": "/demo-assets/documents/meter-calibration-cert.pdf",
+          "downloadUrl": "/demo-assets/documents/meter-calibration-cert.pdf",
+          "fileName": "meter-calibration-cert.pdf"
         }
       ],
       "carbonData": [
@@ -2005,7 +2015,9 @@
           "status": "approved",
           "downloadUrl": "/demo-assets/documents/reach-eu.pdf",
           "uploadedBy": "Demo Admin",
-          "uploadedDate": "2026-03-02T08:00:00.000Z"
+          "uploadedDate": "2026-03-02T08:00:00.000Z",
+          "fileUrl": "/demo-assets/documents/reach-eu.pdf",
+          "fileName": "reach-eu.pdf"
         },
         {
           "id": "eu_origin_marking",
@@ -2014,7 +2026,10 @@
           "required": true,
           "status": "uploaded",
           "uploadedBy": "Demo Admin",
-          "uploadedDate": "2026-03-02T08:00:00.000Z"
+          "uploadedDate": "2026-03-02T08:00:00.000Z",
+          "fileUrl": "/demo-assets/documents/customs-commercial-invoice.pdf",
+          "downloadUrl": "/demo-assets/documents/customs-commercial-invoice.pdf",
+          "fileName": "customs-commercial-invoice.pdf"
         },
         {
           "id": "eu_reach",
@@ -2024,7 +2039,9 @@
           "status": "approved",
           "downloadUrl": "/demo-assets/documents/reach-eu.pdf",
           "uploadedBy": "Demo Admin",
-          "uploadedDate": "2026-03-02T08:00:00.000Z"
+          "uploadedDate": "2026-03-02T08:00:00.000Z",
+          "fileUrl": "/demo-assets/documents/reach-eu.pdf",
+          "fileName": "reach-eu.pdf"
         },
         {
           "id": "eu_origin_decl",
@@ -2046,9 +2063,11 @@
           "type": "material_certification",
           "required": false,
           "status": "approved",
-          "downloadUrl": "/demo-assets/documents/reach-eu.pdf",
+          "downloadUrl": "/demo-assets/documents/responsible-steel-certificate.pdf",
           "uploadedBy": "Demo Admin",
-          "uploadedDate": "2026-03-02T08:00:00.000Z"
+          "uploadedDate": "2026-03-02T08:00:00.000Z",
+          "fileUrl": "/demo-assets/documents/responsible-steel-certificate.pdf",
+          "fileName": "responsible-steel-certificate.pdf"
         },
         {
           "id": "cert_iso_14064",
@@ -2170,7 +2189,9 @@
           "status": "uploaded",
           "downloadUrl": "/demo-assets/documents/ftc-us.pdf",
           "uploadedBy": "Demo Admin",
-          "uploadedDate": "2026-03-02T08:00:00.000Z"
+          "uploadedDate": "2026-03-02T08:00:00.000Z",
+          "fileUrl": "/demo-assets/documents/ftc-us.pdf",
+          "fileName": "ftc-us.pdf"
         },
         {
           "id": "us_origin_marking",
@@ -2186,7 +2207,10 @@
           "required": false,
           "status": "uploaded",
           "uploadedBy": "Demo Admin",
-          "uploadedDate": "2026-03-02T08:00:00.000Z"
+          "uploadedDate": "2026-03-02T08:00:00.000Z",
+          "fileUrl": "/demo-assets/documents/ftc-us.pdf",
+          "downloadUrl": "/demo-assets/documents/ftc-us.pdf",
+          "fileName": "ftc-us.pdf"
         },
         {
           "id": "cert_rainforest",
@@ -2194,9 +2218,11 @@
           "type": "material_certification",
           "required": false,
           "status": "approved",
-          "downloadUrl": "/demo-assets/documents/ftc-us.pdf",
+          "downloadUrl": "/demo-assets/documents/responsible-steel-certificate.pdf",
           "uploadedBy": "Demo Admin",
-          "uploadedDate": "2026-03-02T08:00:00.000Z"
+          "uploadedDate": "2026-03-02T08:00:00.000Z",
+          "fileUrl": "/demo-assets/documents/responsible-steel-certificate.pdf",
+          "fileName": "responsible-steel-certificate.pdf"
         },
         {
           "id": "cert_iso_14001_us",

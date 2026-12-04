@@ -3,6 +3,7 @@ import DashboardSidebarShell from "@/components/dashboard/DashboardSidebarShell"
 import DashboardLayoutContent from "@/components/dashboard/DashboardLayoutContent";
 import ScopedIntlProvider from "@/components/i18n/ScopedIntlProvider";
 import DemoProvider from "@/components/demo/DemoProvider";
+import B2BDemoBannerSlot from "@/components/demo/B2BDemoBannerSlot";
 import { DashboardProvider } from "@/contexts/DashboardContext";
 import { DASHBOARD_BASE_NAMESPACES } from "@/lib/i18n/namespaces";
 import RouteWeaveyChat from "@/components/ui/RouteWeaveyChat";
@@ -17,6 +18,7 @@ const DemoLayout = ({ children }: { children: React.ReactNode }) => {
               <div aria-hidden className="pointer-events-none fixed -right-20 bottom-0 z-0 h-80 w-80 rounded-full bg-accent/15 blur-3xl" />
               <DashboardSidebarShell company={null} />
               <main className="relative z-10 flex min-h-dvh flex-1 flex-col overflow-x-clip overflow-y-auto lg:pl-64">
+                <B2BDemoBannerSlot />
                 <DashboardLayoutContent>{children}</DashboardLayoutContent>
               </main>
               <RouteWeaveyChat />

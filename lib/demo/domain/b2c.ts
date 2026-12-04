@@ -2,6 +2,7 @@
 
 import { DEFAULT_B2C_MATERIAL_REWARDS } from "@/lib/b2cMaterialRewardsDefaults";
 import { donationCo2Saved, dispositionCo2Saved } from "@/lib/b2cCo2";
+import { B2C_DEMO_STATE_STORAGE_KEY } from "@/lib/demo/constants";
 
 const B2C_DEMO_USER_ID = "b2c-demo-usr-0001";
 const B2C_DEMO_EMAIL = "linh.nguyen@weavecarbon.demo";
@@ -203,67 +204,232 @@ export const getDemoB2CAccount = () => ({
   company_membership: null,
 });
 
-// Accumulated CO₂ delta from simulated sorting-centre dispositions, folded into
-// the demo dashboard total so the full donation → sorting → adjusted-credit loop
-// is visible in demo mode.
-let demoCo2Adjustment = 0;
+type DemoRewardTransaction = {
+  id: string;
+  donation_id: string | null;
+  transaction_type: string;
+  points: number;
+  description: string;
+  created_at: string;
+};
 
-export const getDemoB2CDashboard = () => ({
-  profile: {
-    id: B2C_DEMO_USER_ID,
-    email: B2C_DEMO_EMAIL,
-    full_name: B2C_DEMO_FULL_NAME,
-    avatar_url: null,
+type DemoRecentActivity = {
+  id: string;
+  donation_id: string | null;
+  transaction_type: string;
+  type: string;
+  title: string;
+  item_label: string;
+  item_count: number;
+  points: number;
+  status: string;
+  created_at: string;
+};
+
+type DemoB2CState = {
+  donations: DemoDonation[];
+  co2Adjustment: number;
+  pointsDelta: number;
+  couponStockById: Record<string, number>;
+  redeemedCountById: Record<string, number>;
+  rewardTransactions: DemoRewardTransaction[];
+  recentActivity: DemoRecentActivity[];
+};
+
+const BASE_TOTAL_POINTS = 1_250;
+const BASE_TOTAL_DONATIONS = 15;
+const BASE_TOTAL_ITEMS = 38;
+const BASE_TOTAL_WEIGHT_KG = 19.5;
+const BASE_TOTAL_CO2_SAVED = 47.3;
+
+const INITIAL_RECENT_ACTIVITY: DemoRecentActivity[] = [
+  {
+    id: "act-demo-001",
+    donation_id: "don-demo-001",
+    transaction_type: "points_earned",
+    type: "charity",
+    title: "Quyên góp áo khoác mùa đông",
+    item_label: "Áo khoác + Quần jeans + Áo thun (3 món)",
+    item_count: 3,
+    points: 120,
+    status: "completed",
+    created_at: daysAgo(2),
   },
-  rewards_summary: {
-    total_points: 1_250,
-    total_donations: 15,
-    total_items_donated: 38,
-    total_weight_kg: 19.5,
-    total_co2_saved: Number(Math.max(0, 47.3 + demoCo2Adjustment).toFixed(2)),
-    current_level: "Green Member",
-    trees_equivalent: Math.max(0, Math.round((47.3 + demoCo2Adjustment) / 21)),
+  {
+    id: "act-demo-002",
+    donation_id: "don-demo-002",
+    transaction_type: "points_earned",
+    type: "recycle",
+    title: "Tái chế vải cotton cũ",
+    item_label: "Áo thun cotton (5 món)",
+    item_count: 5,
+    points: 85,
+    status: "completed",
+    created_at: daysAgo(7),
   },
-  recent_activity: [
-    {
-      id: "act-demo-001",
-      donation_id: "don-demo-001",
-      transaction_type: "points_earned",
-      type: "charity",
-      title: "Quyên góp áo khoác mùa đông",
-      item_label: "Áo khoác + Quần jeans + Áo thun (3 món)",
-      item_count: 3,
-      points: 120,
-      status: "completed",
-      created_at: daysAgo(2),
-    },
-    {
-      id: "act-demo-002",
-      donation_id: "don-demo-002",
-      transaction_type: "points_earned",
-      type: "recycle",
-      title: "Tái chế vải cotton cũ",
-      item_label: "Áo thun cotton (5 món)",
-      item_count: 5,
-      points: 85,
-      status: "completed",
-      created_at: daysAgo(7),
-    },
-    {
-      id: "act-demo-003",
-      donation_id: "don-demo-003",
-      transaction_type: "pending",
-      type: "charity",
-      title: "Quyên góp quần áo trẻ em",
-      item_label: "Quần áo trẻ em (8 món)",
-      item_count: 8,
-      points: 0,
-      status: "pending",
-      created_at: daysAgo(1),
-    },
-  ],
-  recent_donations: DEMO_DONATIONS.slice(0, 3),
+  {
+    id: "act-demo-003",
+    donation_id: "don-demo-003",
+    transaction_type: "pending",
+    type: "charity",
+    title: "Quyên góp quần áo trẻ em",
+    item_label: "Quần áo trẻ em (8 món)",
+    item_count: 8,
+    points: 0,
+    status: "pending",
+    created_at: daysAgo(1),
+  },
+];
+
+const INITIAL_REWARD_TRANSACTIONS: DemoRewardTransaction[] = [
+  {
+    id: "txn-demo-001",
+    donation_id: "don-demo-001",
+    transaction_type: "points_earned",
+    points: 120,
+    description: "Quyên góp 3 món — Áo khoác, quần jeans, áo thun",
+    created_at: daysAgo(2),
+  },
+  {
+    id: "txn-demo-002",
+    donation_id: "don-demo-002",
+    transaction_type: "points_earned",
+    points: 85,
+    description: "Tái chế 5 áo thun cotton",
+    created_at: daysAgo(7),
+  },
+  {
+    id: "txn-demo-003",
+    donation_id: null,
+    transaction_type: "coupon_redeemed",
+    points: -200,
+    description: "Đổi coupon: Giảm 15% tại UNIQLO",
+    created_at: daysAgo(10),
+  },
+  {
+    id: "txn-demo-004",
+    donation_id: "don-old-001",
+    transaction_type: "points_earned",
+    points: 95,
+    description: "Tái chế vải len cũ (4 món)",
+    created_at: daysAgo(20),
+  },
+  {
+    id: "txn-demo-005",
+    donation_id: null,
+    transaction_type: "bonus",
+    points: 50,
+    description: "Thưởng hoàn thành huy hiệu Eco Starter",
+    created_at: daysAgo(25),
+  },
+];
+
+const cloneB2CJson = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
+const createInitialB2CState = (): DemoB2CState => ({
+  donations: cloneB2CJson(DEMO_DONATIONS),
+  co2Adjustment: 0,
+  pointsDelta: 0,
+  couponStockById: {},
+  redeemedCountById: {},
+  rewardTransactions: cloneB2CJson(INITIAL_REWARD_TRANSACTIONS),
+  recentActivity: cloneB2CJson(INITIAL_RECENT_ACTIVITY),
 });
+
+let cachedB2CState: DemoB2CState | null = null;
+
+const getB2CStorage = (): Storage | null => {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.sessionStorage || window.localStorage || null;
+  } catch {
+    return null;
+  }
+};
+
+const readB2CState = (): DemoB2CState => {
+  if (cachedB2CState) return cachedB2CState;
+  const storage = getB2CStorage();
+  if (storage) {
+    try {
+      const raw = storage.getItem(B2C_DEMO_STATE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<DemoB2CState>;
+        if (Array.isArray(parsed.donations)) {
+          cachedB2CState = {
+            ...createInitialB2CState(),
+            ...parsed,
+          };
+          return cachedB2CState;
+        }
+      }
+    } catch {
+      // ignore corrupted session entry and recreate seed
+    }
+  }
+  cachedB2CState = createInitialB2CState();
+  return cachedB2CState;
+};
+
+const writeB2CState = (next: DemoB2CState) => {
+  cachedB2CState = next;
+  const storage = getB2CStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(B2C_DEMO_STATE_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // ignore quota errors
+  }
+};
+
+export const resetDemoB2CState = () => {
+  cachedB2CState = createInitialB2CState();
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage?.removeItem(B2C_DEMO_STATE_STORAGE_KEY);
+    window.localStorage?.removeItem(B2C_DEMO_STATE_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+};
+
+const resolveB2CLevel = (totalPoints: number) => {
+  if (totalPoints >= 2000) return "Eco Champion";
+  if (totalPoints >= 1000) return "Green Member";
+  return "Eco Starter";
+};
+
+export const getDemoB2CDashboard = () => {
+  const state = readB2CState();
+  const extraDonationsCount = Math.max(0, state.donations.length - DEMO_DONATIONS.length);
+  const addedDonations = state.donations.slice(0, extraDonationsCount);
+  const addedItems = addedDonations.reduce((sum, d) => sum + (Number(d.total_items) || 0), 0);
+  const addedWeight = addedDonations.reduce((sum, d) => sum + (Number(d.total_weight_kg) || 0), 0);
+  const addedCo2 = addedDonations.reduce((sum, d) => sum + (Number(d.co2_saved) || 0), 0);
+
+  const totalPoints = Math.max(0, BASE_TOTAL_POINTS + state.pointsDelta);
+  const totalCo2 = Number(Math.max(0, BASE_TOTAL_CO2_SAVED + addedCo2 + state.co2Adjustment).toFixed(2));
+
+  return {
+    profile: {
+      id: B2C_DEMO_USER_ID,
+      email: B2C_DEMO_EMAIL,
+      full_name: B2C_DEMO_FULL_NAME,
+      avatar_url: null,
+    },
+    rewards_summary: {
+      total_points: totalPoints,
+      total_donations: BASE_TOTAL_DONATIONS + extraDonationsCount,
+      total_items_donated: BASE_TOTAL_ITEMS + addedItems,
+      total_weight_kg: Number((BASE_TOTAL_WEIGHT_KG + addedWeight).toFixed(2)),
+      total_co2_saved: totalCo2,
+      current_level: resolveB2CLevel(totalPoints),
+      trees_equivalent: Math.max(0, Math.round(totalCo2 / 21)),
+    },
+    recent_activity: state.recentActivity.slice(0, 10),
+    recent_donations: state.donations.slice(0, 5),
+  };
+};
 
 const DEMO_COLLECTION_POINTS = [
   {
@@ -553,7 +719,14 @@ export const getDemoB2CCoupons = (params?: {
   status?: "active" | "all";
   limit?: number;
 }) => {
-  let items = DEMO_COUPONS.filter((c) => c.is_active);
+  const state = readB2CState();
+  let items = DEMO_COUPONS.filter((c) => c.is_active).map((c) => ({
+    ...c,
+    stock_remaining:
+      typeof state.couponStockById[c.id] === "number"
+        ? state.couponStockById[c.id]
+        : c.stock_remaining,
+  }));
 
   if (params?.search) {
     const q = params.search.toLowerCase();
@@ -572,14 +745,101 @@ export const getDemoB2CCoupons = (params?: {
   return { items: items.slice(0, params?.limit ?? 48), total_count: items.length };
 };
 
-let demoDonations = [...DEMO_DONATIONS];
+export const redeemDemoB2CCoupon = (couponId: string) => {
+  const state = readB2CState();
+  const coupon = DEMO_COUPONS.find((c) => c.id === couponId && c.is_active);
+  if (!coupon) {
+    return { error: "COUPON_NOT_FOUND" as const, message: "Không tìm thấy ưu đãi." };
+  }
+
+  const currentStock =
+    typeof state.couponStockById[coupon.id] === "number"
+      ? state.couponStockById[coupon.id]
+      : coupon.stock_remaining;
+  if (currentStock <= 0) {
+    return { error: "OUT_OF_STOCK" as const, message: "Ưu đãi này đã hết lượt đổi." };
+  }
+
+  const alreadyRedeemed = state.redeemedCountById[coupon.id] || 0;
+  if (coupon.redemption_limit_per_user > 0 && alreadyRedeemed >= coupon.redemption_limit_per_user) {
+    return {
+      error: "REDEMPTION_LIMIT_REACHED" as const,
+      message: "Bạn đã đạt giới hạn đổi ưu đãi này trong phiên Demo.",
+    };
+  }
+
+  const availablePoints = Math.max(0, BASE_TOTAL_POINTS + state.pointsDelta);
+  if (availablePoints < coupon.points_cost) {
+    return {
+      error: "INSUFFICIENT_POINTS" as const,
+      message: `Cần ${coupon.points_cost} điểm nhưng bạn hiện có ${availablePoints} điểm.`,
+    };
+  }
+
+  const nowIso = new Date().toISOString();
+  const redemptionCode = `WC-DEMO-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  const remainingPoints = availablePoints - coupon.points_cost;
+
+  const nextState: DemoB2CState = {
+    ...state,
+    pointsDelta: state.pointsDelta - coupon.points_cost,
+    couponStockById: {
+      ...state.couponStockById,
+      [coupon.id]: Math.max(0, currentStock - 1),
+    },
+    redeemedCountById: {
+      ...state.redeemedCountById,
+      [coupon.id]: alreadyRedeemed + 1,
+    },
+    rewardTransactions: [
+      {
+        id: `txn-redeem-${Date.now()}`,
+        donation_id: null,
+        transaction_type: "coupon_redeemed",
+        points: -coupon.points_cost,
+        description: `Đổi coupon: ${coupon.title} (${redemptionCode})`,
+        created_at: nowIso,
+      },
+      ...state.rewardTransactions,
+    ],
+    recentActivity: [
+      {
+        id: `act-redeem-${Date.now()}`,
+        donation_id: null,
+        transaction_type: "coupon_redeemed",
+        type: "coupon",
+        title: `Đổi ưu đãi: ${coupon.title}`,
+        item_label: `Mã voucher: ${redemptionCode}`,
+        item_count: 1,
+        points: -coupon.points_cost,
+        status: "completed",
+        created_at: nowIso,
+      },
+      ...state.recentActivity,
+    ],
+  };
+
+  writeB2CState(nextState);
+
+  return {
+    result: {
+      redemption_id: `rdm-demo-${Date.now()}`,
+      coupon_id: coupon.id,
+      coupon_title: coupon.title,
+      redemption_code: redemptionCode,
+      points_spent: coupon.points_cost,
+      remaining_points: remainingPoints,
+      expires_at: coupon.valid_until,
+    },
+  };
+};
 
 export const getDemoB2CDonations = (limit = 20) => ({
-  items: demoDonations.slice(0, limit),
+  items: readB2CState().donations.slice(0, limit),
 });
 
 export const getDemoB2CDonationById = (id: string) =>
-  demoDonations.find((d) => d.id === id) ?? null;
+  readB2CState().donations.find((d) => d.id === id) ?? null;
 
 const FALLBACK_VIRGIN_EF_PER_KG = 6.0; // "Other Material (Proxy)" default
 
@@ -588,11 +848,13 @@ export const applyDemoB2CDonationDisposition = (
   disposition: "reuse" | "recycle" | "waste",
   note?: string | null
 ) => {
-  const donation = demoDonations.find((d) => d.id === id);
-  if (!donation) {
+  const state = readB2CState();
+  const donationIndex = state.donations.findIndex((d) => d.id === id);
+  if (donationIndex < 0) {
     return null;
   }
 
+  const donation = cloneB2CJson(state.donations[donationIndex]);
   const materialRewards = getDemoB2CMaterialRewards().items;
   const efById = new Map(materialRewards.map((m) => [m.id, m.co2_saved_per_kg]));
 
@@ -617,12 +879,19 @@ export const applyDemoB2CDonationDisposition = (
   donation.status = "completed";
   donation.completed_at = donation.completed_at ?? new Date().toISOString();
 
-  demoCo2Adjustment = Number((demoCo2Adjustment + delta).toFixed(4));
+  const nextDonations = [...state.donations];
+  nextDonations[donationIndex] = donation;
+  writeB2CState({
+    ...state,
+    donations: nextDonations,
+    co2Adjustment: Number((state.co2Adjustment + delta).toFixed(4)),
+  });
 
   return { ...donation, co2_delta: delta };
 };
 
 export const createDemoB2CDonation = (payload: Record<string, unknown>) => {
+  const state = readB2CState();
   const items = Array.isArray(payload.items) ? payload.items : [];
   const materialRewards = getDemoB2CMaterialRewards().items;
   const materialMap = new Map(materialRewards.map((m) => [m.id, m]));
@@ -631,6 +900,7 @@ export const createDemoB2CDonation = (payload: Record<string, unknown>) => {
   let basePoints = 0;
   let co2Saved = 0;
   let totalWeightKg = 0;
+  const nowIso = new Date().toISOString();
   const resolvedItems = items.map((item: Record<string, unknown>, idx: number) => {
     const weightKg = Number(item.weight_kg) || 0;
     const reward = materialMap.get(String(item.material_id || ""));
@@ -650,36 +920,31 @@ export const createDemoB2CDonation = (payload: Record<string, unknown>) => {
       weight_kg: weightKg,
       points_earned: pointsEarned,
       co2_saved: Number(itemCo2.toFixed(4)),
-      created_at: new Date().toISOString(),
+      created_at: nowIso,
     };
   });
 
   const bonusPoints = category === "charity" ? Math.round(basePoints * 0.5) : 0;
+  const totalPointsEarned = basePoints + bonusPoints;
 
-  const donation = {
+  const donation: DemoDonation = {
     id: `don-demo-${Date.now()}`,
     category,
     delivery_method: String(payload.delivery_method || "drop_off"),
-    status: "pending" as const,
+    status: "pending",
     base_points: basePoints,
     bonus_points: bonusPoints,
-    total_points: basePoints + bonusPoints,
+    total_points: totalPointsEarned,
     co2_saved: Number(co2Saved.toFixed(4)),
     total_items: resolvedItems.length,
     total_weight_kg: Number(totalWeightKg.toFixed(3)),
     item_description: resolvedItems.map((i) => i.item_name).join(", "),
     shipping_tracking_number: String(payload.shipping_tracking_number || "") || null,
-    confirmation_method: null as string | null,
-    created_at: new Date().toISOString(),
-    confirmed_at: null as string | null,
-    completed_at: null as string | null,
-    collection_point: null as null | {
-      id: string;
-      name: string;
-      address: string;
-      city: string;
-      district?: string | null;
-    },
+    confirmation_method: null,
+    created_at: nowIso,
+    confirmed_at: null,
+    completed_at: null,
+    collection_point: null,
     image_available: false,
     source_image: null,
     items: resolvedItems,
@@ -698,53 +963,44 @@ export const createDemoB2CDonation = (payload: Record<string, unknown>) => {
     }
   }
 
-  demoDonations = [donation, ...demoDonations];
+  const label = donation.item_description || `${resolvedItems.length} món đồ`;
+  writeB2CState({
+    ...state,
+    donations: [donation, ...state.donations],
+    pointsDelta: state.pointsDelta + totalPointsEarned,
+    rewardTransactions: [
+      {
+        id: `txn-don-${Date.now()}`,
+        donation_id: donation.id,
+        transaction_type: "points_earned",
+        points: totalPointsEarned,
+        description: `${category === "charity" ? "Quyên góp" : "Tái chế"} ${resolvedItems.length} món — ${label}`,
+        created_at: nowIso,
+      },
+      ...state.rewardTransactions,
+    ],
+    recentActivity: [
+      {
+        id: `act-don-${Date.now()}`,
+        donation_id: donation.id,
+        transaction_type: "points_earned",
+        type: category,
+        title: category === "charity" ? "Quyên góp mới (Demo)" : "Tái chế mới (Demo)",
+        item_label: `${label} (${resolvedItems.length} món)`,
+        item_count: resolvedItems.length,
+        points: totalPointsEarned,
+        status: "pending",
+        created_at: nowIso,
+      },
+      ...state.recentActivity,
+    ],
+  });
+
   return donation;
 };
 
 export const getDemoB2CRewardTransactions = (limit = 30) => ({
-  items: [
-    {
-      id: "txn-demo-001",
-      donation_id: "don-demo-001",
-      transaction_type: "points_earned",
-      points: 120,
-      description: "Quyên góp 3 món — Áo khoác, quần jeans, áo thun",
-      created_at: daysAgo(2),
-    },
-    {
-      id: "txn-demo-002",
-      donation_id: "don-demo-002",
-      transaction_type: "points_earned",
-      points: 85,
-      description: "Tái chế 5 áo thun cotton",
-      created_at: daysAgo(7),
-    },
-    {
-      id: "txn-demo-003",
-      donation_id: null,
-      transaction_type: "coupon_redeemed",
-      points: -200,
-      description: "Đổi coupon: Giảm 15% tại UNIQLO",
-      created_at: daysAgo(10),
-    },
-    {
-      id: "txn-demo-004",
-      donation_id: "don-old-001",
-      transaction_type: "points_earned",
-      points: 95,
-      description: "Tái chế vải len cũ (4 món)",
-      created_at: daysAgo(20),
-    },
-    {
-      id: "txn-demo-005",
-      donation_id: null,
-      transaction_type: "bonus",
-      points: 50,
-      description: "Thưởng hoàn thành huy hiệu Eco Starter",
-      created_at: daysAgo(25),
-    },
-  ].slice(0, limit),
+  items: readB2CState().rewardTransactions.slice(0, limit),
 });
 
 export const getDemoB2CImageAnalysis = () => ({

@@ -14,6 +14,21 @@ import { DemoDatasetV1Schema, type DemoDataset } from "@/lib/demo/schema";
 
 const isBrowser = () => typeof window !== "undefined";
 
+const getDemoStorage = (): Storage | null => {
+  if (!isBrowser()) return null;
+  try {
+    if (window.sessionStorage) return window.sessionStorage;
+  } catch {
+    // Fallback to localStorage if sessionStorage is unavailable.
+  }
+  try {
+    if (window.localStorage) return window.localStorage;
+  } catch {
+    return null;
+  }
+  return null;
+};
+
 const DEMO_REPORT_SAMPLES_MARKER = "__demoReportSamplesHydrated";
 const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const DATE_TIME_PATTERN = /^\d{4}-\d{2}-\d{2}T/;
@@ -137,15 +152,16 @@ const createSeedDataset = (): DemoDataset => {
 };
 
 export const readDemoDataset = (): DemoDataset | null => {
-  if (!isBrowser()) return null;
+  const storage = getDemoStorage();
+  if (!storage) return null;
   try {
-    const raw = window.localStorage.getItem(DEMO_DATASET_STORAGE_KEY);
+    const raw = storage.getItem(DEMO_DATASET_STORAGE_KEY);
     if (!raw) return null;
     const normalized = prepareDataset(validateDataset(JSON.parse(raw)));
     const serialized = JSON.stringify(normalized);
     if (serialized !== raw) {
       ensureDatasetSize(normalized);
-      window.localStorage.setItem(DEMO_DATASET_STORAGE_KEY, serialized);
+      storage.setItem(DEMO_DATASET_STORAGE_KEY, serialized);
     }
     return normalized;
   } catch {
@@ -154,17 +170,27 @@ export const readDemoDataset = (): DemoDataset | null => {
 };
 
 export const writeDemoDataset = (dataset: DemoDataset) => {
-  if (!isBrowser()) return dataset;
+  const storage = getDemoStorage();
+  if (!storage) return dataset;
   const normalized = prepareDataset(validateDataset(dataset));
   ensureDatasetSize(normalized);
-  window.localStorage.setItem(DEMO_DATASET_STORAGE_KEY, JSON.stringify(normalized));
+  storage.setItem(DEMO_DATASET_STORAGE_KEY, JSON.stringify(normalized));
   emitDatasetUpdated();
   return normalized;
 };
 
 export const clearDemoDataset = () => {
   if (!isBrowser()) return;
-  window.localStorage.removeItem(DEMO_DATASET_STORAGE_KEY);
+  try {
+    window.sessionStorage?.removeItem(DEMO_DATASET_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+  try {
+    window.localStorage?.removeItem(DEMO_DATASET_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
   emitDatasetUpdated();
 };
 

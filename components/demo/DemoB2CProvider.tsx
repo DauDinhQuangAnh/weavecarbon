@@ -2,6 +2,7 @@
 
 import React, {
   createContext,
+  useCallback,
   useContext,
   useLayoutEffect,
   useMemo,
@@ -9,10 +10,13 @@ import React, {
 } from "react";
 import { Loader2 } from "lucide-react";
 import { createDemoB2CApiRequestAdapter } from "@/lib/demo/apiAdapter";
-import { setApiRequestAdapter } from "@/lib/apiClient";
+import { resetDemoB2CState } from "@/lib/demo/domain/b2c";
+import { invalidateApiResponseCache, setApiRequestAdapter } from "@/lib/apiClient";
+import DemoModeBanner from "@/components/demo/DemoModeBanner";
 
 interface DemoB2CContextValue {
   ready: boolean;
+  resetDemo: () => Promise<void>;
 }
 
 const DemoB2CContext = createContext<DemoB2CContextValue | undefined>(undefined);
@@ -44,7 +48,13 @@ const DemoB2CProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, [adapter]);
 
-  const value = useMemo(() => ({ ready }), [ready]);
+  const resetDemo = useCallback(async () => {
+    resetDemoB2CState();
+    invalidateApiResponseCache();
+    window.location.reload();
+  }, []);
+
+  const value = useMemo(() => ({ ready, resetDemo }), [ready, resetDemo]);
 
   if (error) {
     return (
@@ -71,7 +81,10 @@ const DemoB2CProvider: React.FC<{ children: React.ReactNode }> = ({
   }
 
   return (
-    <DemoB2CContext.Provider value={value}>{children}</DemoB2CContext.Provider>
+    <DemoB2CContext.Provider value={value}>
+      <DemoModeBanner mode="b2c" onReset={resetDemo} />
+      {children}
+    </DemoB2CContext.Provider>
   );
 };
 
