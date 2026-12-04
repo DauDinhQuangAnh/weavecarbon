@@ -1,8 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { ApiRequestAdapterRequest } from "@/lib/apiClient";
+import {
+  ensureAccessToken,
+  setApiRequestAdapter,
+  type ApiRequestAdapterRequest,
+} from "@/lib/apiClient";
 import { createDemoB2CApiRequestAdapter } from "@/lib/demo/apiAdapter";
 import { resetDemoB2CState } from "@/lib/demo/domain/b2c";
 import { B2C_DEMO_STATE_STORAGE_KEY } from "@/lib/demo/constants";
+import { isDemoB2CPath } from "@/lib/demo/routes";
 
 const makeReq = (
   path: string,
@@ -109,5 +114,21 @@ describe("B2C local demo adapter & sessionStorage cache", () => {
     expect(
       (afterReset.value as { rewards_summary: { total_points: number } }).rewards_summary.total_points
     ).toBe(1250);
+  });
+
+  it("identifies /demo/b2c paths and short-circuits ensureAccessToken when local demo adapter is active", async () => {
+    expect(isDemoB2CPath("/demo/b2c")).toBe(true);
+    expect(isDemoB2CPath("/demo/b2c/coupons")).toBe(true);
+    expect(isDemoB2CPath("/demo/overview")).toBe(false);
+    expect(isDemoB2CPath("/b2c")).toBe(false);
+
+    const adapter = createDemoB2CApiRequestAdapter();
+    setApiRequestAdapter(adapter);
+    try {
+      const token = await ensureAccessToken();
+      expect(token).toBe("demo-local-token");
+    } finally {
+      setApiRequestAdapter(null);
+    }
   });
 });

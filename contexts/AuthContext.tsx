@@ -26,7 +26,7 @@ import {
   clearSubscriptionLockStateCache } from
 "@/lib/subscriptionLockState";
 import { invalidateSubscriptionApiCache } from "@/lib/subscriptionApi";
-import { isDemoPath } from "@/lib/demo/routes";
+import { isDemoB2CPath, isDemoPath } from "@/lib/demo/routes";
 import { ensureDemoDataset } from "@/lib/demo/storage";
 import {
   clearDemoSession,
@@ -56,6 +56,8 @@ import {
   buildUserFromDemo,
   buildUserFromSignIn,
   buildUserFromSignUp,
+  createDefaultB2CDemoUser,
+  ensureB2CDemoUser,
   getCurrentFrontendOrigin,
   loadB2CDemoUser,
   loadDemoUser,
@@ -85,6 +87,7 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({
 }) => {
   const pathname = usePathname();
   const isDemoRuntime = isDemoPath(pathname);
+  const isDemoB2CRuntime = isDemoB2CPath(pathname);
   const isAuthCallbackRuntime = isAuthCallbackPath(pathname);
   const [user, setUser] = useState<User | null>(null);
   const [demoUser, setDemoUser] = useState<User | null>(null);
@@ -93,7 +96,11 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({
   const userRef = useRef<User | null>(null);
   const lastFocusRefreshRef = useRef(0);
   const hasRealSession = Boolean(user?.id || authTokenStore.getAccessToken());
-  const effectiveUser = isDemoRuntime ? demoUser || user : user;
+  const effectiveUser = isDemoB2CRuntime
+    ? (demoUser?.user_type === "b2c" ? demoUser : createDefaultB2CDemoUser())
+    : isDemoRuntime
+      ? (demoUser?.user_type !== "b2c" ? demoUser : null) || user
+      : user;
   const sessionEpoch = [
     authStatus,
     effectiveUser?.id || "anonymous",
@@ -148,6 +155,17 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({
     const bootstrapSession = async () => {
       if (isDemoRuntime) {
         try {
+          if (isDemoB2CRuntime) {
+            const b2cUser = ensureB2CDemoUser();
+            writeDemoLockState();
+            if (!cancelled) {
+              setDemoUser(b2cUser);
+              setAuthStatus("authenticated");
+              setLoading(false);
+            }
+            return;
+          }
+
           ensureDemoDataset();
           ensureDemoSession();
           writeDemoLockState();
@@ -262,7 +280,7 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({
     return () => {
       cancelled = true;
     };
-  }, [applyRuntimeUser, applySessionPayload, isAuthCallbackRuntime, isDemoRuntime]);
+  }, [applyRuntimeUser, applySessionPayload, isAuthCallbackRuntime, isDemoB2CRuntime, isDemoRuntime]);
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -287,7 +305,7 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({
       }
 
       if (isDemoRuntime) {
-        setDemoUser(loadDemoUser());
+        setDemoUser(isDemoB2CRuntime ? ensureB2CDemoUser() : loadDemoUser());
       }
     };
 
@@ -310,7 +328,7 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({
       window.removeEventListener("storage", handleStorage);
       window.removeEventListener(AUTH_INVALIDATED_EVENT, handleAuthInvalidated);
     };
-  }, [applyRuntimeUser, isDemoRuntime]);
+  }, [applyRuntimeUser, isDemoB2CRuntime, isDemoRuntime]);
 
   const updateUser = useCallback((updates: Partial<User>) => {
     if (isDemoRuntime) {

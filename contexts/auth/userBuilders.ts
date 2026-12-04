@@ -68,6 +68,16 @@ export const loadDemoUser = (): User | null => {
   return normalizeStoredUser(session.user as User);
 };
 
+export const createDefaultB2CDemoUser = (): User =>
+  normalizeStoredUser({
+    id: "demo-b2c-001",
+    email: "demo-b2c@weavecarbon.io",
+    full_name: "Demo B2C User",
+    user_type: "b2c",
+    is_demo: true,
+    company_id: null,
+  }) as User;
+
 export const loadB2CDemoUser = (): User | null => {
   if (typeof window === "undefined") return null;
   try {
@@ -83,6 +93,22 @@ export const loadB2CDemoUser = (): User | null => {
   } catch {
     return null;
   }
+};
+
+export const ensureB2CDemoUser = (): User => {
+  const existing = loadB2CDemoUser();
+  if (existing) return existing;
+  const created = createDefaultB2CDemoUser();
+  if (typeof window !== "undefined") {
+    try {
+      const storage = window.sessionStorage || window.localStorage;
+      storage.setItem(B2C_DEMO_SESSION_KEY, JSON.stringify(created));
+      window.localStorage?.removeItem(B2C_DEMO_SESSION_KEY);
+    } catch {
+      // Ignore storage quota / private mode failures
+    }
+  }
+  return created;
 };
 
 export const writeDemoLockState = () => {

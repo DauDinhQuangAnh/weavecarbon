@@ -18,6 +18,7 @@ import type { SubscriptionApiPayload } from "@/lib/subscriptionState";
 
 interface DashboardLayoutContentProps {
   children: React.ReactNode;
+  topSlot?: React.ReactNode;
 }
 
 const DASHBOARD_ROUTE_TITLES: Record<string, { title: string; subtitle?: string }> = {
@@ -148,7 +149,8 @@ const resolveRouteTitle = (pathname?: string | null) => {
 const SKIP_AUTH_GUARD = false;
 
 export default function DashboardLayoutContent({
-  children
+  children,
+  topSlot
 }: DashboardLayoutContentProps) {
   const { title, subtitle, titlePath } = useDashboardTitle();
   const { user, loading, authStatus } = useAuth();
@@ -352,6 +354,7 @@ export default function DashboardLayoutContent({
       <div
         className={`page-stage mx-auto w-full max-w-[1600px] flex-1 px-2.5 pb-24 ${mobileContentTopPadding} md:px-4 md:pb-24 md:pt-24 lg:px-6 lg:pt-4`}
       >
+        {topSlot}
         <div className="animate-fade-up">{children}</div>
       </div>
     </>);

@@ -6,5 +6,5 @@ import { useDemo } from "@/components/demo/DemoProvider";
 
 export default function B2BDemoBannerSlot() {
   const { resetDemo } = useDemo();
-  return <DemoModeBanner mode="b2b" onReset={resetDemo} />;
+  return <DemoModeBanner mode="b2b" variant="inline" onReset={resetDemo} />;
 }

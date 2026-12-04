@@ -10,6 +10,11 @@ export const isDemoPath = (pathname: string | null | undefined) => {
   return safePath === "/demo" || safePath.startsWith("/demo/");
 };
 
+export const isDemoB2CPath = (pathname: string | null | undefined) => {
+  const safePath = (pathname || "").trim().toLowerCase();
+  return safePath === "/demo/b2c" || safePath.startsWith("/demo/b2c/");
+};
+
 export const stripDemoPrefix = (pathname: string) => {
   if (!isDemoPath(pathname)) return pathname;
   const stripped = pathname.replace(/^\/demo(?=\/|$)/i, "");

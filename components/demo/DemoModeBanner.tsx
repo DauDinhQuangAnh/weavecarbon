@@ -6,9 +6,14 @@ import { RotateCcw, Sparkles } from "lucide-react";
 interface DemoModeBannerProps {
   mode: "b2b" | "b2c";
   onReset: () => void | Promise<void>;
+  variant?: "bar" | "inline";
 }
 
-export default function DemoModeBanner({ mode, onReset }: DemoModeBannerProps) {
+export default function DemoModeBanner({
+  mode,
+  onReset,
+  variant = "bar",
+}: DemoModeBannerProps) {
   const [resetting, setResetting] = useState(false);
 
   const handleReset = async () => {
@@ -21,11 +26,13 @@ export default function DemoModeBanner({ mode, onReset }: DemoModeBannerProps) {
     }
   };
 
+  const containerClassName =
+    variant === "inline"
+      ? "mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/90 bg-amber-50/95 px-3 py-2 text-xs text-amber-950 shadow-xs sm:px-4"
+      : "relative z-40 flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/80 bg-amber-50/95 px-3 py-1.5 text-xs text-amber-950 sm:px-4";
+
   return (
-    <div
-      role="status"
-      className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/80 bg-amber-50/95 px-3 py-1.5 text-xs text-amber-950 backdrop-blur-sm sm:px-4"
-    >
+    <div role="status" className={containerClassName}>
       <div className="flex min-w-0 items-center gap-1.5">
         <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-600" />
         <span className="font-semibold">

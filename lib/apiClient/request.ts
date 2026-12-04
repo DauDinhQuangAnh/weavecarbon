@@ -321,6 +321,10 @@ const unwrapPayload = <T,>(payload: unknown): T => {
 };
 
 export const ensureAccessToken = async (options?: { forceRefresh?: boolean }): Promise<string | null> => {
+  if (apiRequestAdapter) {
+    return "demo-local-token";
+  }
+
   const forceRefresh = options?.forceRefresh === true;
   const accessToken = authTokenStore.getAccessToken();
   if (!forceRefresh && accessToken && !isTokenExpired(accessToken, ACCESS_TOKEN_EXPIRY_SKEW_MS)) {
