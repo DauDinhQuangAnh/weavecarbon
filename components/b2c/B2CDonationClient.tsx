@@ -168,7 +168,12 @@ const B2CDonationClient: React.FC = () => {
   const { user, loading, authStatus, signOut } = useAuth();
   const t = useTranslations("b2c");
   const locale = "vi";
-  const { profile, isLoaded: profileLoaded } = useUserProfile(user?.email);
+  const {
+    profile,
+    isLoaded: profileLoaded,
+    addPoints,
+    refreshProfile,
+  } = useUserProfile(user?.email);
 
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const captureInputRef = useRef<HTMLInputElement | null>(null);
@@ -999,6 +1004,10 @@ const B2CDonationClient: React.FC = () => {
 
     try {
       const donation = await createB2CDonation(payload, draftImage.file);
+      if (donation.total_points > 0) {
+        addPoints(donation.total_points);
+      }
+      void refreshProfile({ silent: true });
       setSuccessDonation(donation);
       toast.success(
         t.has("donationWizard.successToast")

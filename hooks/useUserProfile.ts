@@ -21,14 +21,16 @@ export const useUserProfile = (userEmail?: string) => {
   const [profile, setProfile] = useState<UserProfile | null>(emptyProfile);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  const loadProfile = useCallback(async () => {
+  const loadProfile = useCallback(async (options?: { silent?: boolean }) => {
     if (!userEmail) {
       setProfile(null);
       setIsLoaded(true);
       return;
     }
 
-    setIsLoaded(false);
+    if (!options?.silent) {
+      setIsLoaded(false);
+    }
 
     try {
       const token = await ensureAccessToken();
