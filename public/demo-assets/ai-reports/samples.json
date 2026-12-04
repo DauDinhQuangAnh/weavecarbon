@@ -1,0 +1,39 @@
+{
+  "BC-01": {
+    "title": "Báo cáo carbon định kỳ",
+    "periodLabel": "Tháng 11/2026",
+    "subjectLabel": "Toàn doanh nghiệp",
+    "params": {
+      "period": "2026-11"
+    },
+    "aiModel": "weavecarbon-sample-rules-v1"
+  },
+  "BC-02": {
+    "title": "Kiểm kê khí nhà kính cấp cơ sở (Mẫu 06)",
+    "periodLabel": "Năm 2025",
+    "subjectLabel": "Xưởng nhuộm Long An (FAC-LA)",
+    "params": {
+      "reportingYear": 2025
+    },
+    "aiModel": "weavecarbon-sample-rules-v1"
+  },
+  "BC-04": {
+    "title": "Dấu chân carbon sản phẩm (PCF)",
+    "periodLabel": "Lần tính 18/11/2026",
+    "subjectLabel": "Quần jean denim (QJ-DEN-02)",
+    "params": {
+      "mode": "single"
+    },
+    "aiModel": "weavecarbon-sample-rules-v1"
+  },
+  "BC-09": {
+    "title": "Chất lượng dữ liệu & khoảng trống",
+    "periodLabel": "Tính đến 04/12/2026",
+    "subjectLabel": "Mục đích: Chung",
+    "params": {
+      "purpose": "general",
+      "asOf": "2026-12-04"
+    },
+    "aiModel": "weavecarbon-sample-rules-v1"
+  }
+}

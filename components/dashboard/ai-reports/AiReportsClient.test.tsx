@@ -1,0 +1,101 @@
+// @vitest-environment jsdom
+
+import React from "react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "@/lib/apiClient";
+import type { AiReport, AiReportDefinition } from "@/lib/aiReportsApi";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/report-builder" }));
+
+const api = vi.hoisted(() => ({
+  definitions: vi.fn(),
+  list: vi.fn(),
+  get: vi.fn(),
+  create: vi.fn(),
+  reassess: vi.fn(),
+  review: vi.fn(),
+  download: vi.fn(),
+}));
+vi.mock("@/lib/aiReportsApi", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/aiReportsApi")>()),
+  aiReportsApi: api,
+}));
+vi.mock("@/lib/products/productsQueries", () => ({ fetchProducts: vi.fn().mockResolvedValue({ items: [], pagination: { total: 0 } }) }));
+
+import AiReportsClient from "./AiReportsClient";
+
+const def = (code: AiReportDefinition["code"], title: string, params: AiReportDefinition["params"] = []): AiReportDefinition => ({
+  code, title, purpose: `Mục đích ${code}`, version: "1.0.0", params, questions: [{ id: `${code}-Q1`, text: "Câu hỏi?" }],
+});
+const DEFINITIONS = [
+  def("BC-01", "Báo cáo carbon định kỳ", [{ key: "period", label: "Kỳ báo cáo", type: "period", required: true, help: "Tháng (YYYY-MM) hoặc quý." }]),
+  def("BC-02", "Kiểm kê khí nhà kính cấp cơ sở (Mẫu 06)", [{ key: "reportingYear", label: "Năm kiểm kê", type: "year", required: true }]),
+  def("BC-04", "Dấu chân carbon sản phẩm (PCF)"),
+  def("BC-09", "Chất lượng dữ liệu & khoảng trống"),
+];
+const report = (overrides: Partial<AiReport> = {}): AiReport => ({
+  id: "r1", code: "BC-01", title: "Báo cáo carbon định kỳ", status: "completed", params: {}, useSample: true,
+  periodLabel: "Tháng 11/2026", subjectLabel: "Toàn doanh nghiệp", errorCode: null, errorMessage: null,
+  hasXlsx: true, hasPdf: true, aiProvider: "sample", aiModel: "m", reviewedBy: null, createdAt: "2026-12-05T08:00:00Z", completedAt: null,
+  ...overrides,
+});
+
+describe("AiReportsClient", () => {
+  beforeEach(() => {
+    Object.values(api).forEach((fn) => fn.mockReset());
+    api.definitions.mockResolvedValue(DEFINITIONS);
+    api.list.mockResolvedValue([]);
+  });
+  afterEach(() => cleanup());
+
+  it("shows the four report cards", async () => {
+    render(<AiReportsClient />);
+    for (const d of DEFINITIONS) expect(await screen.findByText(d.title)).toBeDefined();
+    expect(screen.getAllByText("Đợt 1").length).toBe(4);
+  });
+
+  it("shows the Vietnamese blocked message inline", async () => {
+    api.create.mockRejectedValue(new ApiError("Tháng 11/2026 chưa có dữ liệu hoạt động.", { status: 422, code: "AI_REPORT_NO_DATA" }));
+    render(<AiReportsClient />);
+    await screen.findByText("Báo cáo carbon định kỳ");
+    expect((screen.getByLabelText("Dùng dữ liệu mẫu") as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Tạo báo cáo" }));
+    expect(await screen.findByText("Tháng 11/2026 chưa có dữ liệu hoạt động.")).toBeDefined();
+    expect(api.create).toHaveBeenCalledWith(expect.objectContaining({ code: "BC-01", useSample: false }));
+  });
+
+  it("sends the selected report's params", async () => {
+    api.create.mockResolvedValue(report({ status: "queued" }));
+    render(<AiReportsClient />);
+    fireEvent.click(await screen.findByText("Kiểm kê khí nhà kính cấp cơ sở (Mẫu 06)"));
+    fireEvent.change(screen.getByLabelText("Năm kiểm kê"), { target: { value: "2025" } });
+    fireEvent.click(screen.getByRole("button", { name: "Tạo báo cáo" }));
+    await waitFor(() => expect(api.create).toHaveBeenCalledWith({ code: "BC-02", params: { reportingYear: 2025 }, useSample: false }));
+  });
+
+  it("lists history with downloads, reassess for partial and the error message", async () => {
+    api.list.mockResolvedValue([
+      report(),
+      report({ id: "r2", code: "BC-09", title: "Chất lượng dữ liệu & khoảng trống", status: "partial", hasPdf: false, errorMessage: "Chưa tạo được đánh giá AI." }),
+    ]);
+    api.reassess.mockResolvedValue(report({ id: "r2", status: "assessing" }));
+    render(<AiReportsClient />);
+    expect(await screen.findByText("Chưa tạo được đánh giá AI.")).toBeDefined();
+    expect(screen.getAllByRole("button", { name: /Tải XLSX/ }).length).toBe(2);
+    expect(screen.getAllByRole("button", { name: /Tải PDF/ }).length).toBe(1);
+    fireEvent.click(screen.getByRole("button", { name: "Tạo lại đánh giá" }));
+    await waitFor(() => expect(api.reassess).toHaveBeenCalledWith("r2"));
+  });
+
+  it("marks a report as reviewed with a name", async () => {
+    api.list.mockResolvedValue([report()]);
+    api.review.mockResolvedValue(report({ reviewedBy: "Trần Thị B" }));
+    render(<AiReportsClient />);
+    fireEvent.click(await screen.findByRole("button", { name: "Đánh dấu đã xem" }));
+    fireEvent.change(screen.getByLabelText("Tên người xem"), { target: { value: "Trần Thị B" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+    await waitFor(() => expect(api.review).toHaveBeenCalledWith("r1", "Trần Thị B"));
+    expect(await screen.findByText(/Đã xem bởi Trần Thị B/)).toBeDefined();
+  });
+});

@@ -1,0 +1,254 @@
+[
+  {
+    "code": "BC-01",
+    "title": "Báo cáo carbon định kỳ",
+    "shortTitle": "Carbon định kỳ",
+    "purpose": "Kỳ này phát thải bao nhiêu, do đâu, có gì bất thường và nên làm gì.",
+    "audience": "Giám đốc nhà máy, phụ trách ESG/sản xuất — họp giao ban tháng hoặc quý.",
+    "version": "1.0.0",
+    "params": [
+      {
+        "key": "period",
+        "label": "Kỳ báo cáo",
+        "type": "period",
+        "required": true,
+        "help": "Tháng (YYYY-MM) hoặc quý (YYYY-Q1…Q4)."
+      },
+      {
+        "key": "facilityName",
+        "label": "Cơ sở",
+        "type": "text",
+        "required": false,
+        "help": "Để trống = toàn doanh nghiệp."
+      }
+    ],
+    "questions": [
+      {
+        "id": "BC01-Q1",
+        "text": "Tóm lại, kỳ này phát thải bao nhiêu và tăng hay giảm so với kỳ trước?"
+      },
+      {
+        "id": "BC01-Q2",
+        "text": "Nguồn nào phát thải nhiều nhất, và nguồn nào thay đổi nhiều nhất?"
+      },
+      {
+        "id": "BC01-Q3",
+        "text": "Phát thải tăng/giảm là do sản xuất nhiều/ít hơn, hay do dùng năng lượng hiệu quả hơn/kém hơn?"
+      },
+      {
+        "id": "BC01-Q4",
+        "text": "Có số liệu nào bất thường cần kiểm tra lại không?"
+      },
+      {
+        "id": "BC01-Q5",
+        "text": "Cơ sở hoặc dây chuyền nào đang kéo phát thải lên?"
+      },
+      {
+        "id": "BC01-Q6",
+        "text": "Số liệu này tin được đến đâu?"
+      },
+      {
+        "id": "BC01-Q7",
+        "text": "Nên làm gì trước trong 30 ngày tới?"
+      }
+    ],
+    "scopeNotes": [
+      "Báo cáo quản trị nội bộ theo kỳ, không thay thế báo cáo kiểm kê khí nhà kính chính thức.",
+      "Phạm vi gồm Scope 1 (nhiên liệu đốt tại cơ sở) và Scope 2 (điện mua vào) từ hóa đơn đã nhập."
+    ]
+  },
+  {
+    "code": "BC-02",
+    "title": "Kiểm kê khí nhà kính cấp cơ sở (Mẫu 06)",
+    "shortTitle": "Mẫu 06 cấp cơ sở",
+    "purpose": "Hồ sơ kiểm kê KNK cấp cơ sở theo Mẫu 06 đã sẵn sàng để nộp/thẩm tra đến đâu.",
+    "audience": "Phụ trách môi trường của cơ sở thuộc danh mục phải kiểm kê — mỗi năm, trước hạn nộp.",
+    "version": "1.0.0",
+    "params": [
+      {
+        "key": "reportingYear",
+        "label": "Năm kiểm kê",
+        "type": "year",
+        "required": true
+      },
+      {
+        "key": "caseReference",
+        "label": "Mã hồ sơ MRV",
+        "type": "text",
+        "required": false,
+        "help": "Để trống = hồ sơ mới nhất của năm."
+      }
+    ],
+    "questions": [
+      {
+        "id": "BC02-Q1",
+        "text": "Tóm lại, tổng phát thải năm của cơ sở là bao nhiêu và đã đủ dữ liệu để lập Mẫu 06 chưa?"
+      },
+      {
+        "id": "BC02-Q2",
+        "text": "Mục nào trong Mẫu 06 còn trống hoặc chưa có chứng từ?"
+      },
+      {
+        "id": "BC02-Q3",
+        "text": "Năm nay chênh bao nhiêu so với năm trước, và có cần giải thích khi nộp không?"
+      },
+      {
+        "id": "BC02-Q4",
+        "text": "Hệ số phát thải đang dùng có đúng phiên bản hiện hành không, có hệ số nào là ước tính hoặc tự khai không?"
+      },
+      {
+        "id": "BC02-Q5",
+        "text": "Kế hoạch đo lường đã có và đã bao phủ hết các nguồn phát thải chưa?"
+      },
+      {
+        "id": "BC02-Q6",
+        "text": "Số liệu này tin được đến đâu?"
+      },
+      {
+        "id": "BC02-Q7",
+        "text": "Cần làm gì để kịp hạn nộp?"
+      }
+    ],
+    "scopeNotes": [
+      "Đây là bản rà soát mức sẵn sàng đi kèm, không phải Mẫu 06 để nộp. Bản in Mẫu 06 xuất riêng và không chứa nội dung AI.",
+      "WeaveCarbon không nộp hồ sơ cho cơ quan quản lý và không thay thế đơn vị thẩm định."
+    ]
+  },
+  {
+    "code": "BC-04",
+    "title": "Dấu chân carbon sản phẩm (PCF)",
+    "shortTitle": "PCF sản phẩm",
+    "purpose": "Mỗi sản phẩm phát thải bao nhiêu, phần nào gây ra và con số tin được đến đâu.",
+    "audience": "Kinh doanh (trả lời buyer), R&D, phụ trách ESG — khi buyer hỏi hoặc ra sản phẩm mới.",
+    "version": "1.0.0",
+    "params": [
+      {
+        "key": "mode",
+        "label": "Chế độ",
+        "type": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "single",
+            "label": "Một sản phẩm"
+          },
+          {
+            "value": "portfolio",
+            "label": "Danh mục sản phẩm"
+          }
+        ]
+      },
+      {
+        "key": "productId",
+        "label": "Sản phẩm",
+        "type": "product",
+        "required": false,
+        "help": "Để trống = sản phẩm phát thải cao nhất."
+      }
+    ],
+    "questions": [
+      {
+        "id": "BC04-Q1",
+        "text": "Tóm lại, sản phẩm này phát thải bao nhiêu trên mỗi đơn vị, giai đoạn nào chiếm nhiều nhất?"
+      },
+      {
+        "id": "BC04-Q2",
+        "text": "Nguyên liệu nào đóng góp nhiều nhất, và nếu thay thế thì giảm được khoảng bao nhiêu?"
+      },
+      {
+        "id": "BC04-Q3",
+        "text": "Con số này đã tính những gì và chưa tính những gì?"
+      },
+      {
+        "id": "BC04-Q4",
+        "text": "So với lần tính trước, kết quả thay đổi vì sao?"
+      },
+      {
+        "id": "BC04-Q5",
+        "text": "Đã có thể gửi con số này cho buyer chưa, cần ghi chú gì kèm theo?"
+      },
+      {
+        "id": "BC04-Q6",
+        "text": "Số liệu này tin được đến đâu?"
+      },
+      {
+        "id": "BC04-Q7",
+        "text": "Nên làm gì trước trong 30 ngày tới?"
+      }
+    ],
+    "scopeNotes": [
+      "Ranh giới mặc định: từ nguyên liệu đến cổng nhà máy (cradle-to-gate) cộng vận chuyển và bao bì đã khai báo.",
+      "Kết quả chưa được bên độc lập xác minh theo ISO 14067."
+    ]
+  },
+  {
+    "code": "BC-09",
+    "title": "Chất lượng dữ liệu & khoảng trống",
+    "shortTitle": "Chất lượng dữ liệu",
+    "purpose": "Dữ liệu đang thiếu ở đâu, chất lượng thế nào, ai cần bổ sung gì và trước hạn nào.",
+    "audience": "Người nhập liệu, phụ trách ESG — hằng tháng hoặc trước một báo cáo lớn.",
+    "version": "1.0.0",
+    "params": [
+      {
+        "key": "purpose",
+        "label": "Mục đích kiểm tra",
+        "type": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "general",
+            "label": "Chung"
+          },
+          {
+            "value": "mau06",
+            "label": "Chuẩn bị Mẫu 06"
+          },
+          {
+            "value": "pcf",
+            "label": "Chuẩn bị PCF"
+          },
+          {
+            "value": "buyer",
+            "label": "Chuẩn bị gói cho buyer"
+          }
+        ]
+      },
+      {
+        "key": "asOf",
+        "label": "Tính đến ngày",
+        "type": "date",
+        "required": false,
+        "help": "Để trống = hôm nay."
+      }
+    ],
+    "questions": [
+      {
+        "id": "BC09-Q1",
+        "text": "Tóm lại, dữ liệu hiện đủ và tốt đến mức nào?"
+      },
+      {
+        "id": "BC09-Q2",
+        "text": "Khoảng trống nào ảnh hưởng lớn nhất đến kết quả phát thải?"
+      },
+      {
+        "id": "BC09-Q3",
+        "text": "Việc nào đã quá hạn hoặc sắp đến hạn?"
+      },
+      {
+        "id": "BC09-Q4",
+        "text": "Dữ liệu nào đang dùng số ước tính hoặc tự khai mà có thể thay bằng số thực tế?"
+      },
+      {
+        "id": "BC09-Q5",
+        "text": "So với tháng trước, chất lượng dữ liệu tốt lên hay xấu đi?"
+      },
+      {
+        "id": "BC09-Q6",
+        "text": "Nên làm gì trước trong 30 ngày tới?"
+      }
+    ],
+    "scopeNotes": [
+      "Báo cáo nội bộ về độ đầy đủ và chất lượng dữ liệu; không đánh giá tính hợp pháp của hồ sơ."
+    ]
+  }
+]

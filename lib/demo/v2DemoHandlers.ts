@@ -5,6 +5,7 @@ import { fetchWithPolicy } from "@/lib/http/requestPolicy";
 import { getDemoEvidenceDocuments, resolveDemoEvidencePdfUrl } from "@/lib/demo/domain/operations";
 import { buildDemoChatAnswer } from "@/lib/demo/demoChat";
 import { INDUSTRIAL_CORE_DEMO_REGISTRY } from "@/lib/industrialCoreApi";
+import { handleAiReportsDemo } from "@/lib/demo/aiReportsDemo";
 
 type DemoMutate = <T>(mutator: (draft: DemoDataset) => T | Promise<T>) => Promise<T>;
 
@@ -53,6 +54,10 @@ export async function handleB2BDemoV2Endpoint(params: {
 }): Promise<{ handled: true; value: unknown } | null> {
   const { method, pathname, body, getDemoDataset, mutateDemoResult } = params;
   const payload = isObject(body) ? body : {};
+
+  // ── Báo cáo AI (Đợt 1): file mẫu sinh sẵn ──────────────────────────
+  const aiReports = await handleAiReportsDemo({ method, pathname, body, getDemoDataset, mutateDemoResult });
+  if (aiReports) return aiReports;
 
   // ── Evidence v2: Download authentic demo PDF ───────────────────────
   if (method === "GET" && /^\/evidence\/[^/]+\/download$/.test(pathname)) {

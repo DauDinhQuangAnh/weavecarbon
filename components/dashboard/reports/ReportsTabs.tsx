@@ -8,13 +8,13 @@ import { cn } from "@/lib/utils";
 
 /**
  * Một mục "Báo cáo" duy nhất trên menu (chuẩn Lovable):
- * AI Report Builder và các báo cáo đã lưu là hai tab của cùng một khu vực.
+ * Báo cáo AI và các báo cáo đã lưu là hai tab của cùng một khu vực.
  */
 export default function ReportsTabs() {
   const pathname = usePathname() ?? "";
   const base = isDemoPath(pathname) ? "/demo" : "";
   const tabs = [
-    { href: `${base}/report-builder`, label: "AI Report Builder", icon: Sparkles },
+    { href: `${base}/report-builder`, label: "Báo cáo AI", icon: Sparkles },
     { href: `${base}/reports/registry`, label: "Pháp lý & thị trường", icon: Scale },
     { href: `${base}/reports`, label: "Xuất dữ liệu & báo cáo đã lưu", icon: FileText },
   ];
