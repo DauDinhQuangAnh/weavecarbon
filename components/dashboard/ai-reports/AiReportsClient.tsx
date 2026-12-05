@@ -422,6 +422,11 @@ export default function AiReportsClient() {
                           <StatusPill label={status.label} tone={status.tone} />
                         </span>
                         {r.errorMessage && <p className="mt-1 max-w-xs text-xs text-muted-foreground">{r.errorMessage}</p>}
+                        {r.status === "completed" && (r.removedAnswers ?? 0) > 0 && (
+                          <p className="mt-1 max-w-xs rounded bg-warning/10 px-1.5 py-0.5 text-xs text-warning">
+                            Có {r.removedAnswers} câu chưa tạo được nhận định tự động
+                          </p>
+                        )}
                       </td>
                       <td className="px-3 py-3 text-xs text-muted-foreground">{formatDateTime(r.createdAt)}</td>
                       <td className="px-3 py-3">
@@ -443,6 +448,11 @@ export default function AiReportsClient() {
                         <div className="flex flex-wrap items-center gap-1.5">
                           {r.status === "partial" && (
                             <Button size="sm" variant="secondary" onClick={() => void reassess(r)}>
+                              Tạo lại đánh giá
+                            </Button>
+                          )}
+                          {r.status === "completed" && (r.removedAnswers ?? 0) > 0 && (
+                            <Button size="sm" variant="ghost" onClick={() => void reassess(r)}>
                               Tạo lại đánh giá
                             </Button>
                           )}

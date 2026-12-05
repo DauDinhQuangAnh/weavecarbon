@@ -98,4 +98,19 @@ describe("AiReportsClient", () => {
     await waitFor(() => expect(api.review).toHaveBeenCalledWith("r1", "Trần Thị B"));
     expect(await screen.findByText(/Đã xem bởi Trần Thị B/)).toBeDefined();
   });
+
+  it("flags completed reports with guard-removed answers and offers reassess", async () => {
+    api.list.mockResolvedValue([
+      report({ id: "r1", removedAnswers: 3 }),
+      report({ id: "r3", code: "BC-09", title: "Chất lượng dữ liệu & khoảng trống", removedAnswers: 0 }),
+    ]);
+    api.reassess.mockResolvedValue(report({ id: "r1", status: "assessing" }));
+    render(<AiReportsClient />);
+    expect(await screen.findByText("Có 3 câu chưa tạo được nhận định tự động")).toBeDefined();
+    const buttons = screen.getAllByRole("button", { name: "Tạo lại đánh giá" });
+    expect(buttons).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Đánh dấu đã xem" })).toHaveLength(2);
+    fireEvent.click(buttons[0]);
+    await waitFor(() => expect(api.reassess).toHaveBeenCalledWith("r1"));
+  });
 });
