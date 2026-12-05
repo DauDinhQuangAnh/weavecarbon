@@ -1,12 +1,10 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { setAppLanguage } from "@/lib/i18n/appLanguage";
+import { setAppLanguage, useAppLanguage } from "@/lib/i18n/appLanguage";
 import { landingMessages, type LandingLanguage } from "./landingMessages";
 
 export type { LandingLanguage };
-
-const STORAGE_KEY = "weavecarbon_language";
 
 interface LandingLanguageContextValue {
   language: LandingLanguage;
@@ -21,16 +19,10 @@ const LandingLanguageContext = createContext<LandingLanguageContextValue>({
 });
 
 export function LandingLanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<LandingLanguage>("vi");
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === "en" || saved === "vi") setLanguageState(saved);
-    } catch {
-      /* storage unavailable */
-    }
-  }, []);
+  // Lựa chọn đã lưu (đọc qua useSyncExternalStore); `chosen` giữ lựa chọn trong phiên khi localStorage không dùng được.
+  const saved = useAppLanguage();
+  const [chosen, setChosen] = useState<LandingLanguage | null>(null);
+  const language = chosen ?? saved;
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -41,7 +33,7 @@ export function LandingLanguageProvider({ children }: { children: ReactNode }) {
 
   const setLanguage = useCallback((next: LandingLanguage) => {
     setAppLanguage(next);
-    setLanguageState(next);
+    setChosen(next);
   }, []);
 
   const value = useMemo(() => ({ language, setLanguage, hasProvider: true }), [language, setLanguage]);

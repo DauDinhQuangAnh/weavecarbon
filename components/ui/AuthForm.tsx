@@ -21,8 +21,8 @@ import SocialLogin from "@/components/auth/SocialLogin";
 import EmailAuthTabs from "@/components/auth/EmailAuthTabs";
 import { useToast } from "@/hooks/useToast";
 import { Button } from "@/components/ui/button";
-import { clearGoogleOAuthInflightState } from "@/lib/auth/googleOAuth";const REMEMBER_EMAIL_KEY = "weavecarbon_auth_email";
-const REMEMBER_ME_KEY = "weavecarbon_auth_remember_me";
+import { clearGoogleOAuthInflightState } from "@/lib/auth/googleOAuth";
+import { useRememberedLogin } from "@/lib/auth/rememberedLogin";
 
 type AccountType = "b2b" | "b2c" | "admin";
 
@@ -66,9 +66,8 @@ const AuthForm: React.FC = () => {
   const [demoLoading, setDemoLoading] = useState<"b2b" | "b2c" | null>(null);
   const [activeTab, setActiveTab] = useState(searchParams.get("signup") === "1" ? "signup" : "login");
 
-  const [email, setEmail] = useState("");
+  const { email, setEmail, rememberMe, setRememberMe, rememberEmail } = useRememberedLogin();
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(false);
   const [mfaRequired, setMfaRequired] = useState(false);
   const [mfaCode, setMfaCode] = useState("");
   const [fullName, setFullName] = useState("");
@@ -143,20 +142,6 @@ const AuthForm: React.FC = () => {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const storedRememberMe = localStorage.getItem(REMEMBER_ME_KEY);
-    const rememberedEmail = localStorage.getItem(REMEMBER_EMAIL_KEY);
-
-    if (storedRememberMe === "0" || storedRememberMe === "1") {
-      setRememberMe(storedRememberMe === "1");
-    }
-    if (rememberedEmail) {
-      setEmail(rememberedEmail);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
     const resetGoogleAuthState = () => {
       clearGoogleOAuthInflightState();
       setIsLoading(false);
@@ -169,14 +154,6 @@ const AuthForm: React.FC = () => {
       window.removeEventListener("pageshow", resetGoogleAuthState);
     };
   }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    localStorage.setItem(REMEMBER_ME_KEY, rememberMe ? "1" : "0");
-    if (!rememberMe) {
-      localStorage.removeItem(REMEMBER_EMAIL_KEY);
-    }
-  }, [rememberMe]);
 
   useEffect(() => {
     if (!forceLogin || loading || forceLoginCheckedRef.current) return;
@@ -356,9 +333,7 @@ const AuthForm: React.FC = () => {
         variant: "destructive"
       });
     } else {
-      if (typeof window !== "undefined" && rememberMe) {
-        localStorage.setItem(REMEMBER_EMAIL_KEY, email.trim());
-      }
+      rememberEmail(email);
       const destination = await resolvePostLoginPath();
       setMfaRequired(false);
       setMfaCode("");

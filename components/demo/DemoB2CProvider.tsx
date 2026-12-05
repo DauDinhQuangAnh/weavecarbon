@@ -30,18 +30,25 @@ const DemoB2CProvider: React.FC<{ children: React.ReactNode }> = ({
 
   useLayoutEffect(() => {
     let active = true;
-    try {
-      setApiRequestAdapter(adapter);
-      if (active) {
-        setReady(true);
-        setError(null);
+
+    // Cùng cách với DemoProvider (B2B): cài adapter rồi báo sẵn sàng; cờ `active` chặn cập nhật sau khi rời trang.
+    const bootstrap = async () => {
+      try {
+        setApiRequestAdapter(adapter);
+        if (active) {
+          setReady(true);
+          setError(null);
+        }
+      } catch (err) {
+        if (active) {
+          setReady(false);
+          setError(err instanceof Error ? err.message : "Không thể tải chế độ demo B2C.");
+        }
       }
-    } catch (err) {
-      if (active) {
-        setReady(false);
-        setError(err instanceof Error ? err.message : "Không thể tải chế độ demo B2C.");
-      }
-    }
+    };
+
+    void bootstrap();
+
     return () => {
       active = false;
       setApiRequestAdapter(null);

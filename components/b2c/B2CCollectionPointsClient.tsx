@@ -292,8 +292,13 @@ const B2CCollectionPointsClient: React.FC = () => {
       return;
     }
 
-    autoLocateStartedRef.current = true;
-    requestCurrentLocation();
+    // Định vị lần đầu chạy ngoài thân effect (requestCurrentLocation cập nhật state ngay);
+    // hủy nếu effect bị dọn trước khi chạy, và chỉ đánh dấu đã định vị khi thực sự gọi.
+    const timer = window.setTimeout(() => {
+      autoLocateStartedRef.current = true;
+      requestCurrentLocation();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loading, requestCurrentLocation, user]);
 
   const handleSignOut = async () => {
