@@ -1,9 +1,10 @@
 import { api } from "@/lib/apiClient";
 
-/** Báo cáo AI (Đợt 1–3): XLSX số liệu + PDF đánh giá do AI tạo. API: /api/ai-reports */
+/** Báo cáo AI (Đợt 1–4): XLSX số liệu + PDF đánh giá do AI tạo. API: /api/ai-reports */
 
 export type AiReportCode =
-  | "BC-01" | "BC-02" | "BC-03" | "BC-04" | "BC-05" | "BC-06" | "BC-07" | "BC-08" | "BC-09" | "BC-10" | "BC-13" | "BC-14";
+  | "BC-01" | "BC-02" | "BC-03" | "BC-04" | "BC-05" | "BC-06" | "BC-07" | "BC-08" | "BC-09" | "BC-10"
+  | "BC-11" | "BC-12" | "BC-13" | "BC-14" | "BC-15";
 export type AiReportStatus = "queued" | "computing" | "data_ready" | "assessing" | "completed" | "partial" | "failed";
 export type AiReportFileKind = "xlsx" | "pdf";
 

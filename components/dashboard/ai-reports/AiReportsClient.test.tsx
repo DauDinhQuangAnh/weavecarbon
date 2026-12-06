@@ -49,6 +49,14 @@ const DEFINITIONS = [
     wave: 3,
   },
   { ...def("BC-14", "Tuân thủ sản phẩm theo thị trường"), wave: 3 },
+  { ...def("BC-11", "Nhà cung cấp & mức độ trọng yếu"), wave: 4 },
+  {
+    ...def("BC-12", "Rủi ro khí hậu", [
+      { key: "scenarioKind", label: "Loại kịch bản", type: "select", required: true, options: [{ value: "historical", label: "Quan trắc (lịch sử)" }, { value: "projection", label: "Dự phóng" }] },
+    ]),
+    wave: 4,
+  },
+  { ...def("BC-15", "Vận hành WeaveNode & đo lường"), wave: 4 },
 ];
 const report = (overrides: Partial<AiReport> = {}): AiReport => ({
   id: "r1", code: "BC-01", title: "Báo cáo carbon định kỳ", status: "completed", params: {}, useSample: true,
@@ -71,6 +79,13 @@ describe("AiReportsClient", () => {
     expect(screen.getAllByText("Đợt 1").length).toBe(4);
     expect(screen.getAllByText("Đợt 2").length).toBe(3);
     expect(screen.getAllByText("Đợt 3").length).toBe(2);
+    expect(screen.getAllByText("Đợt 4").length).toBe(3);
+  });
+
+  it("select params start on the report's first option (BC-12 kịch bản quan trắc)", async () => {
+    render(<AiReportsClient />);
+    fireEvent.click(await screen.findByText("Rủi ro khí hậu"));
+    expect(((await screen.findByLabelText(/Loại kịch bản/)) as HTMLSelectElement).value).toBe("historical");
   });
 
   it("text params show the placeholder the report defines", async () => {

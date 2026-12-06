@@ -585,6 +585,136 @@
     ]
   },
   {
+    "code": "BC-11",
+    "title": "Nhà cung cấp & mức độ trọng yếu",
+    "shortTitle": "Nhà cung cấp",
+    "purpose": "Cho biết nhà cung cấp nào quan trọng nhất xét theo carbon, rủi ro khí hậu và mức phụ thuộc, và dữ liệu nhà cung cấp đã đủ chưa (phục vụ Scope 3).",
+    "audience": "Mua hàng, phụ trách ESG — theo quý hoặc năm.",
+    "version": "1.0.0",
+    "wave": 4,
+    "params": [
+      {
+        "key": "period",
+        "label": "Kỳ",
+        "type": "text",
+        "required": false,
+        "placeholder": "2026 hoặc 2026-Q4",
+        "help": "Để trống = lần chấm điểm mới nhất của mỗi nhà cung cấp."
+      },
+      {
+        "key": "modelReference",
+        "label": "Mô hình trọng số",
+        "type": "text",
+        "required": false,
+        "help": "Mã mô hình đã duyệt; để trống = mô hình đã duyệt mới nhất."
+      },
+      {
+        "key": "supplierGroup",
+        "label": "Nhóm nhà cung cấp",
+        "type": "text",
+        "required": false,
+        "placeholder": "Vải",
+        "help": "Nhóm mua hàng; để trống = mọi nhóm."
+      }
+    ],
+    "questions": [
+      {
+        "id": "BC11-Q1",
+        "text": "Tóm lại, những nhà cung cấp nào cần chú ý nhất và vì sao?"
+      },
+      {
+        "id": "BC11-Q2",
+        "text": "Bao nhiêu phần phát thải chuỗi cung ứng đã có số liệu thật từ nhà cung cấp?"
+      },
+      {
+        "id": "BC11-Q3",
+        "text": "Nhà cung cấp nào chưa phản hồi yêu cầu dữ liệu?"
+      },
+      {
+        "id": "BC11-Q4",
+        "text": "Nếu một nhà cung cấp quan trọng gặp sự cố khí hậu, ảnh hưởng đến sản xuất ra sao?"
+      },
+      {
+        "id": "BC11-Q5",
+        "text": "Nên làm gì trước trong 30 ngày tới?"
+      }
+    ],
+    "scopeNotes": [
+      "Điểm trọng yếu tính theo mô hình trọng số đã duyệt; điểm của từng nhà cung cấp chưa được chuyên gia rà soát.",
+      "Số liệu carbon của nhà cung cấp có thể là số do nhà cung cấp gửi, số ước tính hoặc hệ số thay thế — được tách riêng."
+    ]
+  },
+  {
+    "code": "BC-12",
+    "title": "Rủi ro khí hậu",
+    "shortTitle": "Rủi ro khí hậu",
+    "purpose": "Sàng lọc rủi ro khí hậu vật lý (nắng nóng, hạn hán, mưa cực đoan) cho cơ sở và địa điểm nhà cung cấp.",
+    "audience": "Ban giám đốc — mỗi năm hoặc khi mở cơ sở mới.",
+    "version": "1.0.0",
+    "wave": 4,
+    "params": [
+      {
+        "key": "scenarioKind",
+        "label": "Loại kịch bản",
+        "type": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "historical",
+            "label": "Quan trắc (lịch sử)"
+          },
+          {
+            "value": "projection",
+            "label": "Dự phóng"
+          }
+        ]
+      },
+      {
+        "key": "subjects",
+        "label": "Địa điểm",
+        "type": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "all",
+            "label": "Cơ sở và nhà cung cấp"
+          },
+          {
+            "value": "facilities",
+            "label": "Chỉ cơ sở"
+          },
+          {
+            "value": "suppliers",
+            "label": "Chỉ nhà cung cấp"
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "BC12-Q1",
+        "text": "Tóm lại, địa điểm nào có rủi ro cao nhất và với loại hiểm họa nào?"
+      },
+      {
+        "id": "BC12-Q2",
+        "text": "Đánh giá này chắc chắn đến đâu (nguồn dữ liệu, độ phân giải)?"
+      },
+      {
+        "id": "BC12-Q3",
+        "text": "Cơ sở hoặc nhà cung cấp nào vừa rủi ro cao vừa quan trọng với sản xuất?"
+      },
+      {
+        "id": "BC12-Q4",
+        "text": "Nên làm gì trước trong 30 ngày tới?"
+      }
+    ],
+    "scopeNotes": [
+      "Dữ liệu khí hậu chưa hiệu chỉnh tại chỗ và chưa có chuyên gia duyệt: mọi kết quả là sàng lọc ban đầu.",
+      "Hệ thống mới sàng lọc nắng nóng, hạn hán, mưa cực đoan; ngập và bão chưa có trong bộ dữ liệu.",
+      "Mức phơi nhiễm và dễ tổn thương (1–5) do doanh nghiệp tự chấm kèm lý do."
+    ]
+  },
+  {
     "code": "BC-13",
     "title": "Bộ hồ sơ lô hàng xuất khẩu",
     "shortTitle": "Hồ sơ lô hàng",
@@ -692,6 +822,62 @@
       "Bộ quy tắc sàng lọc khả năng áp dụng cho thị trường EU có phạm vi giới hạn; mỗi yêu cầu chỉ ở mức \"có khả năng áp dụng, cần chuyên gia xác nhận\".",
       "Đánh giá khả năng áp dụng và tuyên bố môi trường lấy từ lô hàng xuất khẩu gần nhất có sản phẩm này; hồ sơ lấy từ chứng từ tuân thủ đã gắn với sản phẩm.",
       "Quy định truy xuất nguồn gốc trong nước (Nghị định 37/2026 và 372/2026, hiệu lực 01/01/2027) chưa có trong bộ quy tắc."
+    ]
+  },
+  {
+    "code": "BC-15",
+    "title": "Vận hành WeaveNode & đo lường",
+    "shortTitle": "WeaveNode",
+    "purpose": "Cho biết thiết bị đo hoạt động thế nào và dữ liệu đo tin được đến đâu: thiết bị mất kết nối, giờ mất dữ liệu, chênh giữa đồng hồ tổng và đồng hồ nhánh, chênh với hóa đơn.",
+    "audience": "Kỹ thuật, phụ trách năng lượng — hằng tháng.",
+    "version": "1.0.0",
+    "wave": 4,
+    "params": [
+      {
+        "key": "period",
+        "label": "Kỳ báo cáo",
+        "type": "period",
+        "required": true,
+        "help": "Tháng (YYYY-MM) hoặc quý (YYYY-Q1…Q4), theo giờ Việt Nam."
+      },
+      {
+        "key": "facilityReference",
+        "label": "Cơ sở",
+        "type": "text",
+        "required": false,
+        "placeholder": "CS-01",
+        "help": "Mã cơ sở; để trống = mọi cơ sở có WeaveNode."
+      },
+      {
+        "key": "deviceReference",
+        "label": "Thiết bị",
+        "type": "text",
+        "required": false,
+        "placeholder": "WN-01",
+        "help": "Mã thiết bị; để trống = mọi thiết bị."
+      }
+    ],
+    "questions": [
+      {
+        "id": "BC15-Q1",
+        "text": "Tóm lại, thiết bị nào đang có vấn đề?"
+      },
+      {
+        "id": "BC15-Q2",
+        "text": "Kỳ này mất bao nhiêu giờ dữ liệu đo, và ảnh hưởng đến số liệu nào?"
+      },
+      {
+        "id": "BC15-Q3",
+        "text": "Tổng các đồng hồ nhánh có khớp với đồng hồ tổng và hóa đơn điện không?"
+      },
+      {
+        "id": "BC15-Q4",
+        "text": "Nên làm gì trước trong 30 ngày tới?"
+      }
+    ],
+    "scopeNotes": [
+      "Giờ mất dữ liệu tính trong thời gian thiết bị còn hiệu lực (từ lúc đăng ký đến lúc thu hồi), theo giờ Việt Nam.",
+      "Đồng hồ so với hóa đơn: chỉ so đồng hồ tổng điện năng với hóa đơn điện cùng tên cơ sở và tháng; tháng có giờ mất dữ liệu không kết luận lệch."
     ]
   }
 ]

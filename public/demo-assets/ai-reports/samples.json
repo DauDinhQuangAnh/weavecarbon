@@ -88,6 +88,23 @@
     },
     "aiModel": "weavecarbon-sample-rules-v1"
   },
+  "BC-11": {
+    "title": "Nhà cung cấp & mức độ trọng yếu",
+    "periodLabel": "01/07/2026–31/12/2026",
+    "subjectLabel": "Mô hình MH-TRONGYEU (bản 2)",
+    "params": {},
+    "aiModel": "weavecarbon-sample-rules-v1"
+  },
+  "BC-12": {
+    "title": "Rủi ro khí hậu",
+    "periodLabel": "Quan trắc 1995–2024",
+    "subjectLabel": "4 địa điểm · cơ sở và nhà cung cấp",
+    "params": {
+      "scenarioKind": "historical",
+      "subjects": "all"
+    },
+    "aiModel": "weavecarbon-sample-rules-v1"
+  },
   "BC-13": {
     "title": "Bộ hồ sơ lô hàng xuất khẩu",
     "periodLabel": "Lô LH-2026-118",
@@ -101,6 +118,15 @@
     "subjectLabel": "AT-COT-01 · Áo thun cotton · HS 610910",
     "params": {
       "market": "EU"
+    },
+    "aiModel": "weavecarbon-sample-rules-v1"
+  },
+  "BC-15": {
+    "title": "Vận hành WeaveNode & đo lường",
+    "periodLabel": "Tháng 11/2026",
+    "subjectLabel": "Nhà máy may Bình Dương · 4 thiết bị",
+    "params": {
+      "period": "2026-11"
     },
     "aiModel": "weavecarbon-sample-rules-v1"
   }
