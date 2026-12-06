@@ -126,7 +126,7 @@ function ParamField({
         id={id}
         type={type}
         value={value}
-        placeholder={param.type === "period" ? "2026-11 hoặc 2026-Q4" : undefined}
+        placeholder={param.placeholder ?? (param.type === "period" ? "2026-11 hoặc 2026-Q4" : undefined)}
         min={param.type === "year" ? 2020 : undefined}
         max={param.type === "year" ? 2100 : undefined}
         onChange={(e) => onChange(e.target.value)}

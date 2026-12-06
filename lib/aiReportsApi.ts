@@ -1,8 +1,9 @@
 import { api } from "@/lib/apiClient";
 
-/** Báo cáo AI (Đợt 1–2): XLSX số liệu + PDF đánh giá do AI tạo. API: /api/ai-reports */
+/** Báo cáo AI (Đợt 1–3): XLSX số liệu + PDF đánh giá do AI tạo. API: /api/ai-reports */
 
-export type AiReportCode = "BC-01" | "BC-02" | "BC-03" | "BC-04" | "BC-05" | "BC-09" | "BC-10";
+export type AiReportCode =
+  | "BC-01" | "BC-02" | "BC-03" | "BC-04" | "BC-05" | "BC-06" | "BC-07" | "BC-08" | "BC-09" | "BC-10" | "BC-13" | "BC-14";
 export type AiReportStatus = "queued" | "computing" | "data_ready" | "assessing" | "completed" | "partial" | "failed";
 export type AiReportFileKind = "xlsx" | "pdf";
 
@@ -17,6 +18,8 @@ export interface AiReportParam {
   type: "period" | "year" | "text" | "select" | "product" | "date";
   required: boolean;
   help?: string;
+  /** Gợi ý mẫu trong ô nhập (vd. mã CN "7208 51 00"). */
+  placeholder?: string;
   /** Nhãn của lựa chọn "để trống" trong ô chọn sản phẩm (mỗi báo cáo có ý nghĩa riêng). */
   emptyLabel?: string;
   options?: AiReportParamOption[];

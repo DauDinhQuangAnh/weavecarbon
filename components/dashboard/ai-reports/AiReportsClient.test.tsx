@@ -41,6 +41,14 @@ const DEFINITIONS = [
     ]),
     wave: 2,
   },
+  {
+    ...def("BC-08", "CBAM (chỉ hàng thuộc Phụ lục I)", [
+      { key: "cnCode", label: "Mã CN của hàng", type: "text", required: true, placeholder: "7208 51 00" },
+      { key: "period", label: "Kỳ", type: "text", required: false, placeholder: "2026 hoặc 2026-Q2" },
+    ]),
+    wave: 3,
+  },
+  { ...def("BC-14", "Tuân thủ sản phẩm theo thị trường"), wave: 3 },
 ];
 const report = (overrides: Partial<AiReport> = {}): AiReport => ({
   id: "r1", code: "BC-01", title: "Báo cáo carbon định kỳ", status: "completed", params: {}, useSample: true,
@@ -62,6 +70,14 @@ describe("AiReportsClient", () => {
     for (const d of DEFINITIONS) expect(await screen.findByText(d.title)).toBeDefined();
     expect(screen.getAllByText("Đợt 1").length).toBe(4);
     expect(screen.getAllByText("Đợt 2").length).toBe(3);
+    expect(screen.getAllByText("Đợt 3").length).toBe(2);
+  });
+
+  it("text params show the placeholder the report defines", async () => {
+    render(<AiReportsClient />);
+    fireEvent.click(await screen.findByText("CBAM (chỉ hàng thuộc Phụ lục I)"));
+    expect(((await screen.findByLabelText(/Mã CN của hàng/)) as HTMLInputElement).placeholder).toBe("7208 51 00");
+    expect((screen.getByLabelText(/^Kỳ/) as HTMLInputElement).placeholder).toBe("2026 hoặc 2026-Q2");
   });
 
   it("product picker shows the report's own empty-choice label", async () => {

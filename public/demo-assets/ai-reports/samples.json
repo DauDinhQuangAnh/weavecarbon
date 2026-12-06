@@ -44,6 +44,22 @@
     },
     "aiModel": "weavecarbon-sample-rules-v1"
   },
+  "BC-06": {
+    "title": "Hạn ngạch & MRV",
+    "periodLabel": "Năm 2026",
+    "subjectLabel": "Xưởng nhuộm Long An",
+    "params": {
+      "reportingYear": 2026
+    },
+    "aiModel": "weavecarbon-sample-rules-v1"
+  },
+  "BC-07": {
+    "title": "Lộ trình giảm phát thải",
+    "periodLabel": "Tính đến 04/12/2026",
+    "subjectLabel": "Toàn doanh nghiệp · 4 sáng kiến còn hiệu lực",
+    "params": {},
+    "aiModel": "weavecarbon-sample-rules-v1"
+  },
   "BC-09": {
     "title": "Chất lượng dữ liệu & khoảng trống",
     "periodLabel": "Tính đến 04/12/2026",
@@ -60,6 +76,31 @@
     "subjectLabel": "AT-COT-01 · Áo thun cotton",
     "params": {
       "recipient": "buyer"
+    },
+    "aiModel": "weavecarbon-sample-rules-v1"
+  },
+  "BC-08": {
+    "title": "CBAM (chỉ hàng thuộc Phụ lục I)",
+    "periodLabel": "01/01/2026–30/06/2026",
+    "subjectLabel": "CN 72085100 · Nhà máy thép cán nóng (mẫu) · Nhà nhập khẩu mẫu tại EU",
+    "params": {
+      "cnCode": "72085100"
+    },
+    "aiModel": "weavecarbon-sample-rules-v1"
+  },
+  "BC-13": {
+    "title": "Bộ hồ sơ lô hàng xuất khẩu",
+    "periodLabel": "Lô LH-2026-118",
+    "subjectLabel": "Hóa đơn INV-2026-118 · thị trường EU",
+    "params": {},
+    "aiModel": "weavecarbon-sample-rules-v1"
+  },
+  "BC-14": {
+    "title": "Tuân thủ sản phẩm theo thị trường",
+    "periodLabel": "Thị trường EU · 20/11/2026",
+    "subjectLabel": "AT-COT-01 · Áo thun cotton · HS 610910",
+    "params": {
+      "market": "EU"
     },
     "aiModel": "weavecarbon-sample-rules-v1"
   }

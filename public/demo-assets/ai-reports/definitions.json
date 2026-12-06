@@ -310,6 +310,148 @@
     ]
   },
   {
+    "code": "BC-06",
+    "title": "Hạn ngạch & MRV",
+    "shortTitle": "Hạn ngạch",
+    "purpose": "Theo dõi phát thải đã kiểm kê so với hạn ngạch được cơ quan có thẩm quyền phân bổ, và dự phóng thừa / thiếu cuối năm.",
+    "audience": "Phụ trách môi trường của cơ sở được phân bổ hạn ngạch — theo quý và cuối năm.",
+    "version": "1.0.0",
+    "wave": 3,
+    "params": [
+      {
+        "key": "reportingYear",
+        "label": "Năm",
+        "type": "year",
+        "required": true
+      }
+    ],
+    "questions": [
+      {
+        "id": "BC06-Q1",
+        "text": "Tóm lại, đến nay cơ sở đã dùng bao nhiêu phần trăm hạn ngạch?"
+      },
+      {
+        "id": "BC06-Q2",
+        "text": "Nếu giữ tốc độ hiện tại, cuối kỳ sẽ thừa hay thiếu khoảng bao nhiêu?"
+      },
+      {
+        "id": "BC06-Q3",
+        "text": "Những sáng kiến giảm phát thải nào đang ảnh hưởng đến kết quả này?"
+      },
+      {
+        "id": "BC06-Q4",
+        "text": "Số liệu này tin được đến đâu?"
+      },
+      {
+        "id": "BC06-Q5",
+        "text": "Nên làm gì trước trong 30 ngày tới?"
+      }
+    ],
+    "scopeNotes": [
+      "Phát thải = Scope 1 + Scope 2 theo lưới điện của cơ sở, lấy từ bản kiểm kê gắn với vị thế hạn ngạch.",
+      "Dự phóng \"giữ tốc độ\" = lũy kế ÷ số tháng đã có dữ liệu × 12. Dương = thiếu hạn ngạch, âm = thừa.",
+      "Bản ghi phân bổ và tín chỉ chỉ để tham chiếu nội bộ; không chứng minh quyền sở hữu, chuyển nhượng hay nộp trả trên hệ thống đăng ký."
+    ]
+  },
+  {
+    "code": "BC-07",
+    "title": "Lộ trình giảm phát thải",
+    "shortTitle": "Giảm phát thải",
+    "purpose": "Theo dõi các sáng kiến giảm phát thải: tiến độ, lượng giảm dự kiến so với phần đã hoàn thành và đã có bằng chứng.",
+    "audience": "Ban giám đốc, phụ trách ESG — theo quý hoặc năm.",
+    "version": "1.0.0",
+    "wave": 3,
+    "params": [],
+    "questions": [
+      {
+        "id": "BC07-Q1",
+        "text": "Tóm lại, doanh nghiệp có đang đi đúng hướng để đạt mục tiêu giảm phát thải không?"
+      },
+      {
+        "id": "BC07-Q2",
+        "text": "Sáng kiến nào giảm được nhiều nhất, sáng kiến nào đang chậm?"
+      },
+      {
+        "id": "BC07-Q3",
+        "text": "Phần giảm nào đã có bằng chứng, phần nào mới là dự kiến?"
+      },
+      {
+        "id": "BC07-Q4",
+        "text": "Còn cách mục tiêu bao xa?"
+      },
+      {
+        "id": "BC07-Q5",
+        "text": "Nên làm gì trước trong 30 ngày tới?"
+      }
+    ],
+    "scopeNotes": [
+      "Mục tiêu = tổng mục tiêu giảm của các sáng kiến còn hiệu lực (không tính sáng kiến đã hủy); dùng bản mới nhất của mỗi sáng kiến và kịch bản.",
+      "Giảm dự kiến = tổng lượng giảm của các kịch bản \"theo kế hoạch\"; kịch bản thận trọng / bất lợi chỉ để tham khảo.",
+      "\"Đã hoàn thành, có bằng chứng\" = lượng giảm theo kịch bản của sáng kiến đã hoàn thành và có chứng từ giám sát hoặc xác minh — chưa phải số đo thực tế."
+    ]
+  },
+  {
+    "code": "BC-08",
+    "title": "CBAM (chỉ hàng thuộc Phụ lục I)",
+    "shortTitle": "CBAM",
+    "purpose": "Chuẩn bị số liệu phát thải nội hàm trên mỗi tấn cho hàng thuộc Phụ lục I của CBAM (xi măng, sắt thép, nhôm, phân bón, điện, hydro) để cung cấp cho nhà nhập khẩu EU.",
+    "audience": "Xuất khẩu, phụ trách môi trường của doanh nghiệp ngành nặng — theo quý hoặc khi nhà nhập khẩu yêu cầu.",
+    "version": "1.0.0",
+    "wave": 3,
+    "params": [
+      {
+        "key": "cnCode",
+        "label": "Mã CN của hàng",
+        "type": "text",
+        "required": true,
+        "placeholder": "7208 51 00",
+        "help": "Mã CN 8 chữ số. Hàng dệt may (chương 61/62) và giày dép (chương 64) không thuộc CBAM."
+      },
+      {
+        "key": "period",
+        "label": "Kỳ",
+        "type": "text",
+        "required": false,
+        "placeholder": "2026 hoặc 2026-Q2",
+        "help": "Để trống = bản tính thí điểm mới nhất của ngành."
+      },
+      {
+        "key": "importerName",
+        "label": "Nhà nhập khẩu EU",
+        "type": "text",
+        "required": false,
+        "help": "Tùy chọn, in trên bìa báo cáo."
+      }
+    ],
+    "questions": [
+      {
+        "id": "BC08-Q1",
+        "text": "Tóm lại, những mặt hàng nào thuộc phạm vi CBAM và vì sao?"
+      },
+      {
+        "id": "BC08-Q2",
+        "text": "Phát thải nội hàm trên mỗi tấn là bao nhiêu, đang dùng số thực tế hay giá trị mặc định?"
+      },
+      {
+        "id": "BC08-Q3",
+        "text": "Còn thiếu dữ liệu gì mà nhà nhập khẩu EU thường yêu cầu?"
+      },
+      {
+        "id": "BC08-Q4",
+        "text": "Số liệu này tin được đến đâu?"
+      },
+      {
+        "id": "BC08-Q5",
+        "text": "Nên làm gì trước trong 30 ngày tới?"
+      }
+    ],
+    "scopeNotes": [
+      "Sàng lọc phạm vi dùng bảng mã Phụ lục I có phiên bản của hệ thống; mã chỉ khớp tiền tố cần hải quan / pháp lý rà soát.",
+      "Phát thải nội hàm lấy từ bản tính thí điểm của gói ngành (chưa được chuyên gia phê duyệt); phần biểu mẫu chính thức của EU sẽ làm sau.",
+      "Báo cáo không tính nghĩa vụ tài chính hay giá chứng chỉ CBAM."
+    ]
+  },
+  {
     "code": "BC-09",
     "title": "Chất lượng dữ liệu & khoảng trống",
     "shortTitle": "Chất lượng dữ liệu",
@@ -440,6 +582,116 @@
       "Gói ZIP bất biến và link chia sẻ có thời hạn vẫn tạo ở trang Gói bằng chứng; báo cáo này chỉ rà soát mức sẵn sàng của gói đã tạo.",
       "Bản này áp dụng cho gói bằng chứng theo sản phẩm (dấu chân carbon sản phẩm).",
       "Độ phủ chứng từ theo quy tắc của gói: mỗi mục tính cần chứng từ hoạt động và chứng từ hệ số có ghi kỳ và gắn đúng mục."
+    ]
+  },
+  {
+    "code": "BC-13",
+    "title": "Bộ hồ sơ lô hàng xuất khẩu",
+    "shortTitle": "Hồ sơ lô hàng",
+    "purpose": "Rà soát một lần cho cả bộ chứng từ của lô hàng: đủ chưa, các chứng từ có khớp nhau không, còn thiếu gì trước khi giao cho broker hoặc nhà nhập khẩu.",
+    "audience": "Xuất nhập khẩu — mỗi lô hàng, trước khi giao hồ sơ.",
+    "version": "1.0.0",
+    "wave": 3,
+    "params": [
+      {
+        "key": "shipmentReference",
+        "label": "Mã lô hàng",
+        "type": "text",
+        "required": false,
+        "help": "Để trống = lô hàng mới nhất có hồ sơ xuất khẩu."
+      }
+    ],
+    "questions": [
+      {
+        "id": "BC13-Q1",
+        "text": "Tóm lại, bộ hồ sơ của lô hàng này đã đủ chứng từ chưa?"
+      },
+      {
+        "id": "BC13-Q2",
+        "text": "Các chứng từ có khớp nhau không (số kiện, trọng lượng, giá trị, mã HS)?"
+      },
+      {
+        "id": "BC13-Q3",
+        "text": "Còn trường thông tin bắt buộc nào bị thiếu?"
+      },
+      {
+        "id": "BC13-Q4",
+        "text": "Chứng từ nào vẫn đang ở dạng nháp hoặc chưa duyệt?"
+      },
+      {
+        "id": "BC13-Q5",
+        "text": "Cần làm gì trước khi giao hồ sơ cho broker / nhà nhập khẩu?"
+      }
+    ],
+    "scopeNotes": [
+      "Các chứng từ giữ nguyên định dạng, quy trình duyệt và mã kiểm tra hiện có; báo cáo này chỉ rà soát bản mới nhất của từng loại.",
+      "Đối chiếu chéo dùng dữ liệu lô hàng hiện tại: trọng lượng cho phép lệch 0,5 %, giá trị lệch 0,1 %, số kiện phải bằng nhau.",
+      "WeaveCarbon chuẩn bị dữ liệu để bàn giao cho broker / nhà nhập khẩu, không nộp trực tiếp cho cơ quan hải quan."
+    ]
+  },
+  {
+    "code": "BC-14",
+    "title": "Tuân thủ sản phẩm theo thị trường",
+    "shortTitle": "Tuân thủ thị trường",
+    "purpose": "Với một sản phẩm và một thị trường: những yêu cầu nào có khả năng áp dụng, yêu cầu nào đã có hồ sơ, còn thiếu gì.",
+    "audience": "Xuất khẩu, chất lượng — khi chuẩn bị bán sản phẩm vào một thị trường.",
+    "version": "1.0.0",
+    "wave": 3,
+    "params": [
+      {
+        "key": "productId",
+        "label": "Sản phẩm",
+        "type": "product",
+        "required": false,
+        "help": "Để trống = sản phẩm của lô hàng xuất khẩu gần nhất.",
+        "emptyLabel": "Sản phẩm của lô hàng xuất khẩu gần nhất"
+      },
+      {
+        "key": "market",
+        "label": "Thị trường",
+        "type": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "EU",
+            "label": "Liên minh châu Âu (EU)"
+          }
+        ]
+      },
+      {
+        "key": "assessmentDate",
+        "label": "Ngày đánh giá",
+        "type": "date",
+        "required": false,
+        "help": "Áp dụng quy định theo ngày hiệu lực; để trống = hôm nay."
+      }
+    ],
+    "questions": [
+      {
+        "id": "BC14-Q1",
+        "text": "Tóm lại, sản phẩm này khi bán vào thị trường này cần lưu ý những yêu cầu nào?"
+      },
+      {
+        "id": "BC14-Q2",
+        "text": "Yêu cầu nào đã có hồ sơ, yêu cầu nào chưa?"
+      },
+      {
+        "id": "BC14-Q3",
+        "text": "Có yêu cầu nào sắp có hiệu lực cần chuẩn bị trước không?"
+      },
+      {
+        "id": "BC14-Q4",
+        "text": "Các tuyên bố môi trường đang dùng (ví dụ “tái chế”) đã có hồ sơ chứng minh chưa?"
+      },
+      {
+        "id": "BC14-Q5",
+        "text": "Nên làm gì trước trong 30 ngày tới?"
+      }
+    ],
+    "scopeNotes": [
+      "Bộ quy tắc sàng lọc khả năng áp dụng cho thị trường EU có phạm vi giới hạn; mỗi yêu cầu chỉ ở mức \"có khả năng áp dụng, cần chuyên gia xác nhận\".",
+      "Đánh giá khả năng áp dụng và tuyên bố môi trường lấy từ lô hàng xuất khẩu gần nhất có sản phẩm này; hồ sơ lấy từ chứng từ tuân thủ đã gắn với sản phẩm.",
+      "Quy định truy xuất nguồn gốc trong nước (Nghị định 37/2026 và 372/2026, hiệu lực 01/01/2027) chưa có trong bộ quy tắc."
     ]
   }
 ]
