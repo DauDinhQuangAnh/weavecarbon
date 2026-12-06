@@ -44,6 +44,8 @@ describe("aiReportsApi", () => {
   it("names files the same way as the server", () => {
     expect(aiReportFileName({ code: "BC-01", periodLabel: "Tháng 11/2026", useSample: true }, "xlsx")).toBe("BC-01_Thang-11-2026_DEMO.xlsx");
     expect(aiReportFileName({ code: "BC-09", periodLabel: "Tính đến 04/12/2026", useSample: false }, "pdf")).toBe("BC-09_Tinh-den-04-12-2026.pdf");
+    expect(aiReportFileName({ code: "BC-05", periodLabel: "Lô LH-2026-118", useSample: true }, "xlsx")).toBe("BC-05_Lo-LH-2026-118_DEMO.xlsx");
+    expect(aiReportFileName({ code: "BC-10", periodLabel: "Gói lần 2 · gửi buyer", useSample: true }, "pdf")).toBe("BC-10_Goi-lan-2-gui-buyer_DEMO.pdf");
   });
 
   it("knows terminal statuses", () => {

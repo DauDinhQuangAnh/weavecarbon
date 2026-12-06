@@ -33,6 +33,14 @@ const DEFINITIONS = [
   def("BC-02", "Kiểm kê khí nhà kính cấp cơ sở (Mẫu 06)", [{ key: "reportingYear", label: "Năm kiểm kê", type: "year", required: true }]),
   def("BC-04", "Dấu chân carbon sản phẩm (PCF)"),
   def("BC-09", "Chất lượng dữ liệu & khoảng trống"),
+  { ...def("BC-03", "Kiểm kê khí nhà kính cấp doanh nghiệp"), wave: 2 },
+  { ...def("BC-05", "Carbon theo lô hàng"), wave: 2 },
+  {
+    ...def("BC-10", "Gói bằng chứng (cho buyer / bên xác minh)", [
+      { key: "productId", label: "Sản phẩm", type: "product", required: false, emptyLabel: "Gói bằng chứng hoàn tất gần nhất" },
+    ]),
+    wave: 2,
+  },
 ];
 const report = (overrides: Partial<AiReport> = {}): AiReport => ({
   id: "r1", code: "BC-01", title: "Báo cáo carbon định kỳ", status: "completed", params: {}, useSample: true,
@@ -49,10 +57,18 @@ describe("AiReportsClient", () => {
   });
   afterEach(() => cleanup());
 
-  it("shows the four report cards", async () => {
+  it("shows every report card with its rollout wave", async () => {
     render(<AiReportsClient />);
     for (const d of DEFINITIONS) expect(await screen.findByText(d.title)).toBeDefined();
     expect(screen.getAllByText("Đợt 1").length).toBe(4);
+    expect(screen.getAllByText("Đợt 2").length).toBe(3);
+  });
+
+  it("product picker shows the report's own empty-choice label", async () => {
+    render(<AiReportsClient />);
+    fireEvent.click(await screen.findByText("Gói bằng chứng (cho buyer / bên xác minh)"));
+    const picker = (await screen.findByLabelText("Sản phẩm")) as HTMLSelectElement;
+    expect(picker.options[0].textContent).toBe("Gói bằng chứng hoàn tất gần nhất");
   });
 
   it("shows the Vietnamese blocked message inline", async () => {

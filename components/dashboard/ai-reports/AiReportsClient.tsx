@@ -115,7 +115,7 @@ function ParamField({
   } else if (param.type === "product") {
     control = (
       <select id={id} className={fieldClass} value={value} disabled={useSample} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{useSample ? "Sản phẩm mẫu phát thải cao nhất" : "Sản phẩm phát thải cao nhất"}</option>
+        <option value="">{`${param.emptyLabel ?? "Sản phẩm phát thải cao nhất"}${useSample ? " (dữ liệu mẫu)" : ""}`}</option>
         {!useSample && products.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
       </select>
     );
@@ -317,7 +317,7 @@ export default function AiReportsClient() {
             >
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="font-mono text-xs font-semibold text-primary">{d.code}</span>
-                <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground">Đợt 1</span>
+                <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground">Đợt {d.wave ?? 1}</span>
               </div>
               <p className="font-display text-sm font-semibold text-foreground">{d.title}</p>
               <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{d.purpose}</p>

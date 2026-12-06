@@ -17,12 +17,30 @@
     },
     "aiModel": "weavecarbon-sample-rules-v1"
   },
+  "BC-03": {
+    "title": "Kiểm kê khí nhà kính cấp doanh nghiệp",
+    "periodLabel": "Năm 2025",
+    "subjectLabel": "Toàn doanh nghiệp · kiểm soát vận hành · 2 cơ sở",
+    "params": {
+      "reportingYear": 2025
+    },
+    "aiModel": "weavecarbon-sample-rules-v1"
+  },
   "BC-04": {
     "title": "Dấu chân carbon sản phẩm (PCF)",
     "periodLabel": "Lần tính 18/11/2026",
     "subjectLabel": "Quần jean denim (QJ-DEN-02)",
     "params": {
       "mode": "single"
+    },
+    "aiModel": "weavecarbon-sample-rules-v1"
+  },
+  "BC-05": {
+    "title": "Carbon theo lô hàng",
+    "periodLabel": "Lô LH-2026-118",
+    "subjectLabel": "Bình Dương (VN) → Hamburg (DE) · 4.200 sản phẩm",
+    "params": {
+      "includeTransport": "yes"
     },
     "aiModel": "weavecarbon-sample-rules-v1"
   },
@@ -33,6 +51,15 @@
     "params": {
       "purpose": "general",
       "asOf": "2026-12-04"
+    },
+    "aiModel": "weavecarbon-sample-rules-v1"
+  },
+  "BC-10": {
+    "title": "Gói bằng chứng (cho buyer / bên xác minh)",
+    "periodLabel": "Gói lần 2 · gửi buyer",
+    "subjectLabel": "AT-COT-01 · Áo thun cotton",
+    "params": {
+      "recipient": "buyer"
     },
     "aiModel": "weavecarbon-sample-rules-v1"
   }

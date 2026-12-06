@@ -6,6 +6,7 @@
     "purpose": "Kỳ này phát thải bao nhiêu, do đâu, có gì bất thường và nên làm gì.",
     "audience": "Giám đốc nhà máy, phụ trách ESG/sản xuất — họp giao ban tháng hoặc quý.",
     "version": "1.0.0",
+    "wave": 1,
     "params": [
       {
         "key": "period",
@@ -64,6 +65,7 @@
     "purpose": "Hồ sơ kiểm kê KNK cấp cơ sở theo Mẫu 06 đã sẵn sàng để nộp/thẩm tra đến đâu.",
     "audience": "Phụ trách môi trường của cơ sở thuộc danh mục phải kiểm kê — mỗi năm, trước hạn nộp.",
     "version": "1.0.0",
+    "wave": 1,
     "params": [
       {
         "key": "reportingYear",
@@ -115,12 +117,72 @@
     ]
   },
   {
+    "code": "BC-03",
+    "title": "Kiểm kê khí nhà kính cấp doanh nghiệp",
+    "shortTitle": "Kiểm kê KNK doanh nghiệp",
+    "purpose": "Bức tranh phát thải cả năm của toàn doanh nghiệp theo GHG Protocol / ISO 14064-1, phục vụ buyer, báo cáo ESG và chuẩn bị thẩm tra.",
+    "audience": "Ban giám đốc, phụ trách ESG; thường gửi buyer hoặc bên thẩm tra — mỗi năm.",
+    "version": "1.0.0",
+    "wave": 2,
+    "params": [
+      {
+        "key": "reportingYear",
+        "label": "Năm kiểm kê",
+        "type": "year",
+        "required": true
+      },
+      {
+        "key": "inventoryReference",
+        "label": "Mã bản kiểm kê",
+        "type": "text",
+        "required": false,
+        "help": "Để trống = bản kiểm kê mới nhất của năm."
+      }
+    ],
+    "questions": [
+      {
+        "id": "BC03-Q1",
+        "text": "Tóm lại, năm nay doanh nghiệp phát thải bao nhiêu, Scope nào lớn nhất?"
+      },
+      {
+        "id": "BC03-Q2",
+        "text": "So với năm cơ sở, phát thải thay đổi thế nào? Có cần tính lại năm cơ sở không (do đổi ranh giới hoặc phương pháp)?"
+      },
+      {
+        "id": "BC03-Q3",
+        "text": "Scope 2 tính theo hai cách khác nhau bao nhiêu, vì sao?"
+      },
+      {
+        "id": "BC03-Q4",
+        "text": "Scope 3 đã tính những hạng mục nào, loại trừ hạng mục nào, phần loại trừ có đáng kể không?"
+      },
+      {
+        "id": "BC03-Q5",
+        "text": "Nếu đưa đi thẩm tra độc lập, phần nào dễ bị hỏi nhất?"
+      },
+      {
+        "id": "BC03-Q6",
+        "text": "Số liệu này tin được đến đâu?"
+      },
+      {
+        "id": "BC03-Q7",
+        "text": "Nên làm gì trước trong 30 ngày tới?"
+      }
+    ],
+    "scopeNotes": [
+      "Số liệu lấy nguyên từ bản kiểm kê KNK doanh nghiệp đã lập trên WeaveCarbon (ranh giới, năm cơ sở, Scope 3 theo đúng bản kiểm kê).",
+      "Tổng phát thải là tổng gộp; CO₂ sinh học, lượng loại bỏ và tín chỉ bù trừ báo cáo tách riêng, không trừ vào tổng.",
+      "Bản kiểm kê nội bộ; chỉ được gọi là đã thẩm tra khi có bản ghi thẩm tra độc lập kèm chứng từ."
+    ]
+  },
+  {
     "code": "BC-04",
     "title": "Dấu chân carbon sản phẩm (PCF)",
     "shortTitle": "PCF sản phẩm",
     "purpose": "Mỗi sản phẩm phát thải bao nhiêu, phần nào gây ra và con số tin được đến đâu.",
     "audience": "Kinh doanh (trả lời buyer), R&D, phụ trách ESG — khi buyer hỏi hoặc ra sản phẩm mới.",
     "version": "1.0.0",
+    "wave": 1,
     "params": [
       {
         "key": "mode",
@@ -143,7 +205,8 @@
         "label": "Sản phẩm",
         "type": "product",
         "required": false,
-        "help": "Để trống = sản phẩm phát thải cao nhất."
+        "help": "Để trống = sản phẩm phát thải cao nhất.",
+        "emptyLabel": "Sản phẩm phát thải cao nhất"
       }
     ],
     "questions": [
@@ -182,12 +245,78 @@
     ]
   },
   {
+    "code": "BC-05",
+    "title": "Carbon theo lô hàng",
+    "shortTitle": "Carbon lô hàng",
+    "purpose": "Phát thải gắn với một lô hàng xuất khẩu (sản xuất + vận chuyển), để gửi kèm cho khách hàng hoặc đối chiếu nội bộ.",
+    "audience": "Kinh doanh, xuất nhập khẩu — mỗi khi có lô hàng cần số liệu carbon.",
+    "version": "1.0.0",
+    "wave": 2,
+    "params": [
+      {
+        "key": "shipmentReference",
+        "label": "Mã lô hàng",
+        "type": "text",
+        "required": false,
+        "help": "Để trống = lô hàng mới nhất."
+      },
+      {
+        "key": "includeTransport",
+        "label": "Tính cả vận chuyển",
+        "type": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "yes",
+            "label": "Có — sản xuất + vận chuyển"
+          },
+          {
+            "value": "no",
+            "label": "Không — chỉ phần sản xuất"
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "BC05-Q1",
+        "text": "Tóm lại, lô này phát thải bao nhiêu, tính ra mỗi sản phẩm / mỗi kg là bao nhiêu?"
+      },
+      {
+        "id": "BC05-Q2",
+        "text": "Sản xuất và vận chuyển mỗi phần chiếm bao nhiêu? Chặng nào nặng nhất?"
+      },
+      {
+        "id": "BC05-Q3",
+        "text": "Phát thải của lô được chia cho từng sản phẩm theo cách nào?"
+      },
+      {
+        "id": "BC05-Q4",
+        "text": "Lô này cao hay thấp hơn các lô cùng sản phẩm trước đó?"
+      },
+      {
+        "id": "BC05-Q5",
+        "text": "Số liệu này tin được đến đâu?"
+      },
+      {
+        "id": "BC05-Q6",
+        "text": "Nên làm gì trước trong 30 ngày tới?"
+      }
+    ],
+    "scopeNotes": [
+      "Phần sản xuất = số lượng × phát thải nguyên liệu, sản xuất và bao bì của mỗi sản phẩm theo lần tính PCF mới nhất.",
+      "Phần vận chuyển = tổng các chặng đã ghi cho lô (quãng đường × hệ số × khối lượng); ước tính vận chuyển trong PCF sản phẩm không cộng thêm để tránh tính hai lần.",
+      "Tính mọi chặng đã ghi đến điểm cuối của lô; báo cáo theo lô sản xuất (phân bổ năng lượng theo lô) chưa có trong bản này."
+    ]
+  },
+  {
     "code": "BC-09",
     "title": "Chất lượng dữ liệu & khoảng trống",
     "shortTitle": "Chất lượng dữ liệu",
     "purpose": "Dữ liệu đang thiếu ở đâu, chất lượng thế nào, ai cần bổ sung gì và trước hạn nào.",
     "audience": "Người nhập liệu, phụ trách ESG — hằng tháng hoặc trước một báo cáo lớn.",
     "version": "1.0.0",
+    "wave": 1,
     "params": [
       {
         "key": "purpose",
@@ -249,6 +378,68 @@
     ],
     "scopeNotes": [
       "Báo cáo nội bộ về độ đầy đủ và chất lượng dữ liệu; không đánh giá tính hợp pháp của hồ sơ."
+    ]
+  },
+  {
+    "code": "BC-10",
+    "title": "Gói bằng chứng (cho buyer / bên xác minh)",
+    "shortTitle": "Gói bằng chứng",
+    "purpose": "Rà soát mức sẵn sàng của gói bằng chứng trước khi gửi buyer hoặc bên xác minh: số liệu, chứng từ, hệ số, lịch sử rà soát.",
+    "audience": "Phụ trách ESG; người nhận là buyer hoặc bên thẩm tra — mỗi lần chuẩn bị gửi gói.",
+    "version": "1.0.0",
+    "wave": 2,
+    "params": [
+      {
+        "key": "productId",
+        "label": "Sản phẩm",
+        "type": "product",
+        "required": false,
+        "help": "Để trống = gói bằng chứng hoàn tất gần nhất.",
+        "emptyLabel": "Gói bằng chứng hoàn tất gần nhất"
+      },
+      {
+        "key": "recipient",
+        "label": "Người nhận",
+        "type": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "buyer",
+            "label": "Buyer (khách hàng)"
+          },
+          {
+            "value": "verifier",
+            "label": "Bên xác minh / thẩm tra"
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "BC10-Q1",
+        "text": "Tóm lại, gói này đã đủ để gửi đi chưa?"
+      },
+      {
+        "id": "BC10-Q2",
+        "text": "Số liệu nào chưa có chứng từ đi kèm?"
+      },
+      {
+        "id": "BC10-Q3",
+        "text": "Bên nhận có thể sẽ hỏi gì, và gói đã có câu trả lời chưa?"
+      },
+      {
+        "id": "BC10-Q4",
+        "text": "Có chứng từ nào hết hạn, chưa duyệt hoặc không khớp số liệu không?"
+      },
+      {
+        "id": "BC10-Q5",
+        "text": "Cần bổ sung gì trước khi gửi?"
+      }
+    ],
+    "scopeNotes": [
+      "Gói ZIP bất biến và link chia sẻ có thời hạn vẫn tạo ở trang Gói bằng chứng; báo cáo này chỉ rà soát mức sẵn sàng của gói đã tạo.",
+      "Bản này áp dụng cho gói bằng chứng theo sản phẩm (dấu chân carbon sản phẩm).",
+      "Độ phủ chứng từ theo quy tắc của gói: mỗi mục tính cần chứng từ hoạt động và chứng từ hệ số có ghi kỳ và gắn đúng mục."
     ]
   }
 ]
