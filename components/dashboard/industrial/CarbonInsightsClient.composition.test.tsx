@@ -19,11 +19,14 @@ function liveLikeInventory() {
     ...base,
     id: "inv-live",
     activitySnapshot: [
-      { scope: "scope1", facilityReference: "NM-01", category: "stationary_combustion", accountingMethod: "direct", calculatedCo2eKg: 12_770 },
+      { scope: "scope1", facilityReference: "NM-01", sourceReference: "ACT-DAU-01", category: "stationary_combustion", accountingMethod: "direct", calculatedCo2eKg: 12_770 },
       { scope: "scope2", facilityReference: "NM-01", category: "purchased_electricity", accountingMethod: "location_based", calculatedCo2eKg: 30_000 },
       { scope: "scope3", facilityReference: "NM-01", category: "purchased_goods_and_services", accountingMethod: "spend_based", calculatedCo2eKg: 4_840 },
     ],
-    result: { ...base.result, totals: { ...base.result.totals, scope1KgCo2e: 12_770, scope2LocationBasedKgCo2e: 30_000, scope2MarketBasedKgCo2e: null, scope3KgCo2e: null } },
+    result: { ...base.result,
+      findings: [0, 1, 2, 3, 4].map((index) => ({ code: "GHG_ACTIVITY_SOURCE_INCOMPLETE", severity: "blocker", path: `activitySources[${index}]`,
+        message: "Each activity row needs facility/scope/category, AD, EF provenance, GWP basis and evidence." })),
+      totals: { ...base.result.totals, scope1KgCo2e: 12_770, scope2LocationBasedKgCo2e: 30_000, scope2MarketBasedKgCo2e: null, scope3KgCo2e: null } },
   };
 }
 
@@ -39,5 +42,23 @@ describe("/emissions — tỷ trọng và Scope 3 thống nhất", () => {
     expect(screen.queryByText(/111[.,]3/)).not.toBeInTheDocument();
     expect(screen.getAllByText("4,84 tCO₂e").length).toBeGreaterThan(0);
     expect(screen.getByText(/bản kiểm kê khai “Không gồm Scope 3”/)).toBeInTheDocument();
+  });
+
+  it("hiện nhãn tiếng Việt cho hạng mục/phương pháp và gộp 5 điểm cần xử lý trùng nhau thành 1 dòng", async () => {
+    render(<CarbonInsightsClient mode="emissions" />);
+    const table = await screen.findByRole("table");
+    expect(within(table).getByText("Đốt nhiên liệu cố định")).toBeInTheDocument();
+    expect(within(table).getByText("Điện mua từ lưới")).toBeInTheDocument();
+    expect(within(table).getByText("Hàng hóa & dịch vụ mua vào")).toBeInTheDocument();
+    expect(within(table).getByText("Theo địa điểm")).toBeInTheDocument();
+    expect(within(table).getByText("Theo chi tiêu")).toBeInTheDocument();
+    expect(within(table).queryByText(/stationary_combustion|purchased_electricity|location_based|spend_based/)).not.toBeInTheDocument();
+    const heading = screen.getByRole("heading", { name: "Điểm cần xử lý và giới hạn" });
+    const panel = heading.closest("section, div.rounded-xl") as HTMLElement;
+    const items = within(panel).getAllByRole("listitem");
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent("5 dòng hoạt động thiếu thông tin bắt buộc (cơ sở/phạm vi/hệ số/chứng từ)");
+    expect(items[0]).toHaveTextContent("Dòng liên quan: ACT-DAU-01");
+    expect(panel).not.toHaveTextContent(/Each activity row/);
   });
 });

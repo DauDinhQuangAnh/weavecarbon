@@ -118,4 +118,33 @@ describe("portfolio view", () => {
     const view = buildRealPortfolioView({ ...empty, activities: [activity] });
     expect(view.alerts).toEqual([expect.objectContaining({ severity: "warning", entity: "ELEC-06" })]);
   });
+
+  it("shows Vietnamese labels instead of raw codes and merges repeated inventory findings", () => {
+    const message = "Each activity row needs facility/scope/category, AD, EF provenance, GWP basis and evidence.";
+    const inv = inventory({
+      inventoryReference: "INV-2027-01",
+      rows: [
+        { scope: "scope1", facilityReference: "F1", sourceReference: "ACT-DAU-01", category: "stationary_combustion", calculatedCo2eKg: 6000 },
+        { scope: "scope2", facilityReference: "F1", sourceReference: "ACT-DIEN-02", category: "purchased_electricity", accountingMethod: "location_based", calculatedCo2eKg: 3000 },
+        { scope: "scope1", facilityReference: "F1", sourceReference: "ACT-XE-03", category: "mobile_combustion", calculatedCo2eKg: 1000 },
+      ],
+    });
+    inv.result.findings = [0, 1, 2, 3].map((index) => ({ code: "GHG_ACTIVITY_SOURCE_INCOMPLETE", severity: "blocker", message, path: `activitySources[${index}]` }));
+    const view = buildRealPortfolioView({
+      ...empty,
+      inventories: [inv],
+      facilities: [facility("F1", "Nhà máy A")],
+      evidence: [evidence({ evidenceType: "fuel_receipt" }), evidence({ id: "e2", evidenceType: "bill_of_lading" })],
+      factors: [{ id: "f1", label: "EF dầu DO", governanceStatus: "submitted_for_review" } as never],
+    });
+    const finding = view.alerts.filter((a) => a.id.startsWith("finding:"));
+    expect(finding).toHaveLength(1);
+    expect(finding[0].text).toBe("4 dòng hoạt động thiếu thông tin bắt buộc (cơ sở/phạm vi/hệ số/chứng từ)");
+    expect(finding[0].entity).toBe("INV-2027-01 · Dòng liên quan: ACT-DAU-01, ACT-DIEN-02, ACT-XE-03");
+    expect(view.emissionsBySource.map((r) => r.source)).toEqual(["Đốt nhiên liệu cố định", "Điện mua từ lưới", "Đốt nhiên liệu di động"]);
+    expect(view.hotspots[0].entity).toBe("Đốt nhiên liệu cố định");
+    expect(view.evidence.map((d) => d.documentType)).toEqual(["Chứng từ nhiên liệu", "Vận đơn"]);
+    expect(view.alerts.find((a) => a.id === "factor:f1")?.text).toBe("Hệ số chờ duyệt: Chờ rà soát");
+    expect(JSON.stringify(view)).not.toMatch(/stationary_combustion"|purchased_electricity"|fuel_receipt"|submitted_for_review|Each activity row/);
+  });
 });

@@ -29,4 +29,12 @@ describe("R13 corporate GHG inventory UI contract", () => {
     expect(source).toContain("Named inventory review (append-only)");
     expect(source).toContain("Create immutable inventory revision");
   });
+
+  it("gộp phát hiện trùng nhau kèm số lượng thay vì lặp từng dòng", () => {
+    const source = fs.readFileSync(panelPath, "utf8");
+
+    expect(source).toContain("summarizeGhgFindings(latest.result.findings, latest.activitySnapshot");
+    expect(source).toContain("findingSummaryDetail(item)");
+    expect(source).not.toContain("latest.result.findings.map(");
+  });
 });

@@ -9,6 +9,12 @@ import type { EvidenceDocumentV2 } from "@/lib/weave-v2/evidenceV2Api";
 import type { FactorProposal } from "@/lib/dataGovernanceApi";
 import type { ProductRecord } from "@/lib/products/types";
 import { evaluateCbamApplicability } from "@/lib/cbam/applicability";
+import {
+  evidenceTypeLabelVi,
+  factorGovernanceLabelVi,
+  ghgCategoryLabelVi,
+  summarizeGhgFindings,
+} from "@/lib/i18n/ghgCodeLabels";
 
 export type PortfolioSeverity = "critical" | "warning" | "info";
 export interface PortfolioScopePoint { period: string; scope1: number; scope2: number; scope3: number }
@@ -209,7 +215,7 @@ export function buildRealPortfolioView(input: RealPortfolioInput): PortfolioView
   const byCategory = new Map<string, number>();
   const byHotspot = new Map<string, { entity: string; type: string; facility: string; kg: number }>();
   latestRows.forEach((r) => {
-    const category = String(r.category || "Chưa phân loại");
+    const category = ghgCategoryLabelVi(r.category);
     byCategory.set(category, (byCategory.get(category) || 0) + r.calculatedCo2eKg);
     const key = `${String(r.facilityReference || "")}|${category}|${String(r.scope)}`;
     const current = byHotspot.get(key) ?? {
@@ -269,7 +275,7 @@ export function buildRealPortfolioView(input: RealPortfolioInput): PortfolioView
     .map((doc) => ({
       id: doc.id,
       fileName: doc.documentName || doc.originalFilename || doc.id,
-      documentType: doc.evidenceType || "Chứng từ",
+      documentType: evidenceTypeLabelVi(doc.evidenceType),
       linkedActivity: (doc.productId && productName.get(doc.productId)) ||
         (doc.reportingPeriodStart ? `${dateLabel(doc.reportingPeriodStart)} – ${dateLabel(doc.reportingPeriodEnd || doc.reportingPeriodStart)}` : null),
       evidenceLevel: EVIDENCE_LEVEL[doc.status] ?? doc.status,
@@ -277,14 +283,16 @@ export function buildRealPortfolioView(input: RealPortfolioInput): PortfolioView
 
   // Cảnh báo: phát hiện của engine kiểm kê + việc cần xử lý trong workspace
   const alerts: PortfolioAlertRow[] = [];
-  (latest?.result?.findings || []).forEach((f, index) => {
-    alerts.push({
-      id: `finding:${f.code}:${index}`,
-      severity: f.severity === "blocker" ? "critical" : f.severity === "specialist" ? "warning" : "info",
-      text: f.message,
-      entity: latest?.inventoryReference || "Kiểm kê",
+  const inventoryLabel = latest?.inventoryReference || "Kiểm kê";
+  summarizeGhgFindings(latest?.result?.findings, (latest?.activitySnapshot || []) as Array<{ sourceReference?: string }>)
+    .forEach((f) => {
+      alerts.push({
+        id: `finding:${f.key}`,
+        severity: f.severity === "blocker" ? "critical" : f.severity === "specialist" ? "warning" : "info",
+        text: f.text,
+        entity: f.references.length ? `${inventoryLabel} · Dòng liên quan: ${f.references.join(", ")}` : inventoryLabel,
+      });
     });
-  });
   evidence
     .filter((doc) => !/^[a-f0-9]{64}$/i.test(doc.checksumSha256 || ""))
     .forEach((doc) => alerts.push({ id: `evidence:${doc.id}`, severity: "critical", text: "Chứng từ thiếu checksum SHA-256 hợp lệ", entity: doc.documentName }));
@@ -296,7 +304,7 @@ export function buildRealPortfolioView(input: RealPortfolioInput): PortfolioView
     .forEach((doc) => alerts.push({ id: `evidence-lock:${doc.id}`, severity: "info", text: "Chứng từ chưa khoá", entity: doc.documentName }));
   (input.factors || [])
     .filter((f) => f.governanceStatus !== "approved_for_release_candidate")
-    .forEach((f) => alerts.push({ id: `factor:${f.id}`, severity: "info", text: `Hệ số chờ duyệt: ${f.governanceStatus}`, entity: f.label }));
+    .forEach((f) => alerts.push({ id: `factor:${f.id}`, severity: "info", text: `Hệ số chờ duyệt: ${factorGovernanceLabelVi(f.governanceStatus)}`, entity: f.label }));
   const rank: Record<PortfolioSeverity, number> = { critical: 0, warning: 1, info: 2 };
   alerts.sort((a, b) => rank[a.severity] - rank[b.severity]);
 

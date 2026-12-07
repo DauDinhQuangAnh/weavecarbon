@@ -50,7 +50,13 @@ import { Input } from "@/components/ui/input";
 import WorkspaceFrame, { EmptyWorkspace } from "./WorkspaceFrame";
 import { buildMonthlyCadence } from "@/lib/emissions/monthlyCadence";
 import { ledgerComposition } from "@/lib/emissions/ledgerComposition";
-import { assuranceStatusVi, ghgDisclaimerVi, ghgFindingVi, ghgScopeLabelVi, severityVi } from "@/lib/i18n/serverMessagesVi";
+import {
+  accountingMethodLabelVi,
+  findingSummaryDetail,
+  ghgCategoryLabelVi,
+  summarizeGhgFindings,
+} from "@/lib/i18n/ghgCodeLabels";
+import { assuranceStatusVi, ghgDisclaimerVi, ghgScopeLabelVi, severityVi } from "@/lib/i18n/serverMessagesVi";
 
 const INVENTORY_STATUS_LABEL: Record<string, string> = {
   needs_information: "Thiếu dữ liệu",
@@ -223,6 +229,10 @@ export default function CarbonInsightsClient({
 
   // Một cách tính dùng chung cho thẻ KPI, thanh phân bổ và bảng hoạt động: mẫu số = tổng các dòng được tính
   // (Scope 1, Scope 2 theo vị trí, Scope 3) → tỷ trọng các dòng cộng đúng 100%. Scope 3 không cộng vào Scope 1 + 2.
+  const findingSummary = useMemo(
+    () => summarizeGhgFindings(inventory?.result.findings, (inventory?.activitySnapshot || []) as Array<{ sourceReference?: string }>),
+    [inventory],
+  );
   const composition = useMemo(
     () => ledgerComposition(inventory?.result.totals, (inventory?.activitySnapshot || []) as ActivitySnapshotRow[]),
     [inventory]
@@ -380,8 +390,8 @@ export default function CarbonInsightsClient({
       if (ledgerQuery.trim()) {
         const q = ledgerQuery.toLowerCase();
         const facility = String(row.facilityReference || "").toLowerCase();
-        const category = String(row.category || "").toLowerCase();
-        const method = String(row.accountingMethod || "").toLowerCase();
+        const category = `${row.category || ""} ${ghgCategoryLabelVi(row.category)}`.toLowerCase();
+        const method = `${row.accountingMethod || ""} ${accountingMethodLabelVi(row.accountingMethod)}`.toLowerCase();
         if (!facility.includes(q) && !category.includes(q) && !method.includes(q)) return false;
       }
       return true;
@@ -443,8 +453,8 @@ export default function CarbonInsightsClient({
       ...(inventory.activitySnapshot as ActivitySnapshotRow[]).map((source) => [
         source.scope || "",
         source.facilityReference || "",
-        source.category || "",
-        source.accountingMethod || "tiêu chuẩn",
+        ghgCategoryLabelVi(source.category),
+        accountingMethodLabelVi(source.accountingMethod),
         source.calculatedCo2eKg ?? 0,
         typeof source.calculatedCo2eKg === "number" ? source.calculatedCo2eKg / 1000 : 0,
       ]),
@@ -1209,7 +1219,7 @@ export default function CarbonInsightsClient({
                           </div>
                           <p className="font-medium text-foreground">{String(row.facilityReference || "—")}</p>
                           <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-                            <span className="truncate">{String(row.category || "Chưa phân loại")}</span>
+                            <span className="truncate">{ghgCategoryLabelVi(row.category)}</span>
                             <span className="shrink-0 font-mono">{kg.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} kg</span>
                           </div>
                         </div>
@@ -1263,10 +1273,10 @@ export default function CarbonInsightsClient({
                                 {String(row.facilityReference || "—")}
                               </td>
                               <td className="px-3.5 py-2.5 text-foreground">
-                                {String(row.category || "Chưa phân loại")}
+                                {ghgCategoryLabelVi(row.category)}
                               </td>
                               <td className="px-3.5 py-2.5 text-muted-foreground">
-                                {String(row.accountingMethod || "tiêu chuẩn")}
+                                {accountingMethodLabelVi(row.accountingMethod)}
                               </td>
                               <td className="px-3.5 py-2.5 text-right font-semibold text-foreground">
                                 {(kg / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 3 })}
@@ -1765,9 +1775,9 @@ export default function CarbonInsightsClient({
               </span>
             </div>
             <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground">
-              {inventory.result.findings.map((item, index) => (
+              {findingSummary.map((item) => (
                 <li
-                  key={`${item.code}:${index}`}
+                  key={item.key}
                   className="flex items-start gap-2.5 rounded-lg border border-border/60 bg-muted/20 p-3 text-xs"
                 >
                   <span className="shrink-0 mt-0.5">
@@ -1783,7 +1793,10 @@ export default function CarbonInsightsClient({
                     <span className="font-medium text-foreground">
                       {severityVi(item.severity)}:
                     </span>{" "}
-                    <span>{ghgFindingVi(item.code, item.message)}</span>
+                    <span>{item.text}</span>
+                    {findingSummaryDetail(item) ? (
+                      <p className="mt-1 text-[11px] text-muted-foreground">{findingSummaryDetail(item)}</p>
+                    ) : null}
                   </div>
                 </li>
               ))}

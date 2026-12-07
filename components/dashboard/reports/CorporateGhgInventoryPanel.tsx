@@ -28,7 +28,8 @@ import {
   type GhgBoundaryDecision
 } from '@/lib/weave-v2/corporateGhgInventoryApi';
 import { api } from '@/lib/apiClient';
-import { ghgFindingVi, ghgScopeLabelVi } from '@/lib/i18n/serverMessagesVi';
+import { ghgScopeLabelVi } from '@/lib/i18n/serverMessagesVi';
+import { findingSummaryDetail, summarizeGhgFindings } from '@/lib/i18n/ghgCodeLabels';
 import { usePermissions } from '@/hooks/usePermissions';
 
 const CATEGORY_VI: Record<string, string> = {
@@ -263,9 +264,10 @@ export default function CorporateGhgInventoryPanel() {
             {latest.result.findings.length > 0 && (
               <div className="space-y-1.5 pt-1">
                 <div className="text-xs font-semibold text-slate-700">Điểm cần xử lý ({latest.result.findings.length}):</div>
-                {latest.result.findings.map((item) => (
-                  <p key={`${item.code}:${item.path}`} className="rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700">
-                    <b className="text-amber-800">{SEVERITY_VI[item.severity] || item.severity}</b> · {ghgFindingVi(item.code, item.message)}
+                {summarizeGhgFindings(latest.result.findings, latest.activitySnapshot as Array<{ sourceReference?: string }>).map((item) => (
+                  <p key={item.key} className="rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700">
+                    <b className="text-amber-800">{SEVERITY_VI[item.severity] || item.severity}</b> · {item.text}
+                    {findingSummaryDetail(item) ? <span className="block mt-0.5 text-[11px] text-slate-500">{findingSummaryDetail(item)}</span> : null}
                   </p>
                 ))}
               </div>
