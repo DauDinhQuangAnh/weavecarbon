@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
 import React from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
+import { translateToEnglish } from "@/lib/i18n/autoTranslate";
 import type { AiReport, AiReportDefinition } from "@/lib/aiReportsApi";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/report-builder" }));
@@ -73,13 +74,44 @@ describe("AiReportsClient", () => {
   });
   afterEach(() => cleanup());
 
-  it("shows every report card with its rollout wave", async () => {
+  it("shows every report card with its business group instead of a rollout wave", async () => {
     render(<AiReportsClient />);
-    for (const d of DEFINITIONS) expect(await screen.findByText(d.title)).toBeDefined();
-    expect(screen.getAllByText("Đợt 1").length).toBe(4);
-    expect(screen.getAllByText("Đợt 2").length).toBe(3);
-    expect(screen.getAllByText("Đợt 3").length).toBe(2);
-    expect(screen.getAllByText("Đợt 4").length).toBe(3);
+    await screen.findByText("Vận hành WeaveNode & đo lường");
+    expect(screen.queryByText(/^Đợt \d$/)).toBeNull();
+    expect(screen.getAllByText("Định kỳ").length).toBe(1);
+    expect(screen.getAllByText("Kiểm kê KNK").length).toBe(2);
+    expect(screen.getAllByText("Sản phẩm & lô hàng").length).toBe(2);
+    expect(screen.getAllByText("Thị trường & CBAM").length).toBe(2);
+    expect(screen.getAllByText("Chuỗi cung ứng").length).toBe(2);
+    expect(screen.getAllByText("Đo lường & dữ liệu").length).toBe(3);
+  });
+
+  it("group labels have English translations", () => {
+    for (const vi of ["Định kỳ", "Kiểm kê KNK", "Sản phẩm & lô hàng", "Thị trường & CBAM", "Chuỗi cung ứng", "Đo lường & dữ liệu", "Báo cáo khác"]) {
+      expect(translateToEnglish(vi), vi).not.toBe(vi);
+    }
+    expect(translateToEnglish("Thị trường & CBAM")).toBe("Markets & CBAM");
+  });
+
+  it("generated reports render as stacked cards on mobile with status, downloads and actions labelled", async () => {
+    api.list.mockResolvedValue([report(), report({ id: "r2", code: "BC-09", title: "Chất lượng dữ liệu & khoảng trống" })]);
+    render(<AiReportsClient />);
+    const table = (await screen.findAllByRole("button", { name: /Tải XLSX/ }))[0].closest("table") as HTMLTableElement;
+    // Không cuộn ngang trên mobile: bề rộng tối thiểu 760px chỉ áp dụng từ md trở lên.
+    expect(table.className).not.toMatch(/(^|\s)min-w-\[760px\]/);
+    expect(table.className).toMatch(/md:min-w-\[760px\]/);
+    expect(table.className).toMatch(/(^|\s)block(\s|$)/);
+    expect(table.parentElement?.className).not.toMatch(/(^|\s)overflow-x-auto/);
+    const rows = table.querySelectorAll("tbody tr");
+    expect(rows.length).toBe(2);
+    rows.forEach((row) => {
+      expect(row.className).toMatch(/(^|\s)block(\s|$)/);
+      expect(row.className).toMatch(/md:table-row/);
+      expect(within(row as HTMLElement).getByText("Trạng thái")).toBeDefined();
+      expect(within(row as HTMLElement).getByText("Tải về")).toBeDefined();
+      expect(within(row as HTMLElement).getByText("Thao tác")).toBeDefined();
+    });
+    expect(table.querySelector("thead")?.className).toMatch(/hidden md:table-header-group/);
   });
 
   it("select params start on the report's first option (BC-12 kịch bản quan trắc)", async () => {

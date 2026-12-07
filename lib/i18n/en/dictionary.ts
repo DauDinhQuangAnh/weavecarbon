@@ -7955,5 +7955,11 @@ export const EN_DICTIONARY: Record<string, string> = {
 "Theo dữ liệu trung bình": "Average-data",
 "Theo số liệu nhà cung cấp": "Supplier-specific",
 "Theo quãng đường": "Distance-based",
-"Theo lượng nhiên liệu": "Fuel-based"
+"Theo lượng nhiên liệu": "Fuel-based",
+"Định kỳ": "Periodic",
+"Kiểm kê KNK": "GHG inventory",
+"Sản phẩm & lô hàng": "Products & shipments",
+"Thị trường & CBAM": "Markets & CBAM",
+"Đo lường & dữ liệu": "Measurement & data",
+"Báo cáo khác": "Other reports"
 };

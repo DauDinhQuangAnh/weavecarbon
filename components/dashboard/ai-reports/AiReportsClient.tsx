@@ -23,6 +23,7 @@ import {
   type AiReportStatus,
 } from "@/lib/aiReportsApi";
 import { cn } from "@/lib/utils";
+import { aiReportGroupLabel } from "@/lib/aiReportGroups";
 
 const POLL_MS = 3000;
 
@@ -317,7 +318,7 @@ export default function AiReportsClient() {
             >
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="font-mono text-xs font-semibold text-primary">{d.code}</span>
-                <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground">Đợt {d.wave ?? 1}</span>
+                <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground">{aiReportGroupLabel(d.code)}</span>
               </div>
               <p className="font-display text-sm font-semibold text-foreground">{d.title}</p>
               <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{d.purpose}</p>
@@ -391,9 +392,9 @@ export default function AiReportsClient() {
         {reports.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-muted-foreground">Chưa có báo cáo nào. Chọn loại báo cáo ở trên và bấm “Tạo báo cáo”.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-sm">
-              <thead>
+          <div className="md:overflow-x-auto">
+            <table className="block w-full text-sm md:table md:min-w-[760px]">
+              <thead className="hidden md:table-header-group">
                 <tr className="border-b border-border text-left text-xs text-muted-foreground">
                   <th className="px-5 py-2 font-medium">Báo cáo</th>
                   <th className="px-3 py-2 font-medium">Trạng thái</th>
@@ -402,13 +403,13 @@ export default function AiReportsClient() {
                   <th className="px-5 py-2 font-medium">Thao tác</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="block divide-y divide-border/60 md:table-row-group md:divide-y-0">
                 {reports.map((r) => {
                   const status = STATUS[r.status] ?? STATUS.failed;
                   const running = !isTerminalAiReportStatus(r.status);
                   return (
-                    <tr key={r.id} className="border-b border-border/60 align-top last:border-0">
-                      <td className="px-5 py-3">
+                    <tr key={r.id} className="block space-y-2.5 px-4 py-4 align-top md:table-row md:space-y-0 md:border-b md:border-border/60 md:p-0 md:last:border-0">
+                      <td className="block md:table-cell md:px-5 md:py-3">
                         <p className="font-medium text-foreground">
                           <span className="mr-1.5 font-mono text-xs text-primary">{r.code}</span>
                           {r.title}
@@ -416,7 +417,8 @@ export default function AiReportsClient() {
                         </p>
                         <p className="text-xs text-muted-foreground">{[r.periodLabel, r.subjectLabel].filter(Boolean).join(" · ") || "—"}</p>
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="block md:table-cell md:px-3 md:py-3">
+                        <span className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-muted-foreground md:hidden">Trạng thái</span>
                         <span className="inline-flex items-center gap-1.5">
                           {running && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
                           <StatusPill label={status.label} tone={status.tone} />
@@ -428,8 +430,11 @@ export default function AiReportsClient() {
                           </p>
                         )}
                       </td>
-                      <td className="px-3 py-3 text-xs text-muted-foreground">{formatDateTime(r.createdAt)}</td>
-                      <td className="px-3 py-3">
+                      <td className="block text-xs text-muted-foreground md:table-cell md:px-3 md:py-3">
+                        <span className="md:hidden">Tạo lúc </span>{formatDateTime(r.createdAt)}
+                      </td>
+                      <td className="block md:table-cell md:px-3 md:py-3">
+                        <span className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-muted-foreground md:hidden">Tải về</span>
                         <div className="flex flex-wrap gap-1.5">
                           {r.hasXlsx && (
                             <Button size="sm" variant="outline" disabled={downloading === `${r.id}:xlsx`} onClick={() => void download(r, "xlsx")}>
@@ -444,7 +449,8 @@ export default function AiReportsClient() {
                           {!r.hasXlsx && !r.hasPdf && <span className="text-xs text-muted-foreground">{running ? "Đang tạo…" : "—"}</span>}
                         </div>
                       </td>
-                      <td className="px-5 py-3">
+                      <td className="block md:table-cell md:px-5 md:py-3">
+                        <span className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-muted-foreground md:hidden">Thao tác</span>
                         <div className="flex flex-wrap items-center gap-1.5">
                           {r.status === "partial" && (
                             <Button size="sm" variant="secondary" onClick={() => void reassess(r)}>
