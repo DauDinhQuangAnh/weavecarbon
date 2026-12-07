@@ -61,4 +61,17 @@ describe("/emissions — tỷ trọng và Scope 3 thống nhất", () => {
     expect(items[0]).toHaveTextContent("Dòng liên quan: ACT-DAU-01");
     expect(panel).not.toHaveTextContent(/Each activity row/);
   });
+
+  it("ô chọn bản kiểm kê dùng nhãn kỳ ngắn, không xuống dòng, title giữ nhãn đầy đủ", async () => {
+    render(<CarbonInsightsClient mode="emissions" />);
+    const select = (await screen.findByRole("combobox", { name: "Chọn inventory" })) as HTMLSelectElement;
+    const option = select.options[select.selectedIndex];
+    expect(option.textContent).not.toMatch(/→/);
+    expect(option.textContent).toMatch(/· v\d+ · \d{2}(–\d{2})?\/\d{4}$/);
+    expect(select.title).toMatch(/\d{2}\/\d{2}\/\d{4} – \d{2}\/\d{2}\/\d{4}$/);
+    expect(select.className).toMatch(/whitespace-nowrap/);
+    expect(select.className).toMatch(/truncate/);
+    const controls = select.closest("label")?.parentElement as HTMLElement;
+    expect(controls.className).toMatch(/lg:flex-nowrap/);
+  });
 });

@@ -50,6 +50,7 @@ import { Input } from "@/components/ui/input";
 import WorkspaceFrame, { EmptyWorkspace } from "./WorkspaceFrame";
 import { buildMonthlyCadence } from "@/lib/emissions/monthlyCadence";
 import { ledgerComposition } from "@/lib/emissions/ledgerComposition";
+import { inventoryOptionLabel, inventoryOptionTitle } from "@/lib/emissions/inventoryOptionLabel";
 import {
   accountingMethodLabelVi,
   findingSummaryDetail,
@@ -502,23 +503,24 @@ export default function CarbonInsightsClient({
       ) : (
         <>
           {/* Controls Bar */}
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-3">
-            <label className="min-w-0 flex-1 text-xs font-medium sm:text-sm">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-3 lg:flex-nowrap">
+            <label className="min-w-0 flex-1 text-xs font-medium sm:min-w-[16rem] sm:text-sm">
               Inventory và kỳ báo cáo
               <select
                 aria-label="Chọn inventory"
                 value={inventory.id}
                 onChange={(event) => setSelectedId(event.target.value)}
-                className="mt-1.5 block w-full rounded-lg border border-input bg-background px-2.5 py-2 text-xs sm:mt-2 sm:p-3 sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                title={inventoryOptionTitle(inventory)}
+                className="mt-1.5 block w-full truncate whitespace-nowrap rounded-lg border border-input bg-background px-2.5 py-2 text-xs sm:mt-2 sm:p-3 sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
               >
                 {inventories.map((row) => (
-                  <option key={row.id} value={row.id}>
-                    {row.inventoryReference} · v{row.revision} · {row.reportingPeriodStart} → {row.reportingPeriodEnd}
+                  <option key={row.id} value={row.id} title={inventoryOptionTitle(row)}>
+                    {inventoryOptionLabel(row)}
                   </option>
                 ))}
               </select>
             </label>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2 lg:flex-nowrap">
               <Button variant="outline" size="sm" className="h-8 text-xs sm:h-9 sm:text-sm" onClick={download}>
                 <Download className="mr-1.5 h-3.5 w-3.5 sm:mr-2 sm:h-4 sm:w-4" />
                 Xuất CSV
