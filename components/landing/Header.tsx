@@ -125,11 +125,8 @@ const Header = () => {
     <>
       <motion.header
         ref={headerRef}
-        initial={{ y: -100 }}
-        animate={{
-          y: [null, 0],
-          transition: { duration: 0.5, times: [0, 1] },
-        }}
+        // Hiện ngay từ HTML máy chủ: không trượt từ ngoài màn hình vào (tránh khung hình đầu trống).
+        initial={false}
         className="fixed top-0 left-0 right-0 z-50 overflow-x-clip backdrop-blur-md bg-white/70"
       >
         <div className="mx-auto w-full max-w-[1800px] px-3 sm:px-4 md:px-6 lg:px-8 2xl:px-10">

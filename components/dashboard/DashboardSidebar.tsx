@@ -185,7 +185,7 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
 
       <aside
         aria-hidden={!sidebarOpen ? true : undefined}
-        className={`fixed inset-y-0 left-0 z-50 flex min-h-0 w-64 shrink-0 flex-col overflow-hidden border-r border-border bg-sidebar-background/85 backdrop-blur-xl transition-transform duration-300 lg:z-20 lg:h-dvh lg:translate-x-0 lg:visible ${
+        className={`fixed inset-y-0 left-0 z-50 flex min-h-0 w-64 shrink-0 flex-col overflow-hidden border-r border-border bg-sidebar-background/85 backdrop-blur-xl transition-transform duration-200 ease-out will-change-transform motion-reduce:transition-none lg:z-20 lg:h-dvh lg:translate-x-0 lg:visible ${
           sidebarOpen ? "translate-x-0 visible" : "-translate-x-full invisible"
         }`}
       >

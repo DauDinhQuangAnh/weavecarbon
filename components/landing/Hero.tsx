@@ -11,9 +11,17 @@ import Waves from "../icons/Waves";
 import { useEffect, useRef, useState } from "react";
 import { useReducedEffects } from "@/hooks/useReducedEffects";
 
+// Nền tĩnh hiển thị trong lúc tải hiệu ứng 3D, để khung hình đầu trên desktop không bị trống.
+const HeroStaticBackdrop = () => (
+  <>
+    <div className="absolute top-16 left-20 h-96 w-96 rounded-full bg-primary/40 opacity-40 blur-2xl" />
+    <div className="absolute top-1/4 right-20 h-80 w-80 rounded-full bg-accent/40 opacity-40 blur-2xl" />
+  </>
+);
+
 const DesktopLeafHero = dynamic(() => import("./LeafHero3D"), {
   ssr: false,
-  loading: () => null,
+  loading: () => <HeroStaticBackdrop />,
 });
 
 const Hero = () => {
@@ -99,7 +107,7 @@ const Hero = () => {
         <div className="mx-auto w-full max-w-[min(100%,40rem)] rounded-[28px] border border-white/60 bg-white/65 px-3 py-3 text-center shadow-[0_24px_60px_-32px_rgba(31,47,20,0.55)] backdrop-blur-md sm:max-w-[min(100%,44rem)] sm:p-6 md:max-w-4xl md:p-8 lg:mx-0 lg:rounded-none lg:border-0 lg:bg-transparent lg:py-0 lg:pr-0 lg:pl-10 lg:text-left lg:shadow-none lg:backdrop-blur-none xl:pl-14">
           {/* Badge */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.6 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
@@ -111,7 +119,7 @@ const Hero = () => {
 
           {/* Main heading */}
           <motion.h1
-            initial={{ opacity: 0, y: 24 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.6 }}
             transition={{ duration: 0.7, ease: "easeOut", delay: 0.05 }}
@@ -124,7 +132,7 @@ const Hero = () => {
 
           {/* Subheading */}
           <motion.p
-            initial={{ opacity: 0, y: 24 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.6 }}
             transition={{ duration: 0.7, ease: "easeOut", delay: 0.1 }}
@@ -136,7 +144,7 @@ const Hero = () => {
 
           {/* CTA Buttons */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.6 }}
             transition={{ duration: 0.7, ease: "easeOut", delay: 0.15 }}
@@ -168,7 +176,7 @@ const Hero = () => {
 
           {/* Trust badge */}
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.6 }}
             transition={{ duration: 0.6, ease: "easeOut", delay: 0.25 }}
