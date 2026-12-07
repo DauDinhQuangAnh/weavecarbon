@@ -49,6 +49,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import WorkspaceFrame, { EmptyWorkspace } from "./WorkspaceFrame";
 import { buildMonthlyCadence } from "@/lib/emissions/monthlyCadence";
+import { ledgerComposition } from "@/lib/emissions/ledgerComposition";
 import { assuranceStatusVi, ghgDisclaimerVi, ghgFindingVi, ghgScopeLabelVi, severityVi } from "@/lib/i18n/serverMessagesVi";
 
 const INVENTORY_STATUS_LABEL: Record<string, string> = {
@@ -220,18 +221,16 @@ export default function CarbonInsightsClient({
     return ((curr - prev) / prev) * 100;
   }, []);
 
-  // Total Location-based emissions for proportional share
-  const totalQuantifiedKg = useMemo(() => {
-    if (!inventory) return 0;
-    const s1 = inventory.result.totals.scope1KgCo2e || 0;
-    const s2 = inventory.result.totals.scope2LocationBasedKgCo2e || 0;
-    const s3 = inventory.result.totals.scope3KgCo2e || 0;
-    return s1 + s2 + s3;
-  }, [inventory]);
-
-  const s1Share = totalQuantifiedKg > 0 ? ((inventory?.result.totals.scope1KgCo2e || 0) / totalQuantifiedKg) * 100 : 0;
-  const s2LocShare = totalQuantifiedKg > 0 ? ((inventory?.result.totals.scope2LocationBasedKgCo2e || 0) / totalQuantifiedKg) * 100 : 0;
-  const s3Share = totalQuantifiedKg > 0 ? ((inventory?.result.totals.scope3KgCo2e || 0) / totalQuantifiedKg) * 100 : 0;
+  // Một cách tính dùng chung cho thẻ KPI, thanh phân bổ và bảng hoạt động: mẫu số = tổng các dòng được tính
+  // (Scope 1, Scope 2 theo vị trí, Scope 3) → tỷ trọng các dòng cộng đúng 100%. Scope 3 không cộng vào Scope 1 + 2.
+  const composition = useMemo(
+    () => ledgerComposition(inventory?.result.totals, (inventory?.activitySnapshot || []) as ActivitySnapshotRow[]),
+    [inventory]
+  );
+  const totalQuantifiedKg = composition.ledgerTotalKg;
+  const s1Share = composition.scope1Share;
+  const s2LocShare = composition.scope2LocationShare;
+  const s3Share = composition.scope3Share;
 
   // Monthly emissions from the inventory's own activity rows (billing month).
   const cadence = useMemo(() => {
@@ -706,7 +705,7 @@ export default function CarbonInsightsClient({
 
                 {/* Scope 3 */}
                 {(() => {
-                  const s3Val = inventory.result.totals.scope3KgCo2e;
+                  const s3Val = composition.scope3Kg;
                   const prevS3 = previousInventory?.result.totals.scope3KgCo2e;
                   const delta = calcDelta(s3Val, prevS3);
                   const sourcesCount = (inventory.activitySnapshot as ActivitySnapshotRow[]).filter((r) => r.scope === "scope3").length;
@@ -741,7 +740,9 @@ export default function CarbonInsightsClient({
                         <div className="h-full rounded-full bg-purple-500" style={{ width: `${s3Share}%` }} />
                       </div>
                       <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                        Nguyên vật liệu, vận chuyển thượng/hạ nguồn, xử lý chất thải.
+                        {composition.scope3OutsideClaim
+                          ? "Có dữ liệu Scope 3 nhưng bản kiểm kê khai “Không gồm Scope 3”: chỉ để tham khảo, không cộng vào tổng Scope 1 + 2."
+                          : "Nguyên vật liệu, vận chuyển thượng/hạ nguồn, xử lý chất thải. Báo cáo riêng, không cộng vào tổng Scope 1 + 2."}
                       </p>
                     </section>
                   );
@@ -869,7 +870,7 @@ export default function CarbonInsightsClient({
                           <div>
                             <p className="text-xs font-medium text-foreground">Scope 3 (Chuỗi giá trị)</p>
                             <p className="text-sm font-semibold">{s3Share.toFixed(1)}%</p>
-                            <p className="text-[11px] text-muted-foreground">{fmt(inventory.result.totals.scope3KgCo2e)}</p>
+                            <p className="text-[11px] text-muted-foreground">{fmt(composition.scope3Kg)}</p>
                           </div>
                         </div>
                       </div>
@@ -1183,7 +1184,7 @@ export default function CarbonInsightsClient({
                   ) : (
                     activityRows.map((row, idx) => {
                       const kg = typeof row.calculatedCo2eKg === "number" ? row.calculatedCo2eKg : 0;
-                      const share = totalQuantifiedKg > 0 ? (kg / totalQuantifiedKg) * 100 : 0;
+                      const share = composition.shareOf(row);
                       const scope = String(row.scope || "");
                       return (
                         <div
@@ -1203,7 +1204,7 @@ export default function CarbonInsightsClient({
                               {scope === "scope1" ? "Scope 1" : scope === "scope2" ? "Scope 2" : "Scope 3"}
                             </span>
                             <span className="font-semibold text-foreground tabular-nums">
-                              {(kg / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 3 })} tCO₂e ({share.toFixed(1)}%)
+                              {(kg / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 3 })} tCO₂e ({share == null ? "theo thị trường, không tính tỷ trọng" : `${share.toFixed(1)}%`})
                             </span>
                           </div>
                           <p className="font-medium text-foreground">{String(row.facilityReference || "—")}</p>
@@ -1241,7 +1242,7 @@ export default function CarbonInsightsClient({
                       ) : (
                         activityRows.map((row, idx) => {
                           const kg = typeof row.calculatedCo2eKg === "number" ? row.calculatedCo2eKg : 0;
-                          const share = totalQuantifiedKg > 0 ? (kg / totalQuantifiedKg) * 100 : 0;
+                          const share = composition.shareOf(row);
                           const scope = String(row.scope || "");
                           return (
                             <tr key={`${row.facilityReference}:${row.category}:${idx}`} className="hover:bg-muted/30">
@@ -1275,7 +1276,9 @@ export default function CarbonInsightsClient({
                               </td>
                               <td className="px-3.5 py-2.5 text-right font-medium">
                                 <div className="flex items-center justify-end gap-1.5">
-                                  <span>{share.toFixed(1)}%</span>
+                                  <span title={share == null ? "Scope 2 theo thị trường: cách tính khác cho cùng lượng điện, không tính vào tỷ trọng" : undefined}>
+                                    {share == null ? "—" : `${share.toFixed(1)}%`}
+                                  </span>
                                   <div className="h-1.5 w-12 overflow-hidden rounded-full bg-muted">
                                     <div
                                       className={`h-full rounded-full ${
@@ -1285,7 +1288,7 @@ export default function CarbonInsightsClient({
                                           ? "bg-sky-500"
                                           : "bg-purple-500"
                                       }`}
-                                      style={{ width: `${Math.min(100, share)}%` }}
+                                      style={{ width: `${Math.min(100, share ?? 0)}%` }}
                                     />
                                   </div>
                                 </div>
@@ -1314,11 +1317,7 @@ export default function CarbonInsightsClient({
                             kg
                           </td>
                           <td className="px-3.5 py-2.5 text-right">
-                            {(
-                              (activityRows.reduce((acc, r) => acc + (typeof r.calculatedCo2eKg === "number" ? r.calculatedCo2eKg : 0), 0) /
-                                (totalQuantifiedKg || 1)) *
-                              100
-                            ).toFixed(1)}
+                            {activityRows.reduce((acc, r) => acc + (composition.shareOf(r) ?? 0), 0).toFixed(1)}
                             %
                           </td>
                         </tr>
