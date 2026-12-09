@@ -64,7 +64,7 @@ export default function AiReportScanDialog({ open, report, onOpenChange, onRetry
 
   const detailFor = (index: number, state: StepState) => {
     const id = SCAN_STEPS[index].id;
-    if (state === "done" && id === "collect" && report?.scan) return `${report.scan.dataRows} dòng dữ liệu · ${report.scan.sheets} bảng`;
+    if (state === "done" && id === "collect" && report?.scan) return `${report.scan.dataRows} dòng dữ liệu trong ${report.scan.sheets} bảng`;
     if (state === "done" && id === "guard" && report?.checks) {
       const c = report.checks;
       return `${c.pass} đạt · ${c.warning} cần rà soát · ${c.blocker} chặn`;

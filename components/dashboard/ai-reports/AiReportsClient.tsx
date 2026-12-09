@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { CheckCircle2, Download, FileSpreadsheet, FileText, Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { CheckCircle2, Download, Eye, FileSpreadsheet, FileText, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import PageHeader from "@/components/app/PageHeader";
 import SectionCard from "@/components/app/SectionCard";
 import StatusPill, { type PillTone } from "@/components/app/StatusPill";
@@ -24,6 +24,9 @@ import {
 } from "@/lib/aiReportsApi";
 import { cn } from "@/lib/utils";
 import { aiReportGroupLabel } from "@/lib/aiReportGroups";
+import { saveBlob } from "@/lib/aiReportPreviewFiles";
+import AiReportScanDialog from "./AiReportScanDialog";
+import AiReportPreviewDialog from "./AiReportPreviewDialog";
 
 const POLL_MS = 3000;
 
@@ -72,17 +75,6 @@ function formatDateTime(value: string | null | undefined) {
   return Number.isNaN(d.getTime())
     ? "—"
     : d.toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-}
-
-function saveBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 interface ProductOption {
@@ -205,6 +197,10 @@ export default function AiReportsClient() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [products, setProducts] = useState<ProductOption[]>([]);
   const productsLoaded = useRef(false);
+  // Hộp thoại quét (mỗi lần bấm "Tạo báo cáo" là một lượt mới) và hộp thoại xem trước.
+  const [scan, setScan] = useState<{ run: number; reportId: string | null } | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [details, setDetails] = useState<Record<string, AiReport>>({});
 
   const definition = useMemo(() => definitions.find((d) => d.code === selected) ?? definitions[0], [definitions, selected]);
 
@@ -259,9 +255,14 @@ export default function AiReportsClient() {
     if (!definition) return;
     setSubmitting(true);
     setBlocked(null);
+    const run = Date.now();
+    setScan({ run, reportId: null });
     try {
-      upsert(await aiReportsApi.create({ code: definition.code, params: toParams(definition, values), useSample }));
+      const created = await aiReportsApi.create({ code: definition.code, params: toParams(definition, values), useSample });
+      upsert(created);
+      setScan((current) => (current && current.run === run ? { run, reportId: created.id } : current));
     } catch (e) {
+      setScan(null);
       setBlocked(errorMessage(e));
     } finally {
       setSubmitting(false);
@@ -279,6 +280,28 @@ export default function AiReportsClient() {
       setDownloading(null);
     }
   };
+
+  // Chi tiết (kèm kiểm tra phát hành + số liệu đã quét) chỉ lấy khi báo cáo đã xong và đang được xem.
+  const scanListed = scan?.reportId ? reports.find((r) => r.id === scan.reportId) ?? null : null;
+  const wantDetail = [scanListed && isTerminalAiReportStatus(scanListed.status) ? scanListed.id : null, previewId].filter(
+    (id): id is string => Boolean(id)
+  );
+  const wantKey = wantDetail.join(",");
+  useEffect(() => {
+    for (const id of wantKey ? wantKey.split(",") : []) {
+      const listed = reports.find((r) => r.id === id);
+      const known = details[id];
+      if (known && listed && known.status === listed.status && known.reviewedBy === listed.reviewedBy) continue;
+      aiReportsApi
+        .get(id)
+        .then((detail) => setDetails((prev) => ({ ...prev, [id]: detail })))
+        .catch(() => undefined);
+    }
+  }, [wantKey, reports, details]);
+
+  const withDetail = (report: AiReport | null) => (report && details[report.id]?.status === report.status ? { ...report, ...details[report.id] } : report);
+  const scanReport = withDetail(scanListed);
+  const previewReport = withDetail(previewId ? reports.find((r) => r.id === previewId) ?? details[previewId] ?? null : null);
 
   const reassess = async (report: AiReport) => {
     setActionError(null);
@@ -436,6 +459,11 @@ export default function AiReportsClient() {
                       <td className="block md:table-cell md:px-3 md:py-3">
                         <span className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-muted-foreground md:hidden">Tải về</span>
                         <div className="flex flex-wrap gap-1.5">
+                          {(r.hasXlsx || r.hasPdf) && (
+                            <Button size="sm" onClick={() => setPreviewId(r.id)}>
+                              <Eye /> Xem trước
+                            </Button>
+                          )}
                           {r.hasXlsx && (
                             <Button size="sm" variant="outline" disabled={downloading === `${r.id}:xlsx`} onClick={() => void download(r, "xlsx")}>
                               <FileSpreadsheet /> Tải XLSX
@@ -477,6 +505,28 @@ export default function AiReportsClient() {
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Download className="h-3.5 w-3.5" /> Báo cáo không thay thế hồ sơ nộp cơ quan quản lý hay kết quả thẩm tra độc lập.
       </p>
+
+      {scan && (
+        <AiReportScanDialog
+          key={scan.run}
+          open
+          report={scanReport}
+          onOpenChange={(open) => { if (!open) setScan(null); }}
+          onRetry={() => void create()}
+          onPreview={(r) => {
+            setScan(null);
+            setPreviewId(r.id);
+          }}
+        />
+      )}
+      {previewId && (
+        <AiReportPreviewDialog
+          key={previewId}
+          open
+          report={previewReport}
+          onOpenChange={(open) => { if (!open) setPreviewId(null); }}
+        />
+      )}
     </div>
   );
 }

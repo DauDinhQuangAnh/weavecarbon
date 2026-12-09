@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/apiClient";
 import { translateToEnglish } from "@/lib/i18n/autoTranslate";
 import type { AiReport, AiReportDefinition } from "@/lib/aiReportsApi";
+import { SCAN_STEPS } from "@/lib/aiReportScan";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/report-builder" }));
 
@@ -21,6 +22,13 @@ const api = vi.hoisted(() => ({
 vi.mock("@/lib/aiReportsApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/aiReportsApi")>()),
   aiReportsApi: api,
+}));
+vi.mock("pdfjs-dist", () => ({
+  GlobalWorkerOptions: { workerSrc: "" },
+  getDocument: () => ({
+    promise: Promise.resolve({ numPages: 2, getPage: async () => ({ getViewport: () => ({ width: 595, height: 842 }), render: () => ({ promise: Promise.resolve() }) }) }),
+    destroy: async () => undefined,
+  }),
 }));
 vi.mock("@/lib/products/productsQueries", () => ({ fetchProducts: vi.fn().mockResolvedValue({ items: [], pagination: { total: 0 } }) }));
 
@@ -192,4 +200,45 @@ describe("AiReportsClient", () => {
     fireEvent.click(buttons[0]);
     await waitFor(() => expect(api.reassess).toHaveBeenCalledWith("r1"));
   });
+
+  it("bấm Tạo báo cáo: mở hộp thoại quét 6 bước, xong thì tự mở xem trước kèm kiểm tra phát hành", async () => {
+    const created = report({ id: "new-1", status: "completed", createdAt: "2026-12-09T13:00:00Z" });
+    api.create.mockResolvedValue(created);
+    api.get.mockResolvedValue({ ...created, scan: { dataRows: 34, sheets: 5, evidencePct: 90 }, checks: { pass: 6, warning: 3, blocker: 0, info: 1, items: [] } });
+    api.download.mockResolvedValue(new Blob(["%PDF"], { type: "application/pdf" }));
+    render(<AiReportsClient />);
+    await screen.findByText("Báo cáo carbon định kỳ");
+    fireEvent.click(screen.getByRole("button", { name: "Tạo báo cáo" }));
+    const list = await screen.findByRole("list", { name: "Các bước quét dữ liệu" });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(6);
+    expect(await screen.findByRole("heading", { name: "Xem trước báo cáo" }, { timeout: 5000 })).toBeDefined();
+    expect(api.get).toHaveBeenCalledWith("new-1");
+    expect(screen.getByLabelText("Kiểm tra trước khi phát hành").textContent).toContain("6PASS");
+  });
+
+  it("mỗi báo cáo đã có tệp có nút Xem trước mở màn xem trước", async () => {
+    api.list.mockResolvedValue([report(), report({ id: "r2", status: "assessing", hasPdf: false, hasXlsx: false })]);
+    api.get.mockResolvedValue(report());
+    api.download.mockResolvedValue(new Blob(["%PDF"], { type: "application/pdf" }));
+    render(<AiReportsClient />);
+    const buttons = await screen.findAllByRole("button", { name: "Xem trước" });
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(buttons[0]);
+    expect(await screen.findByRole("heading", { name: "Xem trước báo cáo" })).toBeDefined();
+    await waitFor(() => expect(api.download).toHaveBeenCalledWith("r1", "pdf"));
+  });
+
+  it("chữ mới của hộp thoại quét và xem trước đều có bản tiếng Anh", () => {
+    const VI = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+    const texts = [
+      "Đang tạo báo cáo", "Đã tạo xong báo cáo", "Chưa tạo được báo cáo", "Đang gửi yêu cầu…", "Chạy nền, đóng cửa sổ",
+      "Xem trước báo cáo", "Xem trước", "Tải Excel", "Đang dựng trang PDF…", "Đang đọc tệp Excel…", "Đang tải tệp…",
+      "Trang 2/9", "34 dòng dữ liệu trong 5 bảng", "6 đạt · 3 cần rà soát · 0 chặn", "Đang hiện 200/350 dòng; tệp tải về có đủ.",
+      "Báo cáo này chưa có tệp PDF.", "Không đọc được tệp PDF để xem trước. Bạn vẫn tải được tệp.",
+      "Không đọc được tệp Excel để xem trước. Bạn vẫn tải được tệp.", "Không tải được tệp để xem trước.",
+      ...SCAN_STEPS.flatMap((step) => [step.label, step.hint]),
+    ];
+    for (const vi of texts) expect(translateToEnglish(vi), vi).not.toMatch(VI);
+  });
 });
+

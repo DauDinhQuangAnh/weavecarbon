@@ -58,7 +58,7 @@ describe("AiReportScanDialog", () => {
     await advance(3000);
     const items = steps();
     expect(items.every((li) => li.getAttribute("data-state") === "done")).toBe(true);
-    expect(items[1].textContent).toContain("53 dòng dữ liệu · 7 bảng");
+    expect(items[1].textContent).toContain("53 dòng dữ liệu trong 7 bảng");
     expect(items[5].textContent).toContain("7 đạt · 2 cần rà soát · 0 chặn");
     expect(screen.getByRole("button", { name: "Xem trước báo cáo" })).toBeDefined();
     expect(onPreview).toHaveBeenCalledTimes(1);
