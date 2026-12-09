@@ -6,7 +6,80 @@
     "params": {
       "period": "2026-11"
     },
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 6,
+      "warning": 3,
+      "blocker": 0,
+      "info": 1,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "Toàn doanh nghiệp · Tháng 11/2026."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "34 dòng dữ liệu trong 7 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "warning",
+          "detail": "75% số liệu có chứng từ, dưới ngưỡng 80%."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "warning",
+          "detail": "25% số liệu đã xác nhận hoặc đã duyệt, dưới ngưỡng 80%."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "pass",
+          "detail": "75% dữ liệu đạt mức L3 trở lên."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "warning",
+          "detail": "1 khoảng trống ảnh hưởng Cao trên tổng 2."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "7 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "pass",
+          "detail": "2 cao · 5 trung bình · 0 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 34,
+      "sheets": 7,
+      "evidencePct": 75
+    }
   },
   "BC-02": {
     "title": "Kiểm kê khí nhà kính cấp cơ sở (Mẫu 06)",
@@ -15,7 +88,80 @@
     "params": {
       "reportingYear": 2025
     },
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 6,
+      "warning": 3,
+      "blocker": 0,
+      "info": 1,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "Xưởng nhuộm Long An (FAC-LA) · Năm 2025."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "32 dòng dữ liệu trong 6 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "warning",
+          "detail": "66,7% số liệu có chứng từ, dưới ngưỡng 80%."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "warning",
+          "detail": "66,7% số liệu đã xác nhận hoặc đã duyệt, dưới ngưỡng 80%."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "pass",
+          "detail": "66,7% dữ liệu đạt mức L3 trở lên."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "warning",
+          "detail": "3 khoảng trống ảnh hưởng Cao trên tổng 4."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "7 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "pass",
+          "detail": "0 cao · 7 trung bình · 0 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 32,
+      "sheets": 6,
+      "evidencePct": 66.7
+    }
   },
   "BC-03": {
     "title": "Kiểm kê khí nhà kính cấp doanh nghiệp",
@@ -24,7 +170,80 @@
     "params": {
       "reportingYear": 2025
     },
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 7,
+      "warning": 2,
+      "blocker": 0,
+      "info": 1,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "Toàn doanh nghiệp · kiểm soát vận hành · 2 cơ sở · Năm 2025."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "53 dòng dữ liệu trong 7 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "pass",
+          "detail": "90% số liệu có chứng từ."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "warning",
+          "detail": "62,5% số liệu đã xác nhận hoặc đã duyệt, dưới ngưỡng 80%."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "pass",
+          "detail": "66,7% dữ liệu đạt mức L3 trở lên."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "warning",
+          "detail": "1 khoảng trống ảnh hưởng Cao trên tổng 7."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "7 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "pass",
+          "detail": "0 cao · 7 trung bình · 0 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 53,
+      "sheets": 7,
+      "evidencePct": 90
+    }
   },
   "BC-04": {
     "title": "Dấu chân carbon sản phẩm (PCF)",
@@ -33,7 +252,80 @@
     "params": {
       "mode": "single"
     },
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 5,
+      "warning": 1,
+      "blocker": 0,
+      "info": 4,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "Quần jean denim (QJ-DEN-02) · Lần tính 18/11/2026."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "17 dòng dữ liệu trong 5 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "info",
+          "detail": "Chưa đánh giá số liệu có chứng từ."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "info",
+          "detail": "Chưa đánh giá số liệu đã xác nhận hoặc đã duyệt."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "pass",
+          "detail": "100% dữ liệu đạt mức L3 trở lên."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "info",
+          "detail": "1 khoảng trống, không có mức ảnh hưởng Cao."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "7 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "warning",
+          "detail": "3 cao · 3 trung bình · 1 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 17,
+      "sheets": 5,
+      "evidencePct": null
+    }
   },
   "BC-05": {
     "title": "Carbon theo lô hàng",
@@ -42,7 +334,80 @@
     "params": {
       "includeTransport": "yes"
     },
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 6,
+      "warning": 0,
+      "blocker": 0,
+      "info": 4,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "Bình Dương (VN) → Hamburg (DE) · 4.200 sản phẩm · Lô LH-2026-118."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "27 dòng dữ liệu trong 6 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "info",
+          "detail": "Chưa đánh giá số liệu có chứng từ."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "info",
+          "detail": "Chưa đánh giá số liệu đã xác nhận hoặc đã duyệt."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "pass",
+          "detail": "66,7% dữ liệu đạt mức L3 trở lên."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "info",
+          "detail": "3 khoảng trống, không có mức ảnh hưởng Cao."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "6 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "pass",
+          "detail": "0 cao · 6 trung bình · 0 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 27,
+      "sheets": 6,
+      "evidencePct": null
+    }
   },
   "BC-06": {
     "title": "Hạn ngạch & MRV",
@@ -51,14 +416,160 @@
     "params": {
       "reportingYear": 2026
     },
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 6,
+      "warning": 2,
+      "blocker": 0,
+      "info": 2,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "Xưởng nhuộm Long An · Năm 2026."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "39 dòng dữ liệu trong 6 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "warning",
+          "detail": "33,3% số liệu có chứng từ, dưới ngưỡng 80%."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "warning",
+          "detail": "33,3% số liệu đã xác nhận hoặc đã duyệt, dưới ngưỡng 80%."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "pass",
+          "detail": "100% dữ liệu đạt mức L3 trở lên."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "info",
+          "detail": "2 khoảng trống, không có mức ảnh hưởng Cao."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "5 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "pass",
+          "detail": "0 cao · 5 trung bình · 0 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 39,
+      "sheets": 6,
+      "evidencePct": 33.3
+    }
   },
   "BC-07": {
     "title": "Lộ trình giảm phát thải",
     "periodLabel": "Tính đến 04/12/2026",
     "subjectLabel": "Toàn doanh nghiệp · 4 sáng kiến còn hiệu lực",
     "params": {},
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 4,
+      "warning": 5,
+      "blocker": 0,
+      "info": 1,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "Toàn doanh nghiệp · 4 sáng kiến còn hiệu lực · Tính đến 04/12/2026."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "33 dòng dữ liệu trong 5 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "warning",
+          "detail": "71,4% số liệu có chứng từ, dưới ngưỡng 80%."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "warning",
+          "detail": "25% số liệu đã xác nhận hoặc đã duyệt, dưới ngưỡng 80%."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "warning",
+          "detail": "50% dữ liệu đạt mức L3 trở lên, dưới ngưỡng 60%."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "warning",
+          "detail": "1 khoảng trống ảnh hưởng Cao trên tổng 5."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "5 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "warning",
+          "detail": "0 cao · 4 trung bình · 1 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 33,
+      "sheets": 5,
+      "evidencePct": 71.4
+    }
   },
   "BC-09": {
     "title": "Chất lượng dữ liệu & khoảng trống",
@@ -68,7 +579,80 @@
       "purpose": "general",
       "asOf": "2026-12-04"
     },
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 6,
+      "warning": 2,
+      "blocker": 0,
+      "info": 2,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "Mục đích: Chung · Tính đến 04/12/2026."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "27 dòng dữ liệu trong 5 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "warning",
+          "detail": "33,3% số liệu có chứng từ, dưới ngưỡng 80%."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "info",
+          "detail": "Chưa đánh giá số liệu đã xác nhận hoặc đã duyệt."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "pass",
+          "detail": "66,7% dữ liệu đạt mức L3 trở lên."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "warning",
+          "detail": "1 khoảng trống ảnh hưởng Cao trên tổng 6."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "6 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "pass",
+          "detail": "1 cao · 5 trung bình · 0 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 27,
+      "sheets": 5,
+      "evidencePct": 33.3
+    }
   },
   "BC-10": {
     "title": "Gói bằng chứng (cho buyer / bên xác minh)",
@@ -77,7 +661,80 @@
     "params": {
       "recipient": "buyer"
     },
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 6,
+      "warning": 3,
+      "blocker": 0,
+      "info": 1,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "AT-COT-01 · Áo thun cotton · Gói lần 2 · gửi buyer."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "55 dòng dữ liệu trong 7 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "warning",
+          "detail": "50% số liệu có chứng từ, dưới ngưỡng 80%."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "warning",
+          "detail": "66,7% số liệu đã xác nhận hoặc đã duyệt, dưới ngưỡng 80%."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "pass",
+          "detail": "100% dữ liệu đạt mức L3 trở lên."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "warning",
+          "detail": "6 khoảng trống ảnh hưởng Cao trên tổng 8."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "5 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "pass",
+          "detail": "1 cao · 4 trung bình · 0 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 55,
+      "sheets": 7,
+      "evidencePct": 50
+    }
   },
   "BC-08": {
     "title": "CBAM (chỉ hàng thuộc Phụ lục I)",
@@ -86,14 +743,160 @@
     "params": {
       "cnCode": "72085100"
     },
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 5,
+      "warning": 4,
+      "blocker": 0,
+      "info": 1,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "CN 72085100 · Nhà máy thép cán nóng (mẫu) · Nhà nhập khẩu mẫu tại EU · 01/01/2026–30/06/2026."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "43 dòng dữ liệu trong 7 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "pass",
+          "detail": "100% số liệu có chứng từ."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "warning",
+          "detail": "0% số liệu đã xác nhận hoặc đã duyệt, dưới ngưỡng 80%."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "warning",
+          "detail": "50% dữ liệu đạt mức L3 trở lên, dưới ngưỡng 60%."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "warning",
+          "detail": "2 khoảng trống ảnh hưởng Cao trên tổng 5."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "5 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "warning",
+          "detail": "1 cao · 2 trung bình · 2 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 43,
+      "sheets": 7,
+      "evidencePct": 100
+    }
   },
   "BC-11": {
     "title": "Nhà cung cấp & mức độ trọng yếu",
     "periodLabel": "01/07/2026–31/12/2026",
     "subjectLabel": "Mô hình MH-TRONGYEU (bản 2)",
     "params": {},
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 4,
+      "warning": 5,
+      "blocker": 0,
+      "info": 1,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "Mô hình MH-TRONGYEU (bản 2) · 01/07/2026–31/12/2026."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "34 dòng dữ liệu trong 6 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "warning",
+          "detail": "40% số liệu có chứng từ, dưới ngưỡng 80%."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "warning",
+          "detail": "0% số liệu đã xác nhận hoặc đã duyệt, dưới ngưỡng 80%."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "warning",
+          "detail": "50% dữ liệu đạt mức L3 trở lên, dưới ngưỡng 60%."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "warning",
+          "detail": "2 khoảng trống ảnh hưởng Cao trên tổng 8."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "5 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "warning",
+          "detail": "1 cao · 3 trung bình · 1 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 34,
+      "sheets": 6,
+      "evidencePct": 40
+    }
   },
   "BC-12": {
     "title": "Rủi ro khí hậu",
@@ -103,14 +906,160 @@
       "scenarioKind": "historical",
       "subjects": "all"
     },
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 4,
+      "warning": 4,
+      "blocker": 0,
+      "info": 2,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "4 địa điểm · cơ sở và nhà cung cấp · Quan trắc 1995–2024."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "42 dòng dữ liệu trong 6 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "info",
+          "detail": "Chưa đánh giá số liệu có chứng từ."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "warning",
+          "detail": "0% số liệu đã xác nhận hoặc đã duyệt, dưới ngưỡng 80%."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "warning",
+          "detail": "0% dữ liệu đạt mức L3 trở lên, dưới ngưỡng 60%."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "warning",
+          "detail": "2 khoảng trống ảnh hưởng Cao trên tổng 9."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "4 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "warning",
+          "detail": "0 cao · 0 trung bình · 4 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 42,
+      "sheets": 6,
+      "evidencePct": null
+    }
   },
   "BC-13": {
     "title": "Bộ hồ sơ lô hàng xuất khẩu",
     "periodLabel": "Lô LH-2026-118",
     "subjectLabel": "Hóa đơn INV-2026-118 · thị trường EU",
     "params": {},
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 6,
+      "warning": 3,
+      "blocker": 0,
+      "info": 1,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "Hóa đơn INV-2026-118 · thị trường EU · Lô LH-2026-118."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "38 dòng dữ liệu trong 6 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "warning",
+          "detail": "33,3% số liệu có chứng từ, dưới ngưỡng 80%."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "warning",
+          "detail": "25% số liệu đã xác nhận hoặc đã duyệt, dưới ngưỡng 80%."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "pass",
+          "detail": "100% dữ liệu đạt mức L3 trở lên."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "warning",
+          "detail": "6 khoảng trống ảnh hưởng Cao trên tổng 10."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "5 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "pass",
+          "detail": "2 cao · 3 trung bình · 0 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 38,
+      "sheets": 6,
+      "evidencePct": 33.3
+    }
   },
   "BC-14": {
     "title": "Tuân thủ sản phẩm theo thị trường",
@@ -119,7 +1068,80 @@
     "params": {
       "market": "EU"
     },
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 6,
+      "warning": 3,
+      "blocker": 0,
+      "info": 1,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "AT-COT-01 · Áo thun cotton · HS 610910 · Thị trường EU · 20/11/2026."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "34 dòng dữ liệu trong 5 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "warning",
+          "detail": "66,7% số liệu có chứng từ, dưới ngưỡng 80%."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "warning",
+          "detail": "25% số liệu đã xác nhận hoặc đã duyệt, dưới ngưỡng 80%."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "pass",
+          "detail": "100% dữ liệu đạt mức L3 trở lên."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "warning",
+          "detail": "2 khoảng trống ảnh hưởng Cao trên tổng 7."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "5 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "pass",
+          "detail": "1 cao · 4 trung bình · 0 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 34,
+      "sheets": 5,
+      "evidencePct": 66.7
+    }
   },
   "BC-15": {
     "title": "Vận hành WeaveNode & đo lường",
@@ -128,6 +1150,79 @@
     "params": {
       "period": "2026-11"
     },
-    "aiModel": "weavecarbon-sample-rules-v1"
+    "aiModel": "weavecarbon-sample-rules-v1",
+    "checks": {
+      "pass": 4,
+      "warning": 4,
+      "blocker": 0,
+      "info": 2,
+      "items": [
+        {
+          "id": "scope",
+          "label": "Đối tượng & kỳ báo cáo đã khóa",
+          "level": "pass",
+          "detail": "Nhà máy may Bình Dương · 4 thiết bị · Tháng 11/2026."
+        },
+        {
+          "id": "data",
+          "label": "Dữ liệu đầu vào trong kỳ",
+          "level": "pass",
+          "detail": "28 dòng dữ liệu trong 7 bảng."
+        },
+        {
+          "id": "evidence",
+          "label": "Liên kết chứng từ",
+          "level": "info",
+          "detail": "Chưa đánh giá số liệu có chứng từ."
+        },
+        {
+          "id": "verified",
+          "label": "Dữ liệu đã xác nhận / đã duyệt",
+          "level": "warning",
+          "detail": "50% số liệu đã xác nhận hoặc đã duyệt, dưới ngưỡng 80%."
+        },
+        {
+          "id": "level",
+          "label": "Dữ liệu mức L3 trở lên",
+          "level": "warning",
+          "detail": "0% dữ liệu đạt mức L3 trở lên, dưới ngưỡng 60%."
+        },
+        {
+          "id": "gaps",
+          "label": "Khoảng trống dữ liệu trọng yếu",
+          "level": "warning",
+          "detail": "2 khoảng trống ảnh hưởng Cao trên tổng 9."
+        },
+        {
+          "id": "answers",
+          "label": "Câu trả lời AI đầy đủ",
+          "level": "pass",
+          "detail": "4 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+        },
+        {
+          "id": "guard",
+          "label": "Guard kiểm tra nội dung",
+          "level": "pass",
+          "detail": "Không có câu trả lời nào bị Guard loại."
+        },
+        {
+          "id": "confidence",
+          "label": "Độ tin cậy của đánh giá",
+          "level": "warning",
+          "detail": "2 cao · 1 trung bình · 1 thấp"
+        },
+        {
+          "id": "verification",
+          "label": "Trạng thái xác minh",
+          "level": "info",
+          "detail": "AI đánh giá, chưa xác minh độc lập."
+        }
+      ]
+    },
+    "scan": {
+      "dataRows": 28,
+      "sheets": 7,
+      "evidencePct": null
+    }
   }
 }
