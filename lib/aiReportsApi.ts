@@ -40,6 +40,31 @@ export interface AiReportDefinition {
   scopeNotes?: string[];
 }
 
+export type AiReportCheckLevel = "pass" | "warning" | "blocker" | "info";
+
+/** Một dòng "Kiểm tra trước khi phát hành" (quy tắc cố định ở máy chủ, không do AI). */
+export interface AiReportCheck {
+  id: string;
+  label: string;
+  level: AiReportCheckLevel;
+  detail: string;
+}
+
+export interface AiReportChecks {
+  pass: number;
+  warning: number;
+  blocker: number;
+  info: number;
+  items: AiReportCheck[];
+}
+
+/** Số liệu đã quét từ snapshot (hiện ở hoạt ảnh tạo báo cáo). */
+export interface AiReportScan {
+  dataRows: number;
+  sheets: number;
+  evidencePct: number | null;
+}
+
 export interface AiReport {
   id: string;
   code: AiReportCode;
@@ -60,6 +85,9 @@ export interface AiReport {
   reviewedAt?: string | null;
   createdAt: string;
   completedAt: string | null;
+  /** Chỉ có ở chi tiết báo cáo (GET /ai-reports/:id); null khi chưa có snapshot. */
+  checks?: AiReportChecks | null;
+  scan?: AiReportScan | null;
 }
 
 export interface CreateAiReportInput {

@@ -8,8 +8,16 @@ const DEFINITIONS = [
   { code: "BC-09", title: "Chất lượng dữ liệu & khoảng trống", purpose: "p", version: "1.0.0", params: [], questions: [] },
 ];
 
+const CHECKS = {
+  pass: 1, warning: 1, blocker: 0, info: 0,
+  items: [
+    { id: "scope", label: "Đối tượng & kỳ báo cáo đã khóa", level: "pass", detail: "Toàn doanh nghiệp · Tháng 11/2026." },
+    { id: "verified", label: "Dữ liệu đã xác nhận / đã duyệt", level: "warning", detail: "62,5% số liệu đã xác nhận hoặc đã duyệt, dưới ngưỡng 80%." },
+  ],
+};
+
 const SAMPLES = {
-  "BC-01": { title: "Báo cáo carbon định kỳ", periodLabel: "Tháng 11/2026", subjectLabel: "Toàn doanh nghiệp", params: { period: "2026-11" }, aiModel: "rules-v1" },
+  "BC-01": { title: "Báo cáo carbon định kỳ", periodLabel: "Tháng 11/2026", subjectLabel: "Toàn doanh nghiệp", params: { period: "2026-11" }, aiModel: "rules-v1" , checks: CHECKS, scan: { dataRows: 34, sheets: 5, evidencePct: 88.5 } },
   "BC-09": { title: "Chất lượng dữ liệu & khoảng trống", periodLabel: "Tính đến 04/12/2026", subjectLabel: "Mục đích: Chung", params: { purpose: "general" }, aiModel: "rules-v1" },
 };
 
@@ -96,4 +104,24 @@ describe("AI reports in demo mode", () => {
       (error: unknown) => error instanceof ApiError && error.status === 404
     );
   });
+
+  it("chi tiết báo cáo demo kèm kiểm tra phát hành và số liệu đã quét từ manifest mẫu", async () => {
+    const h = harness();
+    const created = (await h.call("POST", "/ai-reports", { code: "BC-01", params: { period: "2026-11" }, useSample: true }))!;
+    const id = (created.value as { id: string }).id;
+    const detail = (await h.call("GET", `/ai-reports/${id}`))!.value as { checks: typeof CHECKS; scan: { dataRows: number } };
+    expect(detail.checks.items).toHaveLength(2);
+    expect(detail.checks.warning).toBe(1);
+    expect(detail.scan.dataRows).toBe(34);
+  });
+
+  it("báo cáo demo không có mục trong manifest thì checks/scan là null", async () => {
+    const h = harness();
+    const created = (await h.call("POST", "/ai-reports", { code: "BC-09", params: {}, useSample: true }))!;
+    const id = (created.value as { id: string }).id;
+    const detail = (await h.call("GET", `/ai-reports/${id}`))!.value as { checks: unknown; scan: unknown };
+    expect(detail.checks).toBeNull();
+    expect(detail.scan).toBeNull();
+  });
 });
+

@@ -3,7 +3,7 @@
 import { ApiError } from "@/lib/apiClient";
 import { fetchWithPolicy } from "@/lib/http/requestPolicy";
 import type { DemoDataset } from "@/lib/demo/schema";
-import type { AiReport, AiReportCode, AiReportDefinition, AiReportFileKind } from "@/lib/aiReportsApi";
+import type { AiReport, AiReportChecks, AiReportCode, AiReportDefinition, AiReportFileKind, AiReportScan } from "@/lib/aiReportsApi";
 
 /**
  * Báo cáo AI trong chế độ Demo: không có máy chủ, nên mỗi báo cáo trả về bộ file mẫu đã sinh sẵn
@@ -38,6 +38,8 @@ interface SampleManifestEntry {
   subjectLabel: string;
   params: Record<string, unknown>;
   aiModel: string;
+  checks?: AiReportChecks | null;
+  scan?: AiReportScan | null;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -165,7 +167,10 @@ export async function handleAiReportsDemo(
 
   const detailMatch = pathname.match(/^\/ai-reports\/([^/]+)$/);
   if (method === "GET" && detailMatch) {
-    return { handled: true, value: findReport(getDemoDataset(), decodeURIComponent(detailMatch[1])) };
+    const report = findReport(getDemoDataset(), decodeURIComponent(detailMatch[1]));
+    // Như máy chủ: chi tiết kèm kiểm tra phát hành + số liệu đã quét, lấy từ manifest mẫu đã sinh sẵn.
+    const sample = (await readJsonAsset<Record<string, SampleManifestEntry>>("samples.json", deps))[report.code];
+    return { handled: true, value: { ...report, checks: sample?.checks ?? null, scan: sample?.scan ?? null } };
   }
 
   return null;
