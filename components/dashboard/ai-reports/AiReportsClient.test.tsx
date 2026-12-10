@@ -13,6 +13,8 @@ const api = vi.hoisted(() => ({
   definitions: vi.fn(),
   list: vi.fn(),
   get: vi.fn(),
+  preview: vi.fn(),
+  compare: vi.fn(),
   create: vi.fn(),
   reassess: vi.fn(),
   review: vi.fn(),
@@ -137,7 +139,7 @@ describe("AiReportsClient", () => {
   it("shows the Vietnamese blocked message inline", async () => {
     api.create.mockRejectedValue(new ApiError("Tháng 11/2026 chưa có dữ liệu hoạt động.", { status: 422, code: "AI_REPORT_NO_DATA" }));
     render(<AiReportsClient />);
-    await screen.findByText("Báo cáo carbon định kỳ");
+    await screen.findAllByText("Báo cáo carbon định kỳ");
     expect((screen.getByLabelText("Dùng dữ liệu mẫu") as HTMLInputElement).checked).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Tạo báo cáo" }));
     expect(await screen.findByText("Tháng 11/2026 chưa có dữ liệu hoạt động.")).toBeDefined();
@@ -191,5 +193,53 @@ describe("AiReportsClient", () => {
     expect(screen.getAllByRole("button", { name: "Đánh dấu đã xem" })).toHaveLength(2);
     fireEvent.click(buttons[0]);
     await waitFor(() => expect(api.reassess).toHaveBeenCalledWith("r1"));
+  });
+
+  it("supports EN output language selection, inline preview drawer and period comparison", async () => {
+    api.create.mockResolvedValue(report({ id: "r-en", locale: "en", status: "queued" }));
+    api.list.mockResolvedValue([
+      report({ id: "r1", code: "BC-01", periodLabel: "Tháng 11/2026", locale: "en" }),
+      report({ id: "r2", code: "BC-01", periodLabel: "Tháng 10/2026", locale: "vi" }),
+    ]);
+    api.preview.mockResolvedValue({
+      id: "r1", code: "BC-01", locale: "en", title: "Periodic Carbon Report", status: "completed",
+      useSample: true, periodLabel: "Month 11/2026", subjectLabel: "Entire company", companyName: "Acme",
+      hasPdf: true, hasXlsx: true, aiProvider: "sample", aiModel: "m", removedAnswers: 0,
+      reviewedBy: null, reviewedAt: null, createdAt: "2026-12-05T08:00:00Z", completedAt: null,
+      kpis: [{ id: "KPI-01", label: "Total Scope 1 + 2", value: 120.5, unit: "tCO₂e", status: "ok" }],
+      summary: [{ statement: "Total emissions reached 120.5 tCO₂e.", status: "ok", refs: ["KPI-01"], actionUrl: "/emissions" }],
+      answers: [],
+      recommendations: [],
+      quality: { l3PlusPct: 80, evidencePct: 75, verifiedPct: 70, assessedItems: 4, avgScore: 3.5, levels: {}, gaps: [{ ref: "GAP-1", group: "Fuel invoices", status: "Open", risk: "High", action: "Upload bills", deadline: null, actionUrl: "/activity-data" }] },
+      sheets: [],
+    });
+    api.compare.mockResolvedValue({
+      code: "BC-01",
+      base: { id: "r2", periodLabel: "Tháng 10/2026", subjectLabel: null, locale: "vi", createdAt: "2026-11-05T08:00:00Z" },
+      target: { id: "r1", periodLabel: "Tháng 11/2026", subjectLabel: null, locale: "en", createdAt: "2026-12-05T08:00:00Z" },
+      kpiDiffs: [{ id: "KPI-01", label: "Total Scope 1 + 2", unit: "tCO₂e", baseValue: 130, targetValue: 120.5, delta: -9.5, deltaPct: -7.3, baseStatus: "watch", targetStatus: "ok" }],
+      qualityDiff: { l3PlusPct: { base: 70, target: 80, delta: 10 }, evidencePct: { base: 70, target: 75, delta: 5 }, verifiedPct: { base: 60, target: 70, delta: 10 }, gapCount: { base: 2, target: 1, delta: -1 } },
+      gapsResolved: [{ group: "Old gap", risk: "High" }],
+      gapsAdded: [],
+    });
+
+    render(<AiReportsClient />);
+    await screen.findAllByText("Báo cáo carbon định kỳ");
+
+    // Select EN locale and create
+    fireEvent.change(screen.getByLabelText("Ngôn ngữ xuất báo cáo"), { target: { value: "en" } });
+    fireEvent.click(screen.getByRole("button", { name: "Tạo báo cáo" }));
+    await waitFor(() => expect(api.create).toHaveBeenCalledWith(expect.objectContaining({ code: "BC-01", locale: "en" })));
+
+    // Open preview drawer
+    const previewBtns = screen.getAllByRole("button", { name: /Xem nhanh/ });
+    fireEvent.click(previewBtns[0]);
+    expect(await screen.findByText("Total Scope 1 + 2")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Đóng xem nhanh" }));
+
+    // Open comparison modal
+    fireEvent.click(screen.getByRole("button", { name: /So sánh 2 kỳ/ }));
+    fireEvent.click(screen.getByRole("button", { name: /So sánh ngay/ }));
+    expect(await screen.findByText(/Old gap/)).toBeDefined();
   });
 });

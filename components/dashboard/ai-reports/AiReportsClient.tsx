@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { CheckCircle2, Download, FileSpreadsheet, FileText, Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { CheckCircle2, Download, Eye, FileSpreadsheet, FileText, GitCompareArrows, Globe2, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import PageHeader from "@/components/app/PageHeader";
 import SectionCard from "@/components/app/SectionCard";
 import StatusPill, { type PillTone } from "@/components/app/StatusPill";
@@ -19,11 +19,14 @@ import {
   type AiReportCode,
   type AiReportDefinition,
   type AiReportFileKind,
+  type AiReportLocale,
   type AiReportParam,
   type AiReportStatus,
 } from "@/lib/aiReportsApi";
 import { cn } from "@/lib/utils";
 import { aiReportGroupLabel } from "@/lib/aiReportGroups";
+import AiReportPreviewDrawer from "./AiReportPreviewDrawer";
+import AiReportCompareModal from "./AiReportCompareModal";
 
 const POLL_MS = 3000;
 
@@ -198,13 +201,26 @@ export default function AiReportsClient() {
   const [selected, setSelected] = useState<AiReportCode>("BC-01");
   const [values, setValues] = useState<Record<string, string>>({});
   const [useSample, setUseSample] = useState(demo);
+  const [locale, setLocale] = useState<AiReportLocale>("vi");
   const [submitting, setSubmitting] = useState(false);
   const [blocked, setBlocked] = useState<string | null>(null);
   const [reports, setReports] = useState<AiReport[]>([]);
   const [downloading, setDownloading] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [products, setProducts] = useState<ProductOption[]>([]);
+  const [previewReport, setPreviewReport] = useState<AiReport | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
   const productsLoaded = useRef(false);
+
+  const canCompare = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const r of reports) {
+      if (r.status !== "completed" && r.status !== "partial") continue;
+      counts.set(r.code, (counts.get(r.code) ?? 0) + 1);
+      if ((counts.get(r.code) ?? 0) >= 2) return true;
+    }
+    return false;
+  }, [reports]);
 
   const definition = useMemo(() => definitions.find((d) => d.code === selected) ?? definitions[0], [definitions, selected]);
 
@@ -260,7 +276,14 @@ export default function AiReportsClient() {
     setSubmitting(true);
     setBlocked(null);
     try {
-      upsert(await aiReportsApi.create({ code: definition.code, params: toParams(definition, values), useSample }));
+      upsert(
+        await aiReportsApi.create({
+          code: definition.code,
+          params: toParams(definition, values),
+          useSample,
+          ...(locale !== "vi" ? { locale } : {}),
+        })
+      );
     } catch (e) {
       setBlocked(errorMessage(e));
     } finally {
@@ -345,19 +368,35 @@ export default function AiReportsClient() {
             ))}
           </div>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="inline-flex items-center gap-2 text-sm text-foreground">
-              <input
-                id="ai-use-sample"
-                type="checkbox"
-                className="h-4 w-4 accent-[var(--primary)]"
-                checked={useSample}
-                aria-describedby="ai-use-sample-help"
-                onChange={(e) => setUseSample(e.target.checked)}
-              />
-              <label htmlFor="ai-use-sample">Dùng dữ liệu mẫu</label>
-              <span id="ai-use-sample-help" className="text-xs text-muted-foreground">
-                {demo ? "(chế độ Demo chỉ dùng dữ liệu mẫu)" : "(file có chữ DEMO, không phải số liệu của doanh nghiệp)"}
-              </span>
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="inline-flex items-center gap-2 text-sm text-foreground">
+                <input
+                  id="ai-use-sample"
+                  type="checkbox"
+                  className="h-4 w-4 accent-[var(--primary)]"
+                  checked={useSample}
+                  aria-describedby="ai-use-sample-help"
+                  onChange={(e) => setUseSample(e.target.checked)}
+                />
+                <label htmlFor="ai-use-sample">Dùng dữ liệu mẫu</label>
+                <span id="ai-use-sample-help" className="text-xs text-muted-foreground">
+                  {demo ? "(chế độ Demo chỉ dùng dữ liệu mẫu)" : "(file có chữ DEMO, không phải số liệu của doanh nghiệp)"}
+                </span>
+              </div>
+              <div className="inline-flex items-center gap-1.5 text-xs">
+                <Globe2 className="h-3.5 w-3.5 text-muted-foreground" />
+                <label htmlFor="ai-report-locale" className="font-medium text-foreground">Ngôn ngữ xuất:</label>
+                <select
+                  id="ai-report-locale"
+                  aria-label="Ngôn ngữ xuất báo cáo"
+                  className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                  value={locale}
+                  onChange={(e) => setLocale(e.target.value === "en" ? "en" : "vi")}
+                >
+                  <option value="vi">Tiếng Việt (VI)</option>
+                  <option value="en">English (EN — cho buyer)</option>
+                </select>
+              </div>
             </div>
             <Button onClick={create} disabled={submitting}>
               {submitting ? <Loader2 className="animate-spin" /> : <Sparkles />}
@@ -382,9 +421,16 @@ export default function AiReportsClient() {
         title="Báo cáo đã tạo"
         description="Đánh giá do AI tạo, chưa được xác minh độc lập. Mọi con số trong PDF đều có trong file XLSX cùng tên."
         actions={
-          <Button size="sm" variant="ghost" onClick={() => void refresh()}>
-            <RefreshCw /> Làm mới
-          </Button>
+          <div className="flex items-center gap-1.5">
+            {canCompare && (
+              <Button size="sm" variant="outline" onClick={() => setCompareOpen(true)}>
+                <GitCompareArrows className="h-3.5 w-3.5" /> So sánh 2 kỳ
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" onClick={() => void refresh()}>
+              <RefreshCw /> Làm mới
+            </Button>
+          </div>
         }
         bodyClassName="p-0"
       >
@@ -413,6 +459,9 @@ export default function AiReportsClient() {
                         <p className="font-medium text-foreground">
                           <span className="mr-1.5 font-mono text-xs text-primary">{r.code}</span>
                           {r.title}
+                          {r.locale === "en" && (
+                            <span className="ml-1.5 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">EN</span>
+                          )}
                           {r.useSample && <span className="ml-1.5 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">DEMO</span>}
                         </p>
                         <p className="text-xs text-muted-foreground">{[r.periodLabel, r.subjectLabel].filter(Boolean).join(" · ") || "—"}</p>
@@ -452,6 +501,11 @@ export default function AiReportsClient() {
                       <td className="block md:table-cell md:px-5 md:py-3">
                         <span className="mb-1 block text-[11px] font-medium uppercase tracking-wide text-muted-foreground md:hidden">Thao tác</span>
                         <div className="flex flex-wrap items-center gap-1.5">
+                          {(r.status === "completed" || r.status === "partial") && (
+                            <Button size="sm" variant="outline" onClick={() => setPreviewReport(r)}>
+                              <Eye className="h-3.5 w-3.5" /> Xem nhanh
+                            </Button>
+                          )}
                           {r.status === "partial" && (
                             <Button size="sm" variant="secondary" onClick={() => void reassess(r)}>
                               Tạo lại đánh giá
@@ -477,6 +531,18 @@ export default function AiReportsClient() {
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Download className="h-3.5 w-3.5" /> Báo cáo không thay thế hồ sơ nộp cơ quan quản lý hay kết quả thẩm tra độc lập.
       </p>
+
+      <AiReportPreviewDrawer
+        report={previewReport}
+        onClose={() => setPreviewReport(null)}
+        onDownload={(rep, kind) => void download(rep, kind)}
+      />
+
+      <AiReportCompareModal
+        open={compareOpen}
+        reports={reports}
+        onClose={() => setCompareOpen(false)}
+      />
     </div>
   );
 }
