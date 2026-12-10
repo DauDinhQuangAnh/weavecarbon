@@ -28,6 +28,7 @@ import {
 import { api } from '@/lib/apiClient';
 import { toast } from '@/hooks/useToast';
 import SupplierNetworkPanel from '@/components/dashboard/suppliers/SupplierNetworkPanel';
+import SupplierPortalManager from '@/components/dashboard/suppliers/SupplierPortalManager';
 import { demoCache, loadDemoData } from '@/lib/dashboard/loadDemoData';
 import {
   screenSupplierEsgAndCarbon,
@@ -648,6 +649,9 @@ export default function SuppliersPage() {
         contextKey="supplier"
         onApply={handleAiExtractedSupplier}
       />
+
+      {/* Wave C: Supplier Magic-Link Portal */}
+      <SupplierPortalManager demo={demo} />
 
       {/* Deep Supplier Network Panel */}
       <SupplierNetworkPanel demo={demo} />
