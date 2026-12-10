@@ -162,3 +162,58 @@ export const smartImportApi = {
     ),
   listJobs: () => api.get<SmartImportJob[]>("/ai-reports/workspace/smart-import/jobs", fresh),
 };
+
+// ── Wave D: What-If Carbon Simulator ────────────────────────────────
+export interface WhatIfLevers {
+  solarElectricitySharePct: number;
+  recycledFiberSharePct: number;
+  seaRailShiftPct: number;
+  biomassBoilerShiftPct: number;
+}
+
+export interface WhatIfSimulationResult {
+  isHypothetical: true;
+  disclaimer: string;
+  levers: WhatIfLevers;
+  baseline: {
+    scope1FuelTco2e: number;
+    scope2ElectricityTco2e: number;
+    scope12Tco2e: number;
+    materialsTco2e: number;
+    transportTco2e: number;
+    totalTco2e: number;
+    pcfKgPerUnit: number;
+    quotaDeltaTco2e: number;
+    mitigationTargetTco2e: number;
+  };
+  projected: {
+    scope1FuelTco2e: number;
+    scope2ElectricityTco2e: number;
+    scope12Tco2e: number;
+    materialsTco2e: number;
+    transportTco2e: number;
+    totalTco2e: number;
+    reductionTco2e: number;
+    reductionPct: number;
+    pcfKgPerUnit: number;
+    quotaDeltaTco2e: number;
+    quotaStatus: "surplus" | "deficit";
+    targetRemainingTco2e: number;
+    targetAchieved: boolean;
+    breakdown: {
+      solarSavedTco2e: number;
+      recycledFiberSavedTco2e: number;
+      seaRailSavedTco2e: number;
+      biomassSavedTco2e: number;
+    };
+  };
+  saved?: { id: string; name: string; savedScenarioId: string | null; createdAt: string };
+}
+
+export const simulationsApi = {
+  runWhatIf: (input: { name?: string; save?: boolean; levers: WhatIfLevers; baseline?: Record<string, number> }) =>
+    api.post<WhatIfSimulationResult>("/ai-reports/workspace/simulations/what-if", input),
+  list: () => api.get<Array<{ id: string; name: string; savedScenarioId: string | null; createdAt: string; projected: WhatIfSimulationResult["projected"] }>>("/ai-reports/workspace/simulations", fresh),
+  saveAsScenario: (simId: string) =>
+    api.post<{ scenarioReference: string }>(`/ai-reports/workspace/simulations/${encodeURIComponent(simId)}/save-as-scenario`),
+};
