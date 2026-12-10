@@ -296,18 +296,20 @@ export const aiReportSharesApi = {
   revoke: (reportId: string, shareId: string) =>
     api.delete<AiReportShare>(`${reportPath(reportId)}/shares/${encodeURIComponent(shareId)}`),
   publicGet: (token: string, accessToken?: string | null) =>
-    api.get<PublicSharePayload>(`/ai-reports/public/shares/${encodeURIComponent(token)}`, {
-      ...fresh,
-      headers: accessToken ? { "x-share-access-token": accessToken } : undefined,
-    }),
+    api.get<PublicSharePayload>(
+      `/ai-reports/public/shares/${encodeURIComponent(token)}${accessToken ? `?accessToken=${encodeURIComponent(accessToken)}` : ""}`,
+      fresh
+    ),
   publicVerifyPin: (token: string, pin: string) =>
     api.post<{ accessToken: string }>(`/ai-reports/public/shares/${encodeURIComponent(token)}/verify-pin`, { pin }),
   publicDownload: (token: string, format: AiReportFileKind, accessToken?: string | null) =>
-    api.get<Blob>(`/ai-reports/public/shares/${encodeURIComponent(token)}/download?format=${format}`, {
-      responseType: "blob",
-      disableResponseCache: true,
-      headers: accessToken ? { "x-share-access-token": accessToken } : undefined,
-    }),
+    api.get<Blob>(
+      `/ai-reports/public/shares/${encodeURIComponent(token)}/download?format=${format}${accessToken ? `&accessToken=${encodeURIComponent(accessToken)}` : ""}`,
+      {
+        responseType: "blob",
+        disableResponseCache: true,
+      }
+    ),
 };
 
 // ── Wave B: Auto-Scheduled AI Reports ───────────────────────────────

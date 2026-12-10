@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowDownRight, ArrowUpRight, GitCompareArrows, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { aiReportsApi, type AiReport, type AiReportComparison } from "@/lib/aiReportsApi";
@@ -67,12 +68,12 @@ export default function AiReportCompareModal({ open, reports, onClose }: AiRepor
 
   if (!open) return null;
 
-  return (
+  const content = (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="So sánh 2 kỳ báo cáo AI"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]"
     >
       <div className="flex max-h-[88vh] w-full max-w-3xl flex-col rounded-2xl border border-border bg-background shadow-2xl">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
@@ -235,4 +236,6 @@ export default function AiReportCompareModal({ open, reports, onClose }: AiRepor
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(content, document.body) : content;
 }

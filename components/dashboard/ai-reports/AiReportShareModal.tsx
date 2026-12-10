@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, Copy, Link2, Loader2, Lock, Share2, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -97,12 +98,12 @@ export default function AiReportShareModal({ report, onClose }: AiReportShareMod
     setTimeout(() => setCopied(false), 2000);
   };
 
-  return (
+  const content = (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`Chia sẻ báo cáo ${report.code}`}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]"
     >
       <div className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-background shadow-2xl">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
@@ -235,4 +236,6 @@ export default function AiReportShareModal({ report, onClose }: AiReportShareMod
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(content, document.body) : content;
 }

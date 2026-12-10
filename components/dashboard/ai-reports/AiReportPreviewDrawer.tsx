@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AlertTriangle, ExternalLink, FileSpreadsheet, FileText, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -88,12 +89,12 @@ export default function AiReportPreviewDrawer({ report, onClose, onDownload }: A
 
   const locale = preview?.locale ?? report.locale ?? "vi";
 
-  return (
+  const content = (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`Xem nhanh báo cáo ${report.code}`}
-      className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[1px]"
+      className="fixed inset-0 z-[80] flex justify-end bg-black/40 backdrop-blur-[1px]"
     >
       <div className="flex h-full w-full max-w-3xl flex-col bg-background shadow-2xl">
         <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
@@ -333,4 +334,6 @@ export default function AiReportPreviewDrawer({ report, onClose, onDownload }: A
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(content, document.body) : content;
 }
