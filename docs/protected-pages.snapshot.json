@@ -1487,12 +1487,12 @@
     {
       "repo": "FE",
       "path": "package-lock.json",
-      "sha256": "f601b8cc4dcdbe1f2d5b6d215c53f1596f5e72c32f70d6f354a2ebd045c1223a"
+      "sha256": "18248fdd4bc313f8ab36d5e142f99a6fc1b6f444d3d8a19d51cf932cbf23e4d4"
     },
     {
       "repo": "FE",
       "path": "package.json",
-      "sha256": "c98506b4b9db9fc901dafd81945457fbfbcac86085435b8aa1921db1a7266673"
+      "sha256": "d93b6b0f3efb78b73b6d512dfe9b35f0fcc0688ef9691d9accf05e2a3076731b"
     },
     {
       "repo": "FE",
