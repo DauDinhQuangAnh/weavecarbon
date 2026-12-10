@@ -211,3 +211,182 @@ export const aiReportsApi = {
   download: (id: string, kind: AiReportFileKind) =>
     api.get<Blob>(`${reportPath(id)}/files/${kind}`, { responseType: "blob", disableResponseCache: true }),
 };
+
+// ── Wave B: Controlled External Share Links ─────────────────────────
+export interface AiReportShare {
+  id: string;
+  reportId: string;
+  recipientName: string;
+  recipientEmail: string | null;
+  recipientType: "buyer" | "verifier" | "partner";
+  hasPin: boolean;
+  watermarkText: string | null;
+  maxDownloads: number | null;
+  viewCount: number;
+  downloadCount: number;
+  expiresAt: string;
+  revokedAt: string | null;
+  lastAccessedAt: string | null;
+  createdAt: string;
+  token?: string;
+  sharePath?: string;
+  recentEvents?: Array<{ id: string; event_type: string; file_format: string | null; created_at: string }>;
+}
+
+export interface CreateShareInput {
+  recipientName: string;
+  recipientEmail?: string;
+  recipientType?: "buyer" | "verifier" | "partner";
+  pin?: string;
+  expiresInDays?: number;
+  maxDownloads?: number | null;
+  watermarkText?: string;
+}
+
+export interface PublicSharePayload {
+  pinRequired: boolean;
+  recipientName?: string;
+  recipientType?: string;
+  expiresAt?: string;
+  disclaimer?: string;
+  share?: {
+    recipientName: string;
+    recipientType: string;
+    watermarkText: string | null;
+    expiresAt: string;
+    maxDownloads: number | null;
+    downloadCount: number;
+  };
+  preview?: {
+    id: string;
+    code: AiReportCode;
+    locale: AiReportLocale;
+    title: string;
+    periodLabel: string | null;
+    subjectLabel: string | null;
+    companyName: string | null;
+    useSample: boolean;
+    hasPdf: boolean;
+    hasXlsx: boolean;
+    createdAt: string;
+    kpis: AiReportPreviewKpi[];
+    summary: Array<{ statement: string; status: string; refs: string[] }>;
+    answers: Array<{
+      questionId: string;
+      question: string;
+      conclusion: string;
+      status: string;
+      confidence: string;
+      evidence: Array<{ text: string; ref: string | null }>;
+    }>;
+    quality: {
+      l3PlusPct: number | null;
+      evidencePct: number | null;
+      verifiedPct: number | null;
+      assessedItems: number;
+      gapCount: number;
+    };
+  };
+}
+
+export const aiReportSharesApi = {
+  list: (reportId: string) => api.get<AiReportShare[]>(`${reportPath(reportId)}/shares`, fresh),
+  create: (reportId: string, input: CreateShareInput) =>
+    api.post<AiReportShare>(`${reportPath(reportId)}/shares`, input),
+  revoke: (reportId: string, shareId: string) =>
+    api.delete<AiReportShare>(`${reportPath(reportId)}/shares/${encodeURIComponent(shareId)}`),
+  publicGet: (token: string, accessToken?: string | null) =>
+    api.get<PublicSharePayload>(`/ai-reports/public/shares/${encodeURIComponent(token)}`, {
+      ...fresh,
+      headers: accessToken ? { "x-share-access-token": accessToken } : undefined,
+    }),
+  publicVerifyPin: (token: string, pin: string) =>
+    api.post<{ accessToken: string }>(`/ai-reports/public/shares/${encodeURIComponent(token)}/verify-pin`, { pin }),
+  publicDownload: (token: string, format: AiReportFileKind, accessToken?: string | null) =>
+    api.get<Blob>(`/ai-reports/public/shares/${encodeURIComponent(token)}/download?format=${format}`, {
+      responseType: "blob",
+      disableResponseCache: true,
+      headers: accessToken ? { "x-share-access-token": accessToken } : undefined,
+    }),
+};
+
+// ── Wave B: Auto-Scheduled AI Reports ───────────────────────────────
+export interface AiReportSchedule {
+  id: string;
+  code: AiReportCode;
+  locale: AiReportLocale;
+  params: Record<string, unknown>;
+  useSample: boolean;
+  frequency: "monthly" | "quarterly";
+  dayOfMonth: number;
+  recipients: string[];
+  enabled: boolean;
+  nextRunAt: string;
+  lastRunAt: string | null;
+  lastReportId: string | null;
+  createdAt: string;
+}
+
+export const aiReportSchedulesApi = {
+  list: () => api.get<AiReportSchedule[]>("/ai-reports/schedules", fresh),
+  create: (input: {
+    code: AiReportCode;
+    locale?: AiReportLocale;
+    frequency: "monthly" | "quarterly";
+    dayOfMonth: number;
+    useSample?: boolean;
+    recipients?: string[];
+  }) => api.post<AiReportSchedule>("/ai-reports/schedules", input),
+  update: (id: string, patch: Partial<{ enabled: boolean; frequency: "monthly" | "quarterly"; dayOfMonth: number; locale: AiReportLocale }>) =>
+    api.patch<AiReportSchedule>(`/ai-reports/schedules/${encodeURIComponent(id)}`, patch),
+  remove: (id: string) => api.delete<{ deleted: boolean }>(`/ai-reports/schedules/${encodeURIComponent(id)}`),
+  runDue: () => api.post<{ checked: number; triggered: Array<{ scheduleId: string; code: string; period: string; reportId: string | null }> }>("/ai-reports/schedules/run-due"),
+};
+
+// ── Wave B: Proactive Alerts ────────────────────────────────────────
+export interface ProactiveAlert {
+  id: string;
+  alertType: string;
+  severity: "info" | "warning" | "critical";
+  title: string;
+  message: string;
+  actionUrl: string;
+  metadata: Record<string, unknown>;
+  isRead: boolean;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export const proactiveAlertsApi = {
+  list: (unreadOnly = false) =>
+    api.get<{ items: ProactiveAlert[]; unreadCount: number }>(`/ai-reports/alerts${unreadOnly ? "?unreadOnly=true" : ""}`, fresh),
+  scan: () => api.post<{ scanned: number; created: number; items: ProactiveAlert[]; unreadCount: number }>("/ai-reports/alerts/scan"),
+  markRead: (id: string) => api.patch<ProactiveAlert>(`/ai-reports/alerts/${encodeURIComponent(id)}/read`),
+  markAllRead: () => api.patch<{ updated: number }>("/ai-reports/alerts/read-all"),
+};
+
+// ── Wave B: Guided Goal Workflows & Global Search ───────────────────
+export interface GuidedGoalState {
+  activeGoal: "mau06" | "pcf_buyer" | "export_dossier" | "weavenode_mrv";
+  focusedMode: boolean;
+  progressPct: number;
+  recommendedRoutes: string[];
+  steps: Array<{ id: string; label: string; href: string; completed: boolean }>;
+  availableGoals: Array<{ id: string; title: string; description: string; recommendedRoutes: string[] }>;
+}
+
+export interface GlobalSearchItem {
+  id: string;
+  type: string;
+  title: string;
+  subtitle: string;
+  href: string;
+}
+
+export const workspaceApi = {
+  getGuided: () => api.get<GuidedGoalState>("/ai-reports/workspace/guided", fresh),
+  updateGuided: (patch: Partial<{ activeGoal: string; focusedMode: boolean; completedSteps: string[] }>) =>
+    api.put<GuidedGoalState>("/ai-reports/workspace/guided", patch),
+  search: (q: string) =>
+    api.get<{ query: string; items: GlobalSearchItem[] }>(`/ai-reports/workspace/search?q=${encodeURIComponent(q)}`, fresh),
+};

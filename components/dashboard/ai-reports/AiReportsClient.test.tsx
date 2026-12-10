@@ -20,9 +20,23 @@ const api = vi.hoisted(() => ({
   review: vi.fn(),
   download: vi.fn(),
 }));
+const schedulesApi = vi.hoisted(() => ({
+  list: vi.fn(),
+  create: vi.fn(),
+  update: vi.fn(),
+  remove: vi.fn(),
+  runDue: vi.fn(),
+}));
+const sharesApi = vi.hoisted(() => ({
+  list: vi.fn(),
+  create: vi.fn(),
+  revoke: vi.fn(),
+}));
 vi.mock("@/lib/aiReportsApi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/aiReportsApi")>()),
   aiReportsApi: api,
+  aiReportSchedulesApi: schedulesApi,
+  aiReportSharesApi: sharesApi,
 }));
 vi.mock("@/lib/products/productsQueries", () => ({ fetchProducts: vi.fn().mockResolvedValue({ items: [], pagination: { total: 0 } }) }));
 
@@ -71,8 +85,12 @@ const report = (overrides: Partial<AiReport> = {}): AiReport => ({
 describe("AiReportsClient", () => {
   beforeEach(() => {
     Object.values(api).forEach((fn) => fn.mockReset());
+    Object.values(schedulesApi).forEach((fn) => fn.mockReset());
+    Object.values(sharesApi).forEach((fn) => fn.mockReset());
     api.definitions.mockResolvedValue(DEFINITIONS);
     api.list.mockResolvedValue([]);
+    schedulesApi.list.mockResolvedValue([]);
+    sharesApi.list.mockResolvedValue([]);
   });
   afterEach(() => cleanup());
 

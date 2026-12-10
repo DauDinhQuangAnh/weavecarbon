@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { CheckCircle2, Download, Eye, FileSpreadsheet, FileText, GitCompareArrows, Globe2, Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { CheckCircle2, Download, Eye, FileSpreadsheet, FileText, GitCompareArrows, Globe2, Loader2, RefreshCw, Share2, Sparkles } from "lucide-react";
 import PageHeader from "@/components/app/PageHeader";
 import SectionCard from "@/components/app/SectionCard";
 import StatusPill, { type PillTone } from "@/components/app/StatusPill";
@@ -27,6 +27,8 @@ import { cn } from "@/lib/utils";
 import { aiReportGroupLabel } from "@/lib/aiReportGroups";
 import AiReportPreviewDrawer from "./AiReportPreviewDrawer";
 import AiReportCompareModal from "./AiReportCompareModal";
+import AiReportShareModal from "./AiReportShareModal";
+import AiReportSchedulesPanel from "./AiReportSchedulesPanel";
 
 const POLL_MS = 3000;
 
@@ -209,6 +211,7 @@ export default function AiReportsClient() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [previewReport, setPreviewReport] = useState<AiReport | null>(null);
+  const [shareReport, setShareReport] = useState<AiReport | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
   const productsLoaded = useRef(false);
 
@@ -506,6 +509,11 @@ export default function AiReportsClient() {
                               <Eye className="h-3.5 w-3.5" /> Xem nhanh
                             </Button>
                           )}
+                          {(r.status === "completed" || r.status === "partial") && (
+                            <Button size="sm" variant="outline" onClick={() => setShareReport(r)}>
+                              <Share2 className="h-3.5 w-3.5" /> Chia sẻ
+                            </Button>
+                          )}
                           {r.status === "partial" && (
                             <Button size="sm" variant="secondary" onClick={() => void reassess(r)}>
                               Tạo lại đánh giá
@@ -528,6 +536,8 @@ export default function AiReportsClient() {
         )}
       </SectionCard>
 
+      <AiReportSchedulesPanel definitions={definitions} onTriggered={() => void refresh()} />
+
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Download className="h-3.5 w-3.5" /> Báo cáo không thay thế hồ sơ nộp cơ quan quản lý hay kết quả thẩm tra độc lập.
       </p>
@@ -536,6 +546,11 @@ export default function AiReportsClient() {
         report={previewReport}
         onClose={() => setPreviewReport(null)}
         onDownload={(rep, kind) => void download(rep, kind)}
+      />
+
+      <AiReportShareModal
+        report={shareReport}
+        onClose={() => setShareReport(null)}
       />
 
       <AiReportCompareModal

@@ -36,7 +36,11 @@ import {
   Flame,
   ShieldCheck,
   ChevronDown,
+  Search,
 } from "lucide-react";
+import CommandPalette from "@/components/dashboard/CommandPalette";
+import GuidedGoalWidget from "@/components/dashboard/GuidedGoalWidget";
+import { proactiveAlertsApi, workspaceApi, type GuidedGoalState } from "@/lib/aiReportsApi";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/contexts/AuthContext";
 import { authTokenStore } from "@/lib/apiClient";
@@ -101,6 +105,44 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     if (group) setExpandedGroups((previous) => previous.includes(group.id) ? previous : [...previous, group.id]);
   }, [pathname, appRoutes]);
   const [isLeavingDemo, setIsLeavingDemo] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [guided, setGuided] = useState<GuidedGoalState | null>(null);
+  const [unreadAlerts, setUnreadAlerts] = useState(0);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandOpen((v) => !v);
+      } else if (e.key === "Escape") {
+        setCommandOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (!company?.id || isDemoSession) return;
+    let alive = true;
+    workspaceApi.getGuided().then((g) => alive && setGuided(g)).catch(() => undefined);
+    proactiveAlertsApi.list(true).then((d) => alive && setUnreadAlerts(d.unreadCount)).catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [company?.id, isDemoSession]);
+
+  const handleGoalChange = (goalId: string) => {
+    workspaceApi.updateGuided({ activeGoal: goalId }).then(setGuided).catch(() => undefined);
+  };
+  const handleToggleFocused = (focused: boolean) => {
+    workspaceApi.updateGuided({ focusedMode: focused }).then(setGuided).catch(() => undefined);
+  };
+  const isRouteVisibleInFocus = (path: string) => {
+    if (!guided?.focusedMode) return true;
+    if (path === "/overview" || path === "/report-builder" || path === "/inbox" || path === "/settings") return true;
+    return guided.recommendedRoutes.includes(path);
+  };
   const hasSession = Boolean(
     user?.id || profile?.id || authTokenStore.getAccessToken()
   );
@@ -170,6 +212,11 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
       className={`group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors duration-150 ${nested && sidebarOpen ? "pl-9" : ""} ${active ? "bg-secondary font-medium text-secondary-foreground shadow-[0_1px_0_hsl(0_0%_100%/0.8)_inset]" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
       <Icon className={`h-4 w-4 shrink-0 transition-colors ${active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"}`} />
       {sidebarOpen && <span className="flex-1 truncate">{item.labelKey ? t(item.labelKey) : item.label}</span>}
+      {sidebarOpen && item.path === "/inbox" && unreadAlerts > 0 && (
+        <span className="rounded-full bg-destructive px-1.5 py-0.5 text-[10px] font-semibold text-white">
+          {unreadAlerts > 9 ? "9+" : unreadAlerts}
+        </span>
+      )}
       <NavPendingSpinner />
     </Link>;
   };
@@ -207,19 +254,38 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           {sidebarOpen && <AppLanguageToggle compact />}
         </div>
 
+        {sidebarOpen && (
+          <div className="px-3 pt-2.5">
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              className="flex w-full items-center justify-between rounded-lg border border-border bg-background/80 px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Search className="h-3.5 w-3.5" /> Tìm nhanh…
+              </span>
+              <kbd className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px]">Ctrl+K</kbd>
+            </button>
+          </div>
+        )}
+
         <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 py-3">
           {visibleRootItems.map((item) => renderMenuItem(item))}
           {SIDEBAR_GROUPS.map((group) => {
-            const open = expandedGroups.includes(group.id);
+            const visibleItems = (group.items as readonly NavigationItem[]).filter(
+              (item) => canShowNavigation(item.path, access) && isRouteVisibleInFocus(item.path)
+            );
+            if (guided?.focusedMode && visibleItems.length === 0) return null;
+            const open = expandedGroups.includes(group.id) || Boolean(guided?.focusedMode);
             const Icon = icons[group.icon];
-            const groupActive = group.items.some((item) => isActive(item.path));
+            const groupActive = visibleItems.some((item) => isActive(item.path));
             return <div key={group.id} className="w-full">
               {sidebarOpen && <button type="button" aria-expanded={open} aria-controls={`navigation-${group.id}`}
                 className={`mt-2 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide transition-colors ${groupActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                 onClick={() => setExpandedGroups((previous) => open ? previous.filter((id) => id !== group.id) : [...previous, group.id])}>
                 <Icon className="h-4 w-4 shrink-0" /><span className="flex-1">{group.label}</span><ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
               </button>}
-              {(!sidebarOpen || open) && <div id={`navigation-${group.id}`} className="animate-fade-in space-y-0.5">{(group.items as readonly NavigationItem[]).filter((item) => canShowNavigation(item.path, access)).map((item) => renderMenuItem(item, true))}</div>}
+              {(!sidebarOpen || open) && <div id={`navigation-${group.id}`} className="animate-fade-in space-y-0.5">{visibleItems.map((item) => renderMenuItem(item, true))}</div>}
             </div>;
           })}
           <div className="mt-2 w-full space-y-0.5 border-t border-border pt-2">
@@ -227,6 +293,14 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             {canShowNavigation("/settings", access) && renderMenuItem({ path: "/settings", icon: "Settings", labelKey: "settings" })}
           </div>
         </nav>
+
+        {sidebarOpen && guided && (
+          <GuidedGoalWidget
+            state={guided}
+            onChangeGoal={handleGoalChange}
+            onToggleFocused={handleToggleFocused}
+          />
+        )}
 
         <div className="border-t border-border px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:p-3">
           {sidebarOpen && (
@@ -295,6 +369,7 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           )}
         </div>
       </aside>
+      <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
     </>
   );
 };
