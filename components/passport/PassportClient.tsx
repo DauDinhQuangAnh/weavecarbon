@@ -1366,9 +1366,6 @@ const PassportClient: React.FC = () => {
             {t("poweredBy")}{" "}
             <span className="font-semibold text-slate-700">WeaveCarbon</span>
           </p>
-          {isDemoPassport &&
-          <p className="text-xs text-muted-foreground">Dữ liệu mẫu từ bản demo.</p>
-          }
         </div>
       </main>
     </div>);

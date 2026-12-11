@@ -12,7 +12,6 @@ import { Loader2 } from "lucide-react";
 import { createDemoB2CApiRequestAdapter } from "@/lib/demo/apiAdapter";
 import { resetDemoB2CState } from "@/lib/demo/domain/b2c";
 import { invalidateApiResponseCache, setApiRequestAdapter } from "@/lib/apiClient";
-import DemoModeBanner from "@/components/demo/DemoModeBanner";
 
 interface DemoB2CContextValue {
   ready: boolean;
@@ -89,7 +88,6 @@ const DemoB2CProvider: React.FC<{ children: React.ReactNode }> = ({
 
   return (
     <DemoB2CContext.Provider value={value}>
-      <DemoModeBanner mode="b2c" onReset={resetDemo} />
       {children}
     </DemoB2CContext.Provider>
   );

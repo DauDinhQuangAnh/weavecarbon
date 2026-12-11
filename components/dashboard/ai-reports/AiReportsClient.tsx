@@ -403,9 +403,11 @@ export default function AiReportsClient() {
                   onChange={(e) => setUseSample(e.target.checked)}
                 />
                 <label htmlFor="ai-use-sample">Dùng dữ liệu mẫu</label>
-                <span id="ai-use-sample-help" className="text-xs text-muted-foreground">
-                  {demo ? "(chế độ Demo chỉ dùng dữ liệu mẫu)" : "(file có chữ DEMO, không phải số liệu của doanh nghiệp)"}
-                </span>
+                {!demo && (
+                  <span id="ai-use-sample-help" className="text-xs text-muted-foreground">
+                    (file có chữ DEMO, không phải số liệu của doanh nghiệp)
+                  </span>
+                )}
               </div>
               <div className="inline-flex items-center gap-1.5 text-xs">
                 <Globe2 className="h-3.5 w-3.5 text-muted-foreground" />

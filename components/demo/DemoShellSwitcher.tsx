@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import DashboardSidebarShell from "@/components/dashboard/DashboardSidebarShell";
 import DashboardLayoutContent from "@/components/dashboard/DashboardLayoutContent";
 import DemoProvider from "@/components/demo/DemoProvider";
-import B2BDemoBannerSlot from "@/components/demo/B2BDemoBannerSlot";
 import { DashboardProvider } from "@/contexts/DashboardContext";
 import RouteWeaveyChat from "@/components/ui/RouteWeaveyChat";
 import { isDemoB2CPath } from "@/lib/demo/routes";
@@ -35,7 +34,7 @@ export default function DemoShellSwitcher({
           />
           <DashboardSidebarShell company={null} />
           <main className="relative z-10 flex min-h-dvh flex-1 flex-col overflow-x-clip overflow-y-auto lg:pl-64">
-            <DashboardLayoutContent topSlot={<B2BDemoBannerSlot />}>
+            <DashboardLayoutContent>
               {children}
             </DashboardLayoutContent>
           </main>
