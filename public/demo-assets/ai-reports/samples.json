@@ -51,19 +51,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "7 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 7 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "pass",
           "detail": "2 cao · 5 trung bình · 0 thấp"
         },
@@ -71,7 +71,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
@@ -133,19 +133,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "7 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 7 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "pass",
           "detail": "0 cao · 7 trung bình · 0 thấp"
         },
@@ -153,7 +153,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
@@ -215,19 +215,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "7 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 7 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "pass",
           "detail": "0 cao · 7 trung bình · 0 thấp"
         },
@@ -235,7 +235,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
@@ -297,19 +297,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "7 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 7 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "warning",
           "detail": "3 cao · 3 trung bình · 1 thấp"
         },
@@ -317,7 +317,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
@@ -379,19 +379,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "6 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 6 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "pass",
           "detail": "0 cao · 6 trung bình · 0 thấp"
         },
@@ -399,7 +399,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
@@ -461,19 +461,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "5 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 5 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "pass",
           "detail": "0 cao · 5 trung bình · 0 thấp"
         },
@@ -481,7 +481,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
@@ -541,19 +541,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "5 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 5 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "warning",
           "detail": "0 cao · 4 trung bình · 1 thấp"
         },
@@ -561,7 +561,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
@@ -624,19 +624,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "6 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 6 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "pass",
           "detail": "1 cao · 5 trung bình · 0 thấp"
         },
@@ -644,7 +644,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
@@ -706,19 +706,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "5 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 5 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "pass",
           "detail": "1 cao · 4 trung bình · 0 thấp"
         },
@@ -726,7 +726,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
@@ -788,19 +788,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "5 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 5 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "warning",
           "detail": "1 cao · 2 trung bình · 2 thấp"
         },
@@ -808,7 +808,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
@@ -868,19 +868,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "5 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 5 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "warning",
           "detail": "1 cao · 3 trung bình · 1 thấp"
         },
@@ -888,7 +888,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
@@ -951,19 +951,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "4 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 4 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "warning",
           "detail": "0 cao · 0 trung bình · 4 thấp"
         },
@@ -971,7 +971,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
@@ -1031,19 +1031,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "5 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 5 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "pass",
           "detail": "2 cao · 3 trung bình · 0 thấp"
         },
@@ -1051,7 +1051,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
@@ -1113,19 +1113,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "5 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 5 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "pass",
           "detail": "1 cao · 4 trung bình · 0 thấp"
         },
@@ -1133,7 +1133,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
@@ -1195,19 +1195,19 @@
         },
         {
           "id": "answers",
-          "label": "Câu trả lời AI đầy đủ",
+          "label": "Độ phủ phân tích bắt buộc",
           "level": "pass",
-          "detail": "4 câu hỏi đều có câu trả lời kèm mã dẫn chứng."
+          "detail": "Đủ 4 mục phân tích trọng tâm kèm mã đối chiếu Excel."
         },
         {
           "id": "guard",
-          "label": "Guard kiểm tra nội dung",
+          "label": "Kiểm soát nhất quán số liệu",
           "level": "pass",
-          "detail": "Không có câu trả lời nào bị Guard loại."
+          "detail": "Tất cả nhận định khớp số liệu nguồn và quy tắc báo cáo."
         },
         {
           "id": "confidence",
-          "label": "Độ tin cậy của đánh giá",
+          "label": "Độ vững chắc phân tích",
           "level": "warning",
           "detail": "2 cao · 1 trung bình · 1 thấp"
         },
@@ -1215,7 +1215,7 @@
           "id": "verification",
           "label": "Trạng thái xác minh",
           "level": "info",
-          "detail": "AI đánh giá, chưa xác minh độc lập."
+          "detail": "Rà soát nội bộ — chưa xác minh độc lập."
         }
       ]
     },
