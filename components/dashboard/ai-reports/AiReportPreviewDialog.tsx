@@ -66,7 +66,10 @@ export default function AiReportPreviewDialog({ open, report, onOpenChange }: Pr
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex h-[94vh] w-[calc(100%-1rem)] max-w-5xl flex-col gap-3 p-4 sm:h-[90vh] sm:p-6">
+      <DialogContent
+        data-demo-target="report-preview-dialog"
+        className="flex h-[94vh] w-[calc(100%-1rem)] max-w-5xl flex-col gap-3 p-4 sm:h-[90vh] sm:p-6"
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Eye className="h-5 w-5 text-primary" aria-hidden />
@@ -90,8 +93,8 @@ export default function AiReportPreviewDialog({ open, report, onOpenChange }: Pr
 
         <Tabs value={tab} onValueChange={(v) => { setError(null); setTab(v as AiReportFileKind); }}>
           <TabsList>
-            <TabsTrigger value="pdf" disabled={!available("pdf")}>PDF</TabsTrigger>
-            <TabsTrigger value="xlsx" disabled={!available("xlsx")}>Excel</TabsTrigger>
+            <TabsTrigger value="pdf" disabled={!available("pdf")} data-demo-target="report-tab-pdf">PDF</TabsTrigger>
+            <TabsTrigger value="xlsx" disabled={!available("xlsx")} data-demo-target="report-tab-xlsx">Excel</TabsTrigger>
           </TabsList>
         </Tabs>
 

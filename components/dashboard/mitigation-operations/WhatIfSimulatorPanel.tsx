@@ -90,7 +90,7 @@ export default function WhatIfSimulatorPanel() {
         </span>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2" data-demo-target="whatif-panel">
         <div className="space-y-4">
           {SLIDERS.map((s) => (
             <div key={s.key} className="space-y-1.5 rounded-xl border border-border bg-card/50 p-3">
@@ -115,7 +115,7 @@ export default function WhatIfSimulatorPanel() {
           ))}
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4" data-demo-target="whatif-results">
           {loading && !result ? (
             <div className="flex items-center justify-center py-16 text-xs text-muted-foreground">
               <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Đang tính mô phỏng…

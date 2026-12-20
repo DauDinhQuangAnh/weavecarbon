@@ -98,7 +98,7 @@ export default function AiReportScanDialog({ open, report, onOpenChange, onRetry
           />
         </div>
 
-        <ol aria-label="Các bước quét dữ liệu" className="space-y-2.5">
+        <ol aria-label="Các bước quét dữ liệu" className="space-y-2.5" data-demo-target="report-scan-steps">
           {SCAN_STEPS.map((step, index) => {
             const state = stepState(index, progress);
             return (

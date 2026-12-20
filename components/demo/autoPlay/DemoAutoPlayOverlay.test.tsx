@@ -1,0 +1,314 @@
+// @vitest-environment jsdom
+
+import React from "react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setAppLanguage } from "@/lib/i18n/appLanguage";
+
+const navMocks = vi.hoisted(() => {
+  const push = vi.fn();
+  return {
+    push,
+    router: { push },
+    pathname: "/demo/overview",
+  };
+});
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => navMocks.router,
+  usePathname: () => navMocks.pathname,
+}));
+
+import DemoAutoPlayOverlay from "@/components/demo/autoPlay/DemoAutoPlayOverlay";
+import VirtualCursor from "@/components/demo/autoPlay/VirtualCursor";
+
+function mockMatchMedia(reducedMotion: boolean) {
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    configurable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)" ? reducedMotion : false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
+}
+
+describe("DemoAutoPlayOverlay", () => {
+  beforeEach(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    navMocks.push.mockReset();
+    navMocks.pathname = "/demo/overview";
+    window.localStorage.clear();
+    setAppLanguage("vi");
+    mockMatchMedia(false);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it("renders floating control bar controls and toggles speed 1x -> 1.5x -> 1x", async () => {
+    const onClose = vi.fn();
+    render(<DemoAutoPlayOverlay onClose={onClose} />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const bar = screen.getByTestId("demo-autoplay-control-bar");
+    expect(bar.getAttribute("data-demo-autoplay-control")).toBe("true");
+    expect(bar.hasAttribute("data-no-auto-i18n")).toBe(true);
+    expect(screen.getByTestId("demo-autoplay-overlay").hasAttribute("data-no-auto-i18n")).toBe(true);
+    expect(screen.getByTestId("demo-virtual-cursor").hasAttribute("data-no-auto-i18n")).toBe(true);
+
+    expect(screen.getByTestId("demo-autoplay-prev")).toBeDefined();
+    expect(screen.getByTestId("demo-autoplay-play-pause")).toBeDefined();
+    expect(screen.getByTestId("demo-autoplay-next")).toBeDefined();
+    expect(screen.getByTestId("demo-autoplay-stop")).toBeDefined();
+
+    // 6 stage progress dots
+    for (let i = 0; i < 6; i += 1) {
+      expect(screen.getByTestId(`demo-autoplay-stage-dot-${i}`)).toBeDefined();
+    }
+
+    const speedBtn = screen.getByTestId("demo-autoplay-speed");
+    expect(speedBtn.textContent).toContain("1x");
+
+    fireEvent.click(speedBtn);
+    expect(speedBtn.textContent).toContain("1.5x");
+
+    fireEvent.click(speedBtn);
+    expect(speedBtn.textContent).toContain("1x");
+
+    // Manual pause & resume
+    const playPauseBtn = screen.getByTestId("demo-autoplay-play-pause");
+    expect(playPauseBtn.textContent).toContain("Tạm dừng");
+    fireEvent.click(playPauseBtn);
+    expect(bar.getAttribute("data-status")).toBe("paused");
+    expect(playPauseBtn.textContent).toContain("Tiếp tục");
+
+    fireEvent.click(playPauseBtn);
+    expect(bar.getAttribute("data-status")).toBe("playing");
+
+    // Stop closes overlay
+    fireEvent.click(screen.getByTestId("demo-autoplay-stop"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders bilingual VI and EN labels dynamically via setAppLanguage", async () => {
+    render(<DemoAutoPlayOverlay />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 1/6");
+    expect(screen.getByTestId("demo-autoplay-play-pause").textContent).toContain("Tạm dừng");
+    expect(screen.getByTestId("demo-autoplay-stop").textContent).toContain("Dừng");
+
+    act(() => {
+      setAppLanguage("en");
+    });
+
+    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Stage 1/6");
+    expect(screen.getByTestId("demo-autoplay-play-pause").textContent).toContain("Pause");
+    expect(screen.getByTestId("demo-autoplay-stop").textContent).toContain("Stop");
+  });
+
+  it("auto-pauses on trusted pointerdown outside control bar, ignores control bar clicks and untrusted synthetic events", () => {
+    const pointerListeners: Array<(e: PointerEvent) => void> = [];
+    const originalAdd = window.addEventListener.bind(window);
+    vi.spyOn(window, "addEventListener").mockImplementation(
+      (
+        type: string,
+        listener: EventListenerOrEventListenerObject,
+        options?: boolean | AddEventListenerOptions
+      ) => {
+        if (type === "pointerdown" && typeof listener === "function") {
+          pointerListeners.push(listener as (e: PointerEvent) => void);
+        }
+        return originalAdd(type, listener, options);
+      }
+    );
+
+    render(
+      <div>
+        <button type="button" data-testid="outside-workspace-btn">
+          Outside Button
+        </button>
+        <DemoAutoPlayOverlay />
+      </div>
+    );
+
+    const bar = screen.getByTestId("demo-autoplay-control-bar");
+    const outsideBtn = screen.getByTestId("outside-workspace-btn");
+    const speedBtn = screen.getByTestId("demo-autoplay-speed");
+
+    expect(bar.getAttribute("data-status")).toBe("playing");
+    expect(pointerListeners.length).toBeGreaterThan(0);
+
+    // 1. Untrusted synthetic pointerdown outside (like virtual cursor clicks) must NOT pause
+    act(() => {
+      outsideBtn.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
+    });
+    expect(bar.getAttribute("data-status")).toBe("playing");
+
+    // 2. Trusted pointerdown INSIDE control bar must NOT pause
+    act(() => {
+      const trustedInside = {
+        isTrusted: true,
+        target: speedBtn,
+      } as unknown as PointerEvent;
+      pointerListeners.forEach((fn) => fn(trustedInside));
+    });
+    expect(bar.getAttribute("data-status")).toBe("playing");
+
+    // 3. Trusted pointerdown OUTSIDE control bar MUST pause immediately
+    act(() => {
+      const trustedOutside = {
+        isTrusted: true,
+        target: outsideBtn,
+      } as unknown as PointerEvent;
+      pointerListeners.forEach((fn) => fn(trustedOutside));
+    });
+    expect(bar.getAttribute("data-status")).toBe("paused");
+    expect(screen.getByTestId("demo-autoplay-pause-notice")).toBeDefined();
+  });
+
+  it("auto-pauses on trusted Escape while playing and closes on second trusted Escape while paused", () => {
+    const keydownListeners: Array<(e: KeyboardEvent) => void> = [];
+    const originalAdd = window.addEventListener.bind(window);
+    vi.spyOn(window, "addEventListener").mockImplementation(
+      (
+        type: string,
+        listener: EventListenerOrEventListenerObject,
+        options?: boolean | AddEventListenerOptions
+      ) => {
+        if (type === "keydown" && typeof listener === "function") {
+          keydownListeners.push(listener as (e: KeyboardEvent) => void);
+        }
+        return originalAdd(type, listener, options);
+      }
+    );
+
+    const onClose = vi.fn();
+    render(<DemoAutoPlayOverlay onClose={onClose} />);
+
+    const bar = screen.getByTestId("demo-autoplay-control-bar");
+    expect(bar.getAttribute("data-status")).toBe("playing");
+    expect(keydownListeners.length).toBeGreaterThan(0);
+
+    const preventDefault1 = vi.fn();
+    const stopPropagation1 = vi.fn();
+
+    // First trusted Escape pauses playback
+    act(() => {
+      const escEvent = {
+        key: "Escape",
+        isTrusted: true,
+        preventDefault: preventDefault1,
+        stopPropagation: stopPropagation1,
+      } as unknown as KeyboardEvent;
+      keydownListeners.forEach((fn) => fn(escEvent));
+    });
+    expect(preventDefault1).toHaveBeenCalledTimes(1);
+    expect(stopPropagation1).toHaveBeenCalledTimes(1);
+    expect(bar.getAttribute("data-status")).toBe("paused");
+    expect(screen.getByTestId("demo-autoplay-pause-notice")).toBeDefined();
+    expect(onClose).not.toHaveBeenCalled();
+
+    // Second trusted Escape closes overlay cleanly
+    act(() => {
+      const escEvent2 = {
+        key: "Escape",
+        isTrusted: true,
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn(),
+      } as unknown as KeyboardEvent;
+      keydownListeners.forEach((fn) => fn(escEvent2));
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("respects prefers-reduced-motion: reduce on overlay, cursor, and control bar", async () => {
+    mockMatchMedia(true);
+    render(<DemoAutoPlayOverlay />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(screen.getByTestId("demo-autoplay-overlay").getAttribute("data-reduced-motion")).toBe("true");
+    expect(screen.getByTestId("demo-virtual-cursor").getAttribute("data-reduced-motion")).toBe("true");
+    expect(screen.getByTestId("demo-autoplay-control-bar").getAttribute("data-reduced-motion")).toBe("true");
+  });
+
+  it("navigates across stages using Next, Prev, and stage progress dots", async () => {
+    render(<DemoAutoPlayOverlay />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    fireEvent.click(screen.getByTestId("demo-autoplay-next"));
+    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 2/6");
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(navMocks.push).toHaveBeenCalledWith("/demo/activity-data");
+
+    fireEvent.click(screen.getByTestId("demo-autoplay-stage-dot-4"));
+    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 5/6");
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(navMocks.push).toHaveBeenCalledWith("/demo/mitigation-operations");
+
+    fireEvent.click(screen.getByTestId("demo-autoplay-prev"));
+    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 4/6");
+    await act(async () => {
+      await Promise.resolve();
+    });
+  });
+
+  it("flips the VirtualCursor floating badge to the left near the right viewport edge", () => {
+    Object.defineProperty(window, "innerWidth", {
+      writable: true,
+      configurable: true,
+      value: 1440,
+    });
+
+    const { rerender } = render(
+      <VirtualCursor
+        x={400}
+        y={240}
+        visible={true}
+        clickNonce={0}
+        reducedMotion={false}
+        label="WeaveCarbon Demo"
+      />
+    );
+    expect(
+      screen.getByTestId("demo-virtual-cursor-badge").getAttribute("data-badge-side")
+    ).toBe("right");
+
+    rerender(
+      <VirtualCursor
+        x={1350}
+        y={240}
+        visible={true}
+        clickNonce={0}
+        reducedMotion={false}
+        label="WeaveCarbon Demo"
+      />
+    );
+    expect(
+      screen.getByTestId("demo-virtual-cursor-badge").getAttribute("data-badge-side")
+    ).toBe("left");
+  });
+});

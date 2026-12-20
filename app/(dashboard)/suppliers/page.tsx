@@ -385,7 +385,7 @@ export default function SuppliersPage() {
       </div>
 
       {/* Main Scope 3 Requests Table with AI ESG Screener */}
-      <Card className="border shadow-xs">
+      <Card className="border shadow-xs" data-demo-target="suppliers-table">
         <CardHeader className="border-b py-3.5 px-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <CardTitle className="text-base font-semibold text-slate-900">Danh sách yêu cầu thu thập dữ liệu Scope 3</CardTitle>
@@ -422,7 +422,7 @@ export default function SuppliersPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {rows.map((r) => {
+                  {rows.map((r, rowIdx) => {
                     const esg = screenSupplierEsgAndCarbon({
                       id: r.id,
                       name: r.supplierName,
@@ -441,6 +441,7 @@ export default function SuppliersPage() {
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
+                              data-demo-target={rowIdx === 0 ? 'suppliers-esg-btn' : undefined}
                               onClick={() => setInspectingEsgSupplier(esg)}
                               className="text-left group cursor-pointer"
                             >
@@ -502,7 +503,7 @@ export default function SuppliersPage() {
       {/* AI ESG Screening Inspector Dialog */}
       {inspectingEsgSupplier && (
         <Dialog open={Boolean(inspectingEsgSupplier)} onOpenChange={() => setInspectingEsgSupplier(null)}>
-          <DialogContent className="sm:max-w-xl">
+          <DialogContent className="sm:max-w-xl" data-demo-target="suppliers-esg-dialog">
             <DialogHeader>
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-emerald-600" />
@@ -582,7 +583,13 @@ export default function SuppliersPage() {
               </div>
             </div>
             <DialogFooter className="pt-3">
-              <Button variant="outline" onClick={() => setInspectingEsgSupplier(null)}>Đóng</Button>
+              <Button
+                variant="outline"
+                data-demo-target="suppliers-esg-dialog-close"
+                onClick={() => setInspectingEsgSupplier(null)}
+              >
+                Đóng
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

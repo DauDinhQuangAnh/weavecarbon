@@ -63,13 +63,20 @@ const DOMAIN_OPTIONS: Array<{ value: SmartImportDomain; label: string; sampleCsv
   },
 ];
 
-export default function ActivityIntakeHub() {
+const DEMO_SAMPLE_OCR_TEXT =
+  "Hóa đơn tiền điện EVNSPC · Số hóa đơn: EVN-2026-1109 · Ngày lập: 01/11/2026 · Nhà máy Bình Dương · Điện năng tiêu thụ: 38.500 kWh";
+
+interface ActivityIntakeHubProps {
+  demo?: boolean;
+}
+
+export default function ActivityIntakeHub({ demo = false }: ActivityIntakeHubProps) {
   const [mode, setMode] = useState<"ocr" | "smart_import">("ocr");
 
   // OCR State
   const [docType, setDocType] = useState<IntakeDocumentType>("electricity_invoice");
   const [filename, setFilename] = useState("hoa_don_evn_11_2026.txt");
-  const [rawText, setRawText] = useState("");
+  const [rawText, setRawText] = useState(demo ? DEMO_SAMPLE_OCR_TEXT : "");
   const [drafts, setDrafts] = useState<OcrIntakeDraft[]>([]);
   const [selectedDraft, setSelectedDraft] = useState<OcrIntakeDraft | null>(null);
   const [reviewerName, setReviewerName] = useState("");
@@ -123,7 +130,7 @@ export default function ActivityIntakeHub() {
         rawText: rawText.trim(),
       });
       setOcrMsg("Đã bóc tách thành bản nháp (pending_review). Vui lòng đối chiếu bên phải và xác nhận.");
-      setRawText("");
+      setRawText(demo ? DEMO_SAMPLE_OCR_TEXT : "");
       await loadDrafts();
       selectForReview(draft);
     } catch (err) {
@@ -270,15 +277,33 @@ export default function ActivityIntakeHub() {
                 className="w-full rounded-md border border-input bg-background p-2.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               />
             </div>
-            <Button type="submit" size="sm" disabled={ocrBusy}>
-              {ocrBusy ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <FileUp className="mr-1.5 h-3.5 w-3.5" />}
-              Bóc tách bản nháp (chưa ghi sổ)
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="submit" size="sm" disabled={ocrBusy} data-demo-target="activity-ocr-extract-btn">
+                {ocrBusy ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <FileUp className="mr-1.5 h-3.5 w-3.5" />}
+                Bóc tách bản nháp (chưa ghi sổ)
+              </Button>
+              {demo && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  data-demo-target="activity-ocr-sample-btn"
+                  onClick={() => {
+                    setDocType("electricity_invoice");
+                    setFilename("hoa_don_evn_11_2026.txt");
+                    setRawText(DEMO_SAMPLE_OCR_TEXT);
+                    setOcrErr(null);
+                  }}
+                >
+                  Dùng hóa đơn EVN mẫu
+                </Button>
+              )}
+            </div>
             {ocrMsg && <p className="text-xs text-primary">{ocrMsg}</p>}
             {ocrErr && <p role="alert" className="text-xs text-destructive">{ocrErr}</p>}
           </form>
 
-          <div className="space-y-3 rounded-xl border border-border bg-card/50 p-4">
+          <div className="space-y-3 rounded-xl border border-border bg-card/50 p-4" data-demo-target="activity-ocr-result">
             <h3 className="text-sm font-semibold text-foreground">2. Đối chiếu Split-View & Xác nhận ghi sổ</h3>
             {!selectedDraft ? (
               <p className="text-xs text-muted-foreground">

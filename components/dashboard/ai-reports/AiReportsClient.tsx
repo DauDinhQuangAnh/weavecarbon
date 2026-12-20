@@ -393,7 +393,7 @@ export default function AiReportsClient() {
           </div>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-4">
-              <div className="inline-flex items-center gap-2 text-sm text-foreground">
+              <div className="inline-flex items-center gap-2 text-sm text-foreground" data-demo-target="report-sample-toggle">
                 <input
                   id="ai-use-sample"
                   type="checkbox"
@@ -424,7 +424,7 @@ export default function AiReportsClient() {
                 </select>
               </div>
             </div>
-            <Button onClick={create} disabled={submitting}>
+            <Button onClick={create} disabled={submitting} data-demo-target="report-create-btn">
               {submitting ? <Loader2 className="animate-spin" /> : <Sparkles />}
               Tạo báo cáo
             </Button>
