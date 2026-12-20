@@ -36,6 +36,9 @@ export interface FloatingControlBarProps {
   completedStages: readonly number[];
   activeCaption: BilingualText | null;
   reducedMotion: boolean;
+  hidden?: boolean;
+  onPointerEnterBar?: () => void;
+  onPointerLeaveBar?: () => void;
   onTogglePlayPause: () => void;
   onReplay: () => void;
   onPrev: () => void;
@@ -55,6 +58,9 @@ export default function FloatingControlBar({
   completedStages,
   activeCaption,
   reducedMotion,
+  hidden = false,
+  onPointerEnterBar,
+  onPointerLeaveBar,
   onTogglePlayPause,
   onReplay,
   onPrev,
@@ -99,12 +105,22 @@ export default function FloatingControlBar({
     <section
       role="region"
       aria-label={pickAutoPlayText(AUTO_PLAY_COPY.controlBarAriaLabel, lang)}
+      aria-hidden={hidden || undefined}
       data-demo-autoplay-control="true"
       data-no-auto-i18n=""
       data-testid="demo-autoplay-control-bar"
       data-status={status}
+      data-auto-hidden={hidden ? "true" : "false"}
       data-reduced-motion={reducedMotion ? "true" : "false"}
-      className="fixed bottom-4 left-1/2 z-[76] w-[min(94vw,680px)] -translate-x-1/2 rounded-2xl border border-emerald-400/30 bg-slate-950/92 px-3.5 py-2.5 text-white shadow-[0_20px_50px_-15px_rgba(15,23,42,0.7)] backdrop-blur-xl sm:px-4 sm:py-3 lg:left-[calc(50%+8rem)]"
+      onPointerEnter={onPointerEnterBar}
+      onPointerLeave={onPointerLeaveBar}
+      className={`fixed bottom-4 left-1/2 z-[76] w-[min(94vw,680px)] -translate-x-1/2 rounded-2xl border border-emerald-400/30 bg-slate-950/92 px-3.5 py-2.5 text-white shadow-[0_20px_50px_-15px_rgba(15,23,42,0.7)] backdrop-blur-xl sm:px-4 sm:py-3 lg:left-[calc(50%+8rem)] ${
+        reducedMotion ? "" : "transition-[opacity,transform] duration-300 ease-out"
+      } ${
+        hidden
+          ? "pointer-events-none translate-y-4 opacity-0"
+          : "translate-y-0 opacity-100"
+      }`}
     >
       {/* Top narration strip */}
       <div className="flex flex-col gap-1.5">

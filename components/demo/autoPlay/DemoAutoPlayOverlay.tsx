@@ -32,6 +32,8 @@ import VirtualCursor from "./VirtualCursor";
 import SpotlightMask from "./SpotlightMask";
 import FloatingControlBar from "./FloatingControlBar";
 
+export const CONTROL_BAR_AUTO_HIDE_MS = 7000;
+
 export interface DemoAutoPlayOverlayProps {
   onClose?: () => void;
   initialStageIndex?: number;
@@ -73,6 +75,14 @@ export default function DemoAutoPlayOverlay({
   const [isDragging, setIsDragging] = useState(false);
   const [clickNonce, setClickNonce] = useState(0);
   const [spotlightRect, setSpotlightRect] = useState<SpotlightRect | null>(null);
+  const [idleHidden, setIdleHidden] = useState(false);
+  const [barHovered, setBarHovered] = useState(false);
+  const [interactionNonce, setInteractionNonce] = useState(0);
+
+  const revealControlBar = useCallback(() => {
+    setIdleHidden(false);
+    setInteractionNonce((n) => n + 1);
+  }, []);
 
   const statusRef = useRef<AutoPlayStatus>(state.status);
   const speedRef = useRef<AutoPlaySpeed>(state.speed);
@@ -131,6 +141,7 @@ export default function DemoAutoPlayOverlay({
   }, [abortActiveRun, autoPlayContext, onClose]);
 
   const handleTogglePlayPause = useCallback(() => {
+    revealControlBar();
     if (statusRef.current === "playing") {
       abortActiveRun();
       setIsDragging(false);
@@ -138,9 +149,10 @@ export default function DemoAutoPlayOverlay({
       return;
     }
     dispatch({ type: "RESUME" });
-  }, [abortActiveRun]);
+  }, [abortActiveRun, revealControlBar]);
 
   const handleReplay = useCallback(() => {
+    revealControlBar();
     abortActiveRun();
     activeTargetElRef.current = null;
     resumeActionIndexRef.current = 0;
@@ -148,9 +160,10 @@ export default function DemoAutoPlayOverlay({
     setSpotlightRect(null);
     dispatch({ type: "PLAY", stageIndex: 0 });
     setRunNonce((n) => n + 1);
-  }, [abortActiveRun]);
+  }, [abortActiveRun, revealControlBar]);
 
   const handlePrev = useCallback(() => {
+    revealControlBar();
     abortActiveRun();
     activeTargetElRef.current = null;
     resumeActionIndexRef.current = 0;
@@ -158,9 +171,10 @@ export default function DemoAutoPlayOverlay({
     setSpotlightRect(null);
     dispatch({ type: "PREV_STAGE" });
     setRunNonce((n) => n + 1);
-  }, [abortActiveRun]);
+  }, [abortActiveRun, revealControlBar]);
 
   const handleNext = useCallback(() => {
+    revealControlBar();
     abortActiveRun();
     activeTargetElRef.current = null;
     resumeActionIndexRef.current = 0;
@@ -168,10 +182,11 @@ export default function DemoAutoPlayOverlay({
     setSpotlightRect(null);
     dispatch({ type: "NEXT_STAGE", totalStages: AUTO_PLAY_STAGES.length });
     setRunNonce((n) => n + 1);
-  }, [abortActiveRun]);
+  }, [abortActiveRun, revealControlBar]);
 
   const handleGoToStage = useCallback(
     (targetStageIndex: number) => {
+      revealControlBar();
       abortActiveRun();
       activeTargetElRef.current = null;
       resumeActionIndexRef.current = 0;
@@ -184,12 +199,13 @@ export default function DemoAutoPlayOverlay({
       });
       setRunNonce((n) => n + 1);
     },
-    [abortActiveRun]
+    [abortActiveRun, revealControlBar]
   );
 
   const handleToggleSpeed = useCallback(() => {
+    revealControlBar();
     dispatch({ type: "SET_SPEED", speed: toggleSpeed(speedRef.current) });
-  }, []);
+  }, [revealControlBar]);
 
   // Wait for Next.js router navigation to reach the stage route
   const waitForRoute = useCallback(
@@ -259,11 +275,28 @@ export default function DemoAutoPlayOverlay({
     };
   }, []);
 
+  // Auto-hide the floating control bar after 7s of no screen interaction while playing
+  useEffect(() => {
+    if (state.status !== "playing" || barHovered) {
+      return;
+    }
+
+    const timerId = window.setTimeout(() => {
+      setIdleHidden(true);
+    }, CONTROL_BAR_AUTO_HIDE_MS);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, [state.status, barHovered, interactionNonce]);
+
   // Auto-pause on real user interaction (trusted outside pointerdown or Escape key)
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
-      if (statusRef.current !== "playing") return;
       if (!event.isTrusted) return;
+      revealControlBar();
+
+      if (statusRef.current !== "playing") return;
       if (isAutoPlayControlElement(event.target)) return;
 
       abortActiveRun();
@@ -272,8 +305,9 @@ export default function DemoAutoPlayOverlay({
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
       if (!event.isTrusted) return;
+      if (event.key !== "Escape") return;
+      revealControlBar();
 
       if (statusRef.current === "playing") {
         event.preventDefault();
@@ -298,7 +332,7 @@ export default function DemoAutoPlayOverlay({
       window.removeEventListener("pointerdown", onPointerDown, { capture: true });
       window.removeEventListener("keydown", onKeyDown, { capture: true });
     };
-  }, [abortActiveRun, handleStop]);
+  }, [abortActiveRun, handleStop, revealControlBar]);
 
   // Ensure clean teardown on unmount
   useEffect(() => {
@@ -507,6 +541,8 @@ export default function DemoAutoPlayOverlay({
 
   const showSpotlight = state.status === "playing" || state.status === "paused";
   const showCursor = state.status === "playing" && cursorVisible;
+  const isControlBarHidden =
+    state.status === "playing" && idleHidden && !barHovered;
   const cursorLabel = pickAutoPlayText(AUTO_PLAY_COPY.virtualCursorBadge, lang);
 
   return (
@@ -541,6 +577,9 @@ export default function DemoAutoPlayOverlay({
         completedStages={state.completedStages}
         activeCaption={state.activeCaption}
         reducedMotion={reducedMotion}
+        hidden={isControlBarHidden}
+        onPointerEnterBar={() => setBarHovered(true)}
+        onPointerLeaveBar={() => setBarHovered(false)}
         onTogglePlayPause={handleTogglePlayPause}
         onReplay={handleReplay}
         onPrev={handlePrev}

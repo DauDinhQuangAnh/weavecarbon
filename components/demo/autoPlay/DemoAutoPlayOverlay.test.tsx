@@ -19,7 +19,9 @@ vi.mock("next/navigation", () => ({
   usePathname: () => navMocks.pathname,
 }));
 
-import DemoAutoPlayOverlay from "@/components/demo/autoPlay/DemoAutoPlayOverlay";
+import DemoAutoPlayOverlay, {
+  CONTROL_BAR_AUTO_HIDE_MS,
+} from "@/components/demo/autoPlay/DemoAutoPlayOverlay";
 import VirtualCursor from "@/components/demo/autoPlay/VirtualCursor";
 
 function mockMatchMedia(reducedMotion: boolean) {
@@ -310,5 +312,91 @@ describe("DemoAutoPlayOverlay", () => {
     expect(
       screen.getByTestId("demo-virtual-cursor-badge").getAttribute("data-badge-side")
     ).toBe("left");
+  });
+
+  it("auto-hides the floating control bar after 7s of inactivity while playing and restores it on screen click", async () => {
+    vi.useFakeTimers();
+    const pointerListeners: Array<(e: PointerEvent) => void> = [];
+    const originalAdd = window.addEventListener.bind(window);
+    vi.spyOn(window, "addEventListener").mockImplementation(
+      (
+        type: string,
+        listener: EventListenerOrEventListenerObject,
+        options?: boolean | AddEventListenerOptions
+      ) => {
+        if (type === "pointerdown" && typeof listener === "function") {
+          pointerListeners.push(listener as (e: PointerEvent) => void);
+        }
+        return originalAdd(type, listener, options);
+      }
+    );
+
+    try {
+      render(
+        <div>
+          <button type="button" data-testid="outside-hide-btn">
+            Outside
+          </button>
+          <DemoAutoPlayOverlay />
+        </div>
+      );
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      const bar = screen.getByTestId("demo-autoplay-control-bar");
+      const outsideBtn = screen.getByTestId("outside-hide-btn");
+      expect(bar.getAttribute("data-auto-hidden")).toBe("false");
+
+      // Still visible just before 7s
+      await act(async () => {
+        vi.advanceTimersByTime(CONTROL_BAR_AUTO_HIDE_MS - 100);
+        await Promise.resolve();
+      });
+      expect(bar.getAttribute("data-auto-hidden")).toBe("false");
+
+      // Hidden at 7s with no screen interaction
+      await act(async () => {
+        vi.advanceTimersByTime(100);
+        await Promise.resolve();
+      });
+      expect(bar.getAttribute("data-auto-hidden")).toBe("true");
+      expect(bar.getAttribute("aria-hidden")).toBe("true");
+
+      // Clicking the screen brings the bar back and pauses playback
+      await act(async () => {
+        const trustedOutside = {
+          isTrusted: true,
+          target: outsideBtn,
+        } as unknown as PointerEvent;
+        pointerListeners.forEach((fn) => fn(trustedOutside));
+        await Promise.resolve();
+      });
+      expect(bar.getAttribute("data-status")).toBe("paused");
+      expect(bar.getAttribute("data-auto-hidden")).toBe("false");
+
+      // Remains visible indefinitely while paused
+      await act(async () => {
+        vi.advanceTimersByTime(CONTROL_BAR_AUTO_HIDE_MS * 2);
+        await Promise.resolve();
+      });
+      expect(bar.getAttribute("data-auto-hidden")).toBe("false");
+
+      // Resuming starts a fresh 7s auto-hide timer
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("demo-autoplay-play-pause"));
+        await Promise.resolve();
+      });
+      expect(bar.getAttribute("data-status")).toBe("playing");
+      expect(bar.getAttribute("data-auto-hidden")).toBe("false");
+
+      await act(async () => {
+        vi.advanceTimersByTime(CONTROL_BAR_AUTO_HIDE_MS);
+        await Promise.resolve();
+      });
+      expect(bar.getAttribute("data-auto-hidden")).toBe("true");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
