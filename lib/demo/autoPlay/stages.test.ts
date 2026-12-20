@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ALL_MENU_PATHS } from "@/lib/dashboard/navigation";
 import { AUTO_PLAY_STAGES, getAutoPlayStage } from "./stages";
 import {
   AUTO_PLAY_COPY,
@@ -7,25 +8,20 @@ import {
   pickAutoPlayText,
 } from "./i18n";
 
-describe("AUTO_PLAY_STAGES closed-loop scenario", () => {
-  it("defines the exact 6-stage B2B closed loop in order", () => {
-    expect(AUTO_PLAY_STAGES).toHaveLength(6);
-    expect(AUTO_PLAY_STAGES.map((s) => s.id)).toEqual([
-      "overview",
-      "activity-data",
-      "products",
-      "suppliers",
-      "mitigation-operations",
-      "report-builder",
-    ]);
-    expect(AUTO_PLAY_STAGES.map((s) => s.route)).toEqual([
-      "/demo/overview",
-      "/demo/activity-data",
-      "/demo/products",
-      "/demo/suppliers",
-      "/demo/mitigation-operations",
-      "/demo/report-builder",
-    ]);
+describe("AUTO_PLAY_STAGES full B2B platform scenario", () => {
+  it("covers all 28 B2B pages (every sidebar menu route + report-builder) in order", () => {
+    expect(AUTO_PLAY_STAGES).toHaveLength(28);
+
+    const routes = AUTO_PLAY_STAGES.map((s) => s.route);
+    for (const menuPath of ALL_MENU_PATHS) {
+      expect(routes).toContain(`/demo${menuPath}`);
+    }
+    expect(routes).toContain("/demo/report-builder");
+    expect(routes[0]).toBe("/demo/overview");
+    expect(routes[routes.length - 1]).toBe("/demo/settings");
+
+    // Ensure every route is unique and indices are contiguous
+    expect(new Set(routes).size).toBe(AUTO_PLAY_STAGES.length);
     AUTO_PLAY_STAGES.forEach((stage, idx) => {
       expect(stage.index).toBe(idx);
       expect(getAutoPlayStage(idx)).toBe(stage);
@@ -37,7 +33,7 @@ describe("AUTO_PLAY_STAGES closed-loop scenario", () => {
     });
   });
 
-  it("ensures every action has bilingual captions, unique id, and safe non-destructive selectors", () => {
+  it("ensures every action has concise bilingual labels + captions, unique id, and safe selectors", () => {
     const seenIds = new Set<string>();
     for (const stage of AUTO_PLAY_STAGES) {
       for (const action of stage.actions) {
@@ -47,7 +43,6 @@ describe("AUTO_PLAY_STAGES closed-loop scenario", () => {
         expect(action.label?.en.trim().length).toBeGreaterThan(0);
         expect(action.caption.vi.trim().length).toBeGreaterThan(0);
         expect(action.caption.en.trim().length).toBeGreaterThan(0);
-        // Keep narration concise and scannable while watching the demo
         expect(action.caption.vi.length).toBeLessThanOrEqual(130);
         expect(action.caption.en.length).toBeLessThanOrEqual(130);
         expect(action.durationMs).toBeGreaterThan(0);
@@ -61,11 +56,11 @@ describe("AUTO_PLAY_STAGES closed-loop scenario", () => {
     }
   });
 
-  it("scopes Stage 3 product filter chip selectors under main (never bare aria-pressed)", () => {
-    const stage3 = AUTO_PLAY_STAGES[2];
-    expect(stage3.id).toBe("products");
+  it("scopes Products filter chip selectors under main (never bare aria-pressed)", () => {
+    const productsStage = AUTO_PLAY_STAGES.find((s) => s.id === "products");
+    expect(productsStage).toBeDefined();
 
-    const filterActions = stage3.actions.filter(
+    const filterActions = (productsStage?.actions ?? []).filter(
       (a) =>
         a.id === "products-click-filter-chip" ||
         a.id === "products-restore-filter-chip"
@@ -81,9 +76,14 @@ describe("AUTO_PLAY_STAGES closed-loop scenario", () => {
     }
   });
 
-  it("includes live What-If slider drags in Stage 5 and PDF/Excel preview in Stage 6", () => {
-    const stage5 = AUTO_PLAY_STAGES[4];
-    const dragActions = stage5.actions.filter((a) => a.type === "drag-slider");
+  it("preserves deep interactive flows for AI Intake, ESG, What-If sliders, and AI Report Builder", () => {
+    const activityStage = AUTO_PLAY_STAGES.find((s) => s.id === "activity-data");
+    const activitySelectors = (activityStage?.actions ?? []).flatMap((a) => a.selectors ?? []);
+    expect(activitySelectors).toContain('[data-demo-target="activity-tab-ai-intake"]');
+    expect(activitySelectors).toContain('[data-demo-target="activity-ocr-extract-btn"]');
+
+    const mitigationStage = AUTO_PLAY_STAGES.find((s) => s.id === "mitigation-operations");
+    const dragActions = (mitigationStage?.actions ?? []).filter((a) => a.type === "drag-slider");
     expect(dragActions).toHaveLength(2);
     expect(dragActions[0].selectors).toContain("#whatif-solarElectricitySharePct");
     expect(dragActions[0].sliderFrom).toBe(30);
@@ -92,20 +92,20 @@ describe("AUTO_PLAY_STAGES closed-loop scenario", () => {
     expect(dragActions[1].sliderFrom).toBe(25);
     expect(dragActions[1].sliderTo).toBe(65);
 
-    const stage6 = AUTO_PLAY_STAGES[5];
-    const selectors = stage6.actions.flatMap((a) => a.selectors ?? []);
-    expect(selectors).toContain('[data-demo-target="report-create-btn"]');
-    expect(selectors).toContain('[data-demo-target="report-scan-steps"]');
-    expect(selectors).toContain('[data-demo-target="report-preview-dialog"]');
-    expect(selectors).toContain('[data-demo-target="report-tab-pdf"]');
-    expect(selectors).toContain('[data-demo-target="report-tab-xlsx"]');
+    const reportStage = AUTO_PLAY_STAGES.find((s) => s.id === "report-builder");
+    const reportSelectors = (reportStage?.actions ?? []).flatMap((a) => a.selectors ?? []);
+    expect(reportSelectors).toContain('[data-demo-target="report-create-btn"]');
+    expect(reportSelectors).toContain('[data-demo-target="report-scan-steps"]');
+    expect(reportSelectors).toContain('[data-demo-target="report-preview-dialog"]');
+    expect(reportSelectors).toContain('[data-demo-target="report-tab-pdf"]');
+    expect(reportSelectors).toContain('[data-demo-target="report-tab-xlsx"]');
   });
 
   it("formats bilingual copy, stage counters, and pause reasons accurately", () => {
     expect(pickAutoPlayText(AUTO_PLAY_COPY.triggerButton, "vi")).toBe("Xem trình diễn tự động");
     expect(pickAutoPlayText(AUTO_PLAY_COPY.triggerButton, "en")).toBe("Auto-Play Demo");
-    expect(formatStageCounter(0, 6, "vi")).toBe("Chặng 1/6");
-    expect(formatStageCounter(5, 6, "en")).toBe("Stage 6/6");
+    expect(formatStageCounter(0, 28, "vi")).toBe("Chặng 1/28");
+    expect(formatStageCounter(27, 28, "en")).toBe("Stage 28/28");
     expect(getPauseReasonMessage("user_click", "en")).toContain("Paused");
     expect(getPauseReasonMessage("escape", "vi")).toContain("Esc");
     expect(getPauseReasonMessage(null, "vi")).toBeNull();

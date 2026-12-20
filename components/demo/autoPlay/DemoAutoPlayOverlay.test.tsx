@@ -77,10 +77,10 @@ describe("DemoAutoPlayOverlay", () => {
     expect(screen.getByTestId("demo-autoplay-next")).toBeDefined();
     expect(screen.getByTestId("demo-autoplay-stop")).toBeDefined();
 
-    // 6 stage progress dots
-    for (let i = 0; i < 6; i += 1) {
-      expect(screen.getByTestId(`demo-autoplay-stage-dot-${i}`)).toBeDefined();
-    }
+    // Full 28-page progress bar + quick-jump stage selector
+    expect(screen.getByTestId("demo-autoplay-progress-bar")).toBeDefined();
+    const stageSelect = screen.getByTestId("demo-autoplay-stage-select") as HTMLSelectElement;
+    expect(stageSelect.options).toHaveLength(28);
 
     const speedBtn = screen.getByTestId("demo-autoplay-speed");
     expect(speedBtn.textContent).toContain("1x");
@@ -112,7 +112,7 @@ describe("DemoAutoPlayOverlay", () => {
       await Promise.resolve();
     });
 
-    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 1/6");
+    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 1/28");
     expect(screen.getByTestId("demo-autoplay-play-pause").textContent).toContain("Tạm dừng");
     expect(screen.getByTestId("demo-autoplay-stop").textContent).toContain("Dừng");
 
@@ -120,7 +120,7 @@ describe("DemoAutoPlayOverlay", () => {
       setAppLanguage("en");
     });
 
-    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Stage 1/6");
+    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Stage 1/28");
     expect(screen.getByTestId("demo-autoplay-play-pause").textContent).toContain("Pause");
     expect(screen.getByTestId("demo-autoplay-stop").textContent).toContain("Stop");
   });
@@ -252,22 +252,24 @@ describe("DemoAutoPlayOverlay", () => {
     expect(screen.getByTestId("demo-autoplay-control-bar").getAttribute("data-reduced-motion")).toBe("true");
   });
 
-  it("navigates across stages using Next, Prev, and stage progress dots", async () => {
+  it("navigates across all 28 stages using Next, Prev, and quick-jump stage selector", async () => {
     render(<DemoAutoPlayOverlay />);
     await act(async () => {
       await Promise.resolve();
     });
 
     fireEvent.click(screen.getByTestId("demo-autoplay-next"));
-    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 2/6");
+    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 2/28");
 
     await act(async () => {
       await Promise.resolve();
     });
-    expect(navMocks.push).toHaveBeenCalledWith("/demo/activity-data");
+    expect(navMocks.push).toHaveBeenCalledWith("/demo/emissions");
 
-    fireEvent.click(screen.getByTestId("demo-autoplay-stage-dot-4"));
-    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 5/6");
+    fireEvent.change(screen.getByTestId("demo-autoplay-stage-select"), {
+      target: { value: "22" },
+    });
+    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 23/28");
 
     await act(async () => {
       await Promise.resolve();
@@ -275,7 +277,7 @@ describe("DemoAutoPlayOverlay", () => {
     expect(navMocks.push).toHaveBeenCalledWith("/demo/mitigation-operations");
 
     fireEvent.click(screen.getByTestId("demo-autoplay-prev"));
-    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 4/6");
+    expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 22/28");
     await act(async () => {
       await Promise.resolve();
     });
@@ -457,21 +459,21 @@ describe("DemoAutoPlayOverlay", () => {
     );
   });
 
-  it("loops continuously back to Stage 1 (/demo/overview) after completing Stage 6", async () => {
+  it("loops continuously back to Stage 1 (/demo/overview) after completing Stage 28 (/demo/settings)", async () => {
     vi.useFakeTimers();
-    navMocks.pathname = "/demo/report-builder";
+    navMocks.pathname = "/demo/settings";
     try {
-      render(<DemoAutoPlayOverlay initialStageIndex={5} />);
+      render(<DemoAutoPlayOverlay initialStageIndex={27} />);
       await act(async () => {
         await Promise.resolve();
       });
 
       const bar = screen.getByTestId("demo-autoplay-control-bar");
-      expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 6/6");
+      expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 28/28");
       expect(bar.getAttribute("data-status")).toBe("playing");
 
-      // Advance past Stage 6's wait timeouts (no targets in bare jsdom -> skips through all actions)
-      for (let tick = 0; tick < 12; tick += 1) {
+      // Advance past Stage 28's wait timeouts (no targets in bare jsdom -> skips through all actions)
+      for (let tick = 0; tick < 6; tick += 1) {
         await act(async () => {
           vi.advanceTimersByTime(5000);
           await Promise.resolve();
@@ -480,7 +482,7 @@ describe("DemoAutoPlayOverlay", () => {
 
       // Should have looped back to Stage 1 while remaining in playing state
       expect(bar.getAttribute("data-status")).toBe("playing");
-      expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 1/6");
+      expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 1/28");
       expect(navMocks.push).toHaveBeenCalledWith("/demo/overview");
     } finally {
       vi.useRealTimers();

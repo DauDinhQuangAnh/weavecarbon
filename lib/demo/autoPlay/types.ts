@@ -8,11 +8,33 @@ export type AutoPlayLang = "vi" | "en";
 
 export type AutoPlayStageId =
   | "overview"
-  | "activity-data"
+  | "emissions"
   | "products"
+  | "processes"
+  | "facilities"
+  | "carbon-calculator"
+  | "carbon-operations"
+  | "industry-packs"
+  | "activity-data"
+  | "evidence"
+  | "evidence-graph"
+  | "data-quality"
+  | "audit-trail"
+  | "inbox"
   | "suppliers"
+  | "logistics"
+  | "hotspots"
+  | "climate-risk"
+  | "vietnam-carbon"
+  | "compliance"
+  | "verification"
+  | "export"
   | "mitigation-operations"
-  | "report-builder";
+  | "connected-data"
+  | "reports"
+  | "report-builder"
+  | "billing"
+  | "settings";
 
 export interface BilingualText {
   readonly vi: string;

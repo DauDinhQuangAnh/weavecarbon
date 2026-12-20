@@ -162,38 +162,72 @@ export default function FloatingControlBar({
             ) : null}
           </div>
 
-          {/* 6 clickable stage progress dots */}
-          <div
-            className="flex shrink-0 items-center gap-1.5"
-            role="group"
-            aria-label={pickAutoPlayText(AUTO_PLAY_COPY.stagePrefix, lang)}
-          >
-            {stages.map((stage, idx) => {
-              const isCurrent = idx === safeStageIndex && !isCompleted;
-              const isDone = isCompleted || completedStages.includes(idx);
-              const stageTitle = pickAutoPlayText(stage.title, lang);
-              const dotLabel = `${formatStageCounter(idx, stages.length, lang)} — ${stageTitle}`;
+          {/* Stage progress indicator: clickable dots (<= 10 stages) or progress bar + jump selector (> 10 stages) */}
+          {stages.length <= 10 ? (
+            <div
+              className="flex shrink-0 items-center gap-1.5"
+              role="group"
+              aria-label={pickAutoPlayText(AUTO_PLAY_COPY.stagePrefix, lang)}
+            >
+              {stages.map((stage, idx) => {
+                const isCurrent = idx === safeStageIndex && !isCompleted;
+                const isDone = isCompleted || completedStages.includes(idx);
+                const stageTitle = pickAutoPlayText(stage.title, lang);
+                const dotLabel = `${formatStageCounter(idx, stages.length, lang)} — ${stageTitle}`;
 
-              return (
-                <button
-                  key={stage.id}
-                  type="button"
-                  data-testid={`demo-autoplay-stage-dot-${idx}`}
-                  aria-label={dotLabel}
-                  aria-current={isCurrent ? "step" : undefined}
-                  title={dotLabel}
-                  onClick={() => onGoToStage(idx)}
-                  className={`h-2 rounded-full transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 ${
-                    isCurrent
-                      ? "w-6 bg-emerald-400"
-                      : isDone
-                        ? "w-2.5 bg-emerald-400/75 hover:bg-emerald-300"
-                        : "w-2.5 bg-white/25 hover:bg-white/45"
-                  }`}
+                return (
+                  <button
+                    key={stage.id}
+                    type="button"
+                    data-testid={`demo-autoplay-stage-dot-${idx}`}
+                    aria-label={dotLabel}
+                    aria-current={isCurrent ? "step" : undefined}
+                    title={dotLabel}
+                    onClick={() => onGoToStage(idx)}
+                    className={`h-2 rounded-full transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 ${
+                      isCurrent
+                        ? "w-6 bg-emerald-400"
+                        : isDone
+                          ? "w-2.5 bg-emerald-400/75 hover:bg-emerald-300"
+                          : "w-2.5 bg-white/25 hover:bg-white/45"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex shrink-0 items-center gap-2">
+              <div
+                data-testid="demo-autoplay-progress-bar"
+                className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-white/15 sm:block"
+                aria-hidden="true"
+              >
+                <div
+                  className="h-full rounded-full bg-emerald-400 transition-[width] duration-300 ease-out"
+                  style={{
+                    width: `${Math.round(((safeStageIndex + 1) / stages.length) * 100)}%`,
+                  }}
                 />
-              );
-            })}
-          </div>
+              </div>
+              <select
+                data-testid="demo-autoplay-stage-select"
+                aria-label={pickAutoPlayText(AUTO_PLAY_COPY.stagePrefix, lang)}
+                value={safeStageIndex}
+                onChange={(e) => onGoToStage(Number(e.target.value))}
+                className="h-7 max-w-[165px] cursor-pointer truncate rounded-lg border border-white/15 bg-slate-900/95 px-2 text-[11px] font-medium text-emerald-100 outline-none hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-emerald-400"
+              >
+                {stages.map((stage, idx) => (
+                  <option
+                    key={stage.id}
+                    value={idx}
+                    className="bg-slate-950 text-white"
+                  >
+                    {idx + 1}. {pickAutoPlayText(stage.title, lang)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
         <p
