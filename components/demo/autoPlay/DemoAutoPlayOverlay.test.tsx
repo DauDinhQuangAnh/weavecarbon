@@ -456,4 +456,34 @@ describe("DemoAutoPlayOverlay", () => {
       "So sánh lượng khí thải"
     );
   });
+
+  it("loops continuously back to Stage 1 (/demo/overview) after completing Stage 6", async () => {
+    vi.useFakeTimers();
+    navMocks.pathname = "/demo/report-builder";
+    try {
+      render(<DemoAutoPlayOverlay initialStageIndex={5} />);
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      const bar = screen.getByTestId("demo-autoplay-control-bar");
+      expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 6/6");
+      expect(bar.getAttribute("data-status")).toBe("playing");
+
+      // Advance past Stage 6's wait timeouts (no targets in bare jsdom -> skips through all actions)
+      for (let tick = 0; tick < 12; tick += 1) {
+        await act(async () => {
+          vi.advanceTimersByTime(5000);
+          await Promise.resolve();
+        });
+      }
+
+      // Should have looped back to Stage 1 while remaining in playing state
+      expect(bar.getAttribute("data-status")).toBe("playing");
+      expect(screen.getByTestId("demo-autoplay-stage-counter").textContent).toBe("Chặng 1/6");
+      expect(navMocks.push).toHaveBeenCalledWith("/demo/overview");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

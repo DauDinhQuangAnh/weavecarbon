@@ -520,15 +520,15 @@ export default function DemoAutoPlayOverlay({
 
       if (signal.aborted) return;
 
-      // 3. Advance to next stage or finish cleanly on Stage 6
+      // 3. Advance to next stage, or loop continuously back to Stage 1 after Stage 6
       resumeActionIndexRef.current = 0;
       if (state.stageIndex + 1 < AUTO_PLAY_STAGES.length) {
         dispatch({ type: "NEXT_STAGE", totalStages: AUTO_PLAY_STAGES.length });
       } else {
         activeTargetElRef.current = null;
         setSpotlightRect(null);
-        setCursorVisible(false);
-        dispatch({ type: "COMPLETE", totalStages: AUTO_PLAY_STAGES.length });
+        dispatch({ type: "PLAY" });
+        setRunNonce((n) => n + 1);
       }
     };
 
