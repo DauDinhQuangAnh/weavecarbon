@@ -13,6 +13,7 @@ export function createInitialAutoPlayState(
     speed,
     stageIndex: 0,
     actionIndex: 0,
+    activeLabel: null,
     activeCaption: null,
     completedStages: [],
   };
@@ -65,6 +66,7 @@ export function autoPlayReducer(
         pauseReason: null,
         stageIndex: targetStage,
         actionIndex: 0,
+        activeLabel: null,
         activeCaption: null,
         completedStages:
           typeof action.stageIndex === "number" ? state.completedStages : [],
@@ -90,6 +92,7 @@ export function autoPlayReducer(
           pauseReason: null,
           stageIndex: 0,
           actionIndex: 0,
+          activeLabel: null,
           activeCaption: null,
           completedStages: [],
         };
@@ -118,6 +121,7 @@ export function autoPlayReducer(
           pauseReason: null,
           stageIndex: total - 1,
           actionIndex: 0,
+          activeLabel: null,
           activeCaption: null,
           completedStages: Array.from({ length: total }, (_, idx) => idx),
         };
@@ -128,6 +132,7 @@ export function autoPlayReducer(
         pauseReason: null,
         stageIndex: state.stageIndex + 1,
         actionIndex: 0,
+        activeLabel: null,
         activeCaption: null,
         completedStages: completed,
       };
@@ -141,6 +146,7 @@ export function autoPlayReducer(
         pauseReason: null,
         stageIndex: prevIndex,
         actionIndex: 0,
+        activeLabel: null,
         activeCaption: null,
       };
     }
@@ -153,6 +159,7 @@ export function autoPlayReducer(
         pauseReason: null,
         stageIndex: clamped,
         actionIndex: 0,
+        activeLabel: null,
         activeCaption: null,
       };
     }
@@ -161,6 +168,7 @@ export function autoPlayReducer(
       return {
         ...state,
         actionIndex: Math.max(0, Math.trunc(action.actionIndex)),
+        activeLabel: action.label ?? null,
         activeCaption: action.caption,
       };
     }

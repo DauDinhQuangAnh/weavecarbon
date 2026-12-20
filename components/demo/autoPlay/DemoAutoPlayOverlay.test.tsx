@@ -23,6 +23,9 @@ import DemoAutoPlayOverlay, {
   CONTROL_BAR_AUTO_HIDE_MS,
 } from "@/components/demo/autoPlay/DemoAutoPlayOverlay";
 import VirtualCursor from "@/components/demo/autoPlay/VirtualCursor";
+import SpotlightCaption, {
+  computeCalloutPosition,
+} from "@/components/demo/autoPlay/SpotlightCaption";
 
 function mockMatchMedia(reducedMotion: boolean) {
   Object.defineProperty(window, "matchMedia", {
@@ -398,5 +401,59 @@ describe("DemoAutoPlayOverlay", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("renders SpotlightCaption with concise narration and smart placement without covering the target", () => {
+    // 1. Target near top -> places callout cleanly below
+    const belowPos = computeCalloutPosition(
+      { top: 120, left: 320, width: 600, height: 220, borderRadius: 12 },
+      1440,
+      900,
+      true
+    );
+    expect(belowPos.placement).toBe("below");
+    expect(belowPos.top).toBeGreaterThan(340);
+
+    // 2. Target near bottom -> places callout cleanly above
+    const abovePos = computeCalloutPosition(
+      { top: 560, left: 320, width: 600, height: 240, borderRadius: 12 },
+      1440,
+      900,
+      true
+    );
+    expect(abovePos.placement).toBe("above");
+    expect(abovePos.top).toBeLessThan(560);
+
+    // 3. Full-viewport modal -> docks safely in top-right corner
+    const cornerPos = computeCalloutPosition(
+      { top: 40, left: 120, width: 1200, height: 820, borderRadius: 12 },
+      1440,
+      900,
+      false
+    );
+    expect(cornerPos.placement).toBe("corner");
+    expect(cornerPos.top).toBe(18);
+
+    // 4. Component renders non-interactive bilingual callout with data-no-auto-i18n
+    render(
+      <SpotlightCaption
+        rect={{ top: 140, left: 320, width: 520, height: 260, borderRadius: 12 }}
+        stageCounter="Chặng 1/6"
+        label="Biểu đồ phát thải CO₂e theo sản phẩm"
+        caption="So sánh lượng khí thải của từng dòng sản phẩm để nhận diện nhanh mặt hàng phát thải cao nhất."
+        visible={true}
+        controlBarVisible={false}
+        reducedMotion={false}
+      />
+    );
+    const callout = screen.getByTestId("demo-spotlight-caption");
+    expect(callout.hasAttribute("data-no-auto-i18n")).toBe(true);
+    expect(callout.className).toContain("pointer-events-none");
+    expect(screen.getByTestId("demo-spotlight-caption-title").textContent).toBe(
+      "Biểu đồ phát thải CO₂e theo sản phẩm"
+    );
+    expect(screen.getByTestId("demo-spotlight-caption-body").textContent).toContain(
+      "So sánh lượng khí thải"
+    );
   });
 });

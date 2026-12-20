@@ -15,6 +15,7 @@ describe("autoPlay stateMachine", () => {
       speed: 1,
       stageIndex: 0,
       actionIndex: 0,
+      activeLabel: null,
       activeCaption: null,
       completedStages: [],
     });

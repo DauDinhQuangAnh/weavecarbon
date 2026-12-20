@@ -43,8 +43,13 @@ describe("AUTO_PLAY_STAGES closed-loop scenario", () => {
       for (const action of stage.actions) {
         expect(seenIds.has(action.id)).toBe(false);
         seenIds.add(action.id);
+        expect(action.label?.vi.trim().length).toBeGreaterThan(0);
+        expect(action.label?.en.trim().length).toBeGreaterThan(0);
         expect(action.caption.vi.trim().length).toBeGreaterThan(0);
         expect(action.caption.en.trim().length).toBeGreaterThan(0);
+        // Keep narration concise and scannable while watching the demo
+        expect(action.caption.vi.length).toBeLessThanOrEqual(130);
+        expect(action.caption.en.length).toBeLessThanOrEqual(130);
         expect(action.durationMs).toBeGreaterThan(0);
 
         // Must never target destructive delete or mailto actions

@@ -9,6 +9,7 @@ import {
   animateRangeSliderLive,
   autoPlayReducer,
   createInitialAutoPlayState,
+  formatStageCounter,
   getAutoPlayStage,
   getElementCenter,
   getElementSpotlightRect,
@@ -30,6 +31,7 @@ import { useOptionalDemoAutoPlay } from "./DemoAutoPlayContext";
 import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 import VirtualCursor from "./VirtualCursor";
 import SpotlightMask from "./SpotlightMask";
+import SpotlightCaption from "./SpotlightCaption";
 import FloatingControlBar from "./FloatingControlBar";
 
 export const CONTROL_BAR_AUTO_HIDE_MS = 7000;
@@ -390,6 +392,7 @@ export default function DemoAutoPlayOverlay({
         dispatch({
           type: "SET_ACTION",
           actionIndex: i,
+          label: action.label ?? null,
           caption: action.caption,
         });
 
@@ -544,6 +547,22 @@ export default function DemoAutoPlayOverlay({
   const isControlBarHidden =
     state.status === "playing" && idleHidden && !barHovered;
   const cursorLabel = pickAutoPlayText(AUTO_PLAY_COPY.virtualCursorBadge, lang);
+  const currentStage = getAutoPlayStage(state.stageIndex);
+  const spotlightStageCounter = formatStageCounter(
+    state.stageIndex,
+    AUTO_PLAY_STAGES.length,
+    lang
+  );
+  const spotlightTitle = state.activeLabel
+    ? pickAutoPlayText(state.activeLabel, lang)
+    : currentStage
+      ? pickAutoPlayText(currentStage.title, lang)
+      : "";
+  const spotlightBody = state.activeCaption
+    ? pickAutoPlayText(state.activeCaption, lang)
+    : currentStage
+      ? pickAutoPlayText(currentStage.summary, lang)
+      : "";
 
   return (
     <div
@@ -554,6 +573,16 @@ export default function DemoAutoPlayOverlay({
     >
       <SpotlightMask
         rect={showSpotlight ? spotlightRect : null}
+        reducedMotion={reducedMotion}
+      />
+
+      <SpotlightCaption
+        rect={showSpotlight ? spotlightRect : null}
+        stageCounter={spotlightStageCounter}
+        label={spotlightTitle}
+        caption={spotlightBody}
+        visible={showSpotlight}
+        controlBarVisible={!isControlBarHidden}
         reducedMotion={reducedMotion}
       />
 

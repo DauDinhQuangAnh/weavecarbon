@@ -30,6 +30,7 @@ export interface AutoPlayAction {
   readonly id: string;
   readonly type: AutoPlayActionType;
   readonly selectors?: readonly string[];
+  readonly label?: BilingualText;
   readonly caption: BilingualText;
   readonly durationMs: number;
   readonly sliderFrom?: number;
@@ -66,6 +67,7 @@ export interface AutoPlayState {
   speed: AutoPlaySpeed;
   stageIndex: number;
   actionIndex: number;
+  activeLabel: BilingualText | null;
   activeCaption: BilingualText | null;
   completedStages: readonly number[];
 }
@@ -78,7 +80,12 @@ export type AutoPlayReducerAction =
   | { type: "NEXT_STAGE"; totalStages: number }
   | { type: "PREV_STAGE" }
   | { type: "GO_TO_STAGE"; stageIndex: number; totalStages: number }
-  | { type: "SET_ACTION"; actionIndex: number; caption: BilingualText | null }
+  | {
+      type: "SET_ACTION";
+      actionIndex: number;
+      label?: BilingualText | null;
+      caption: BilingualText | null;
+    }
   | { type: "MARK_STAGE_COMPLETED"; stageIndex: number }
   | { type: "COMPLETE"; totalStages: number }
   | { type: "SET_SPEED"; speed: AutoPlaySpeed };
