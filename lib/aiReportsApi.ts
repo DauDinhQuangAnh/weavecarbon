@@ -354,6 +354,7 @@ export interface AiReportSchedule {
   nextRunAt: string;
   lastRunAt: string | null;
   lastReportId: string | null;
+  lastError?: string | null;
   createdAt: string;
 }
 
@@ -366,11 +367,12 @@ export const aiReportSchedulesApi = {
     dayOfMonth: number;
     useSample?: boolean;
     recipients?: string[];
+    params?: Record<string, string>;
   }) => api.post<AiReportSchedule>("/ai-reports/schedules", input),
   update: (id: string, patch: Partial<{ enabled: boolean; frequency: "monthly" | "quarterly"; dayOfMonth: number; locale: AiReportLocale }>) =>
     api.patch<AiReportSchedule>(`/ai-reports/schedules/${encodeURIComponent(id)}`, patch),
   remove: (id: string) => api.delete<{ deleted: boolean }>(`/ai-reports/schedules/${encodeURIComponent(id)}`),
-  runDue: () => api.post<{ checked: number; triggered: Array<{ scheduleId: string; code: string; period: string; reportId: string | null }> }>("/ai-reports/schedules/run-due"),
+  runDue: () => api.post<{ checked: number; failures?: Array<{ scheduleId: string; reason: string }>; triggered: Array<{ scheduleId: string; code: string; period: string; reportId: string | null }> }>("/ai-reports/schedules/run-due"),
 };
 
 // ── Wave B: Proactive Alerts ────────────────────────────────────────

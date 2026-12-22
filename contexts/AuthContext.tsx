@@ -643,19 +643,11 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({
       void options;
       markGoogleOAuthInflight(role);
       const frontendOrigin = window.location.origin;
-      if (intent === "signup") {
-        window.location.assign(
-          `${API_BASE_URL}/auth/google?intent=signup&role=${encodeURIComponent(
-            role
-          )}&frontend_origin=${encodeURIComponent(frontendOrigin)}`
-        );
-      } else {
-        window.location.assign(
-          `${API_BASE_URL}/auth/google?intent=signin&role=${encodeURIComponent(
-            role
-          )}&frontend_origin=${encodeURIComponent(frontendOrigin)}`
-        );
-      }
+      const target = new URL(API_BASE_URL + "/auth/google", frontendOrigin);
+      target.searchParams.set("intent", intent === "signup" ? "signup" : "signin");
+      target.searchParams.set("role", role);
+      target.searchParams.set("frontend_origin", frontendOrigin);
+      window.location.assign(target.href);
 
       return { error: null };
     } catch (error) {

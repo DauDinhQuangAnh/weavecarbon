@@ -160,7 +160,9 @@ export const ProductProvider: React.FC<{children: ReactNode;}> = ({
     };
   }, []);
 
+  const requestId = useRef(0);
   const refresh = useCallback(async () => {
+    const id = ++requestId.current;
     if (!userId || (!companyId && !isDemoSession)) {
       setProducts([]);
       setStatus(authStatus === "authenticated" ? "ready" : "idle");
@@ -183,33 +185,33 @@ export const ProductProvider: React.FC<{children: ReactNode;}> = ({
         // lighter summary payload (no per-product logistics / latest-shipment join).
         view: "summary"
       });
+      if (id !== requestId.current) return;
       const nextProducts = records.map(mapProductRecordToDashboardProduct);
       setProducts(nextProducts);
       writeSessionCache(snapshotKey, cachePolicy, nextProducts);
       setLastHydratedAt(new Date().toISOString());
       setStatus("ready");
     } catch {
+      if (id !== requestId.current) return;
       setStatus(staleProducts.length > 0 ? "ready" : "error");
     }
   }, [authStatus, companyId, isDemoSession, userId]);
 
+  const scope = JSON.stringify([userId, companyId, isDemoSession]);
+  const [previousScope, setPreviousScope] = useState(scope);
+  if (previousScope !== scope) {
+    setPreviousScope(scope);
+    setProducts([]);
+    setStatus("idle");
+    setLastHydratedAt(null);
+  }
+
   useEffect(() => {
-    if (!hasConsumers) {
-      return;
-    }
-
-    if (authStatus === "checking" || authStatus === "recovering") {
-      setStatus("hydrating");
-      return;
-    }
-
-    if (authStatus !== "authenticated") {
-      setProducts([]);
-      setStatus("idle");
-      return;
-    }
-
-    void refresh();
+    if (!hasConsumers || authStatus !== "authenticated") return;
+    // A transient consumer may unmount before hydration starts (including Strict Mode remounts).
+    let active = true;
+    queueMicrotask(() => { if (active) void refresh(); });
+    return () => { active = false; requestId.current += 1; };
   }, [authStatus, refresh, hasConsumers]);
 
   const updateProduct = useCallback(
@@ -244,9 +246,9 @@ export const ProductProvider: React.FC<{children: ReactNode;}> = ({
     [products]
   );
 
-  const contextValue = useMemo(() => ({
+  const contextValue = useMemo<ProductContextType>(() => ({
     products,
-    status,
+    status: hasConsumers && (authStatus === "checking" || authStatus === "recovering") ? "hydrating" : status,
     lastHydratedAt,
     refresh,
     updateProduct,
@@ -261,6 +263,8 @@ export const ProductProvider: React.FC<{children: ReactNode;}> = ({
     registerConsumer
   }), [
     products,
+    authStatus,
+    hasConsumers,
     status,
     lastHydratedAt,
     refresh,

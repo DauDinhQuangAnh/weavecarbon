@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -180,20 +181,17 @@ const ProductEvidenceList: React.FC<Props> = ({
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!activeEvidence) {
-      if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-        setPreviewUrl(null);
-      }
-      setPreviewLoading(false);
-      setPreviewError(null);
-      return;
-    }
-
-    let cancelled = false;
-    setPreviewLoading(true);
+  const openPreview = (doc: EvidenceRow | null) => {
+    setActiveEvidence(doc);
+    setPreviewLoading(Boolean(doc));
     setPreviewError(null);
+    setPreviewUrl(null);
+  };
+
+  useEffect(() => {
+    if (!activeEvidence) return;
+    let cancelled = false;
+    let objectUrl: string | undefined;
 
     const token = authTokenStore.getAccessToken();
     const downloadUrl = `${API_BASE_URL}/evidence/${activeEvidence.id}/download?inline=true${token ? `&token=${encodeURIComponent(token)}` : ''}`;
@@ -208,7 +206,7 @@ const ProductEvidenceList: React.FC<Props> = ({
         }
         const blob = await res.blob();
         if (!cancelled) {
-          const objectUrl = URL.createObjectURL(blob);
+          objectUrl = URL.createObjectURL(blob);
           setPreviewUrl(objectUrl);
           setPreviewLoading(false);
         }
@@ -222,6 +220,7 @@ const ProductEvidenceList: React.FC<Props> = ({
 
     return () => {
       cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [activeEvidence]);
 
@@ -343,7 +342,7 @@ const ProductEvidenceList: React.FC<Props> = ({
                 <li
                   key={r.id}
                   className="group flex items-start gap-3 rounded-lg p-2.5 transition-colors hover:bg-muted/40 cursor-pointer"
-                  onClick={() => setActiveEvidence(r)}
+                  onClick={() => openPreview(r)}
                 >
                   <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border bg-background text-muted-foreground group-hover:border-primary/40 group-hover:text-primary">
                     {isImg ? (
@@ -421,7 +420,7 @@ const ProductEvidenceList: React.FC<Props> = ({
                       className="h-8 gap-1 text-xs text-primary"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setActiveEvidence(r);
+                        openPreview(r);
                       }}
                     >
                       <Eye className="h-3.5 w-3.5" />
@@ -442,7 +441,7 @@ const ProductEvidenceList: React.FC<Props> = ({
       <Dialog
         open={Boolean(activeEvidence)}
         onOpenChange={(open) => {
-          if (!open) setActiveEvidence(null);
+          if (!open) openPreview(null);
         }}
       >
         <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col p-6">
@@ -493,10 +492,13 @@ const ProductEvidenceList: React.FC<Props> = ({
               <div className="flex flex-col gap-4">
                 {activeEvidence && isImageFileName(activeEvidence.file_name) ? (
                   <div className="flex justify-center items-center bg-muted/20 rounded-lg p-2 border overflow-hidden max-h-[55vh]">
-                    <img
+                    <Image
+                      unoptimized
+                      width={1200}
+                      height={900}
                       src={previewUrl}
                       alt={activeEvidence.file_name}
-                      className="max-h-[50vh] w-auto object-contain rounded shadow-sm"
+                      className="h-auto max-h-[50vh] w-auto object-contain rounded shadow-sm"
                     />
                   </div>
                 ) : activeEvidence && isPdfFileName(activeEvidence.file_name) ? (

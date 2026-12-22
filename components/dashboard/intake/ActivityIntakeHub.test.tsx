@@ -18,6 +18,8 @@ const importMock = vi.hoisted(() => ({
   listJobs: vi.fn(),
 }));
 
+vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ isRoot: true, canMutate: true }) }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ isDemoSession: false }) }));
 vi.mock("@/lib/waveCApi", () => ({
   intakeApi: intakeMock,
   smartImportApi: importMock,

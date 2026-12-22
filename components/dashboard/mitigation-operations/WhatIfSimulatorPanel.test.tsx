@@ -10,10 +10,15 @@ const simMock = vi.hoisted(() => ({
   saveAsScenario: vi.fn(),
 }));
 
+vi.mock("@/hooks/usePermissions", () => ({ usePermissions: () => ({ isRoot: true, canMutate: true }) }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ isDemoSession: false }) }));
 vi.mock("@/lib/waveCApi", () => ({
   simulationsApi: simMock,
 }));
 
+vi.mock("@/lib/mitigationOperationsApi", () => ({
+  mitigationOperationsApi: { initiatives: async () => [{ id: "i1", initiativeReference: "TEST", revision: 1, title: "Solar" }] },
+}));
 import WhatIfSimulatorPanel from "./WhatIfSimulatorPanel";
 
 const MOCK_RES = {
@@ -63,8 +68,9 @@ describe("WhatIfSimulatorPanel (Wave D)", () => {
     expect(await screen.findByText(/Mô phỏng giả định \(Hypothetical\)/)).toBeDefined();
     expect(await screen.findByText(/Dư hạn ngạch/)).toBeDefined();
 
+    fireEvent.change(screen.getByLabelText("Sáng kiến giảm phát thải"), { target: { value: "i1" } });
     fireEvent.click(screen.getByRole("button", { name: /Lưu kịch bản \(KB\)/ }));
-    await waitFor(() => expect(simMock.saveAsScenario).toHaveBeenCalledWith("sim-1"));
+    await waitFor(() => expect(simMock.saveAsScenario).toHaveBeenCalledWith("sim-1", "i1"));
     expect(await screen.findByText("KB-SIM-123456")).toBeDefined();
   });
 });

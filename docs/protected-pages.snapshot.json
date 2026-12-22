@@ -22,7 +22,7 @@
     {
       "repo": "FE",
       "path": "app/(dashboard)/audit-trail/page.tsx",
-      "sha256": "27263b43cfb6df0e16a11b3add550d14255d645d078fb87323f4368ae2be90a3"
+      "sha256": "ee0d95f2a8fdef148deae770f8b32d4cd5bdbe4096f0c57beea370ce000bdcbe"
     },
     {
       "repo": "FE",
@@ -217,7 +217,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/PricingModal.tsx",
-      "sha256": "8f6f23dc3af4cfb32e31fabcf45b01506a1ef85c2d8a5816e9161646abe7a9e0"
+      "sha256": "0e7667a00404289c8fc1ba3f3696ff72a1a673be80b8a82e418d3a1dcadee8ca"
     },
     {
       "repo": "FE",
@@ -297,7 +297,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/assessment/steps/Step3Content.tsx",
-      "sha256": "04cfc8e65394f8f5827da3090e943f32405aa487660dfaa00500257a4f6f61ab"
+      "sha256": "73402b4c12bd897a916128aaa16ec9ce18da73c56d70f4fb8542d7900b094a62"
     },
     {
       "repo": "FE",
@@ -367,7 +367,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/cbam/CbamReportSection.tsx",
-      "sha256": "94968c51c959da3717251ca6f5a857e9672e550af21a36a71f8a60c00754f863"
+      "sha256": "995fe6dd8a7246802b06c2f3f3934cb22194fcfeb44e21a3916f94ddacf47f5b"
     },
     {
       "repo": "FE",
@@ -547,7 +547,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/product-details/ProductEvidenceList.tsx",
-      "sha256": "89c702c5bcf23d7bce117624acd8a856abaf7719614d97194a7341d70a3701e0"
+      "sha256": "54c4fd568511bcbac7d2c9a736b70d763d96f947bb06389cedcd772390cb7fd9"
     },
     {
       "repo": "FE",
@@ -702,7 +702,7 @@
     {
       "repo": "FE",
       "path": "components/evidence/EvidenceUploader.tsx",
-      "sha256": "7992ec796a819af59bfb54043d321d365165adabc17f973a934a519ab16d4b6b"
+      "sha256": "7e2fe162203a133aa02fd485e82b31fc7b2c3e50a5774fe6b64f06ab25f3c5c8"
     },
     {
       "repo": "FE",
@@ -737,7 +737,7 @@
     {
       "repo": "FE",
       "path": "components/ui/TransportMap.tsx",
-      "sha256": "33d3a828bed37e9e60806710a13fe9feecf58c72659917d05d8b1757bf628571"
+      "sha256": "ae916051b4e6ba54bf10c6fd819c1681baaf313bf35c17bef5206b2b13fe97c2"
     },
     {
       "repo": "FE",
@@ -862,7 +862,7 @@
     {
       "repo": "FE",
       "path": "contexts/AuthContext.tsx",
-      "sha256": "b4161ceb31a4d475d880c481fb07b6ea384c929aadb14baed8ffcd649428f502"
+      "sha256": "58aef0c4bf86399003ebe59e2e67333c061c30ac90e3e8061f409a7be34c5ee7"
     },
     {
       "repo": "FE",
@@ -877,7 +877,7 @@
     {
       "repo": "FE",
       "path": "contexts/ProductContext.tsx",
-      "sha256": "4b4437bc1ddfb642953550cdfc1fdc3db671e09af1334c4a82ed7d0e4525b9bc"
+      "sha256": "2839af1b7d1963c11859d191a8d6953f61d6d23fe4d52a804e3ded0ba85c3d29"
     },
     {
       "repo": "FE",
@@ -902,7 +902,7 @@
     {
       "repo": "FE",
       "path": "hooks/useCalculationHistory.ts",
-      "sha256": "b87549d6709374eebd1467282f9263c6d7478c1ab05dd21eaabb32e2853af7e1"
+      "sha256": "c2d3fef1996915b02e1348e909371a9075942cceb54989fe033c7af85bdede94"
     },
     {
       "repo": "FE",
@@ -927,7 +927,7 @@
     {
       "repo": "FE",
       "path": "hooks/useSubscriptionLock.ts",
-      "sha256": "01c4b00a0a5959cc90a03840e7a0c9d90a72ac8a7ac89fb342a4e9fa5d4d8190"
+      "sha256": "75b89e32a9218615a27bacd774dbe6b55964784dd296d6fa0fcfd74baf5733f9"
     },
     {
       "repo": "FE",
@@ -1287,7 +1287,7 @@
     {
       "repo": "FE",
       "path": "lib/reports/cbamTemplate.ts",
-      "sha256": "5a3fa6b3452bd3db97ae836e1478ae5ba69b02cfbe85f40271dab2795baeaf78"
+      "sha256": "99eb01b779e80b4b168c7931597bba7f69e9b7bd245a8a51371108175757af6d"
     },
     {
       "repo": "FE",
@@ -1557,7 +1557,7 @@
     {
       "repo": "BE",
       "path": "src/config/databaseOptions.js",
-      "sha256": "6db3bb9a14b37a6428d7801a37cfd588716b0a7351ce5a0428f79e7f512ae0e5"
+      "sha256": "63e5b61f8b723aa73e9d6308264e89f049374e1d34dcf54c00ffa81a6f41656e"
     },
     {
       "repo": "BE",
@@ -1577,7 +1577,7 @@
     {
       "repo": "BE",
       "path": "src/config/runtime.js",
-      "sha256": "dd78d0fb907c01c0b0cfb7939441d9f3a53bfceb27b216d0e9b284f410c0dd01"
+      "sha256": "139c569f8db649df791ff422ebe05baae7ad09428093e4aa5515fc3434d5e365"
     },
     {
       "repo": "BE",
@@ -1662,17 +1662,17 @@
     {
       "repo": "BE",
       "path": "src/modules/assessments/batchesRoutes.js",
-      "sha256": "878de7d62e1e4a4add1f2c43ba54919816271c8e38669114de2416dd65f23108"
+      "sha256": "35b78616790a926b81ec5571bd71f206b2ac51b9305dc1aa79075f66db7adeb2"
     },
     {
       "repo": "BE",
       "path": "src/modules/assessments/batchesService.js",
-      "sha256": "3aa2d49cc802e94bbcffbed9a441d1fe9f0353943193c64488ced405d50eda05"
+      "sha256": "5f53368b8c89e3be0a3bd7594dbad2933b240ff435c050db395f3cd9187e72ff"
     },
     {
       "repo": "BE",
       "path": "src/modules/assessments/batchesValidators.js",
-      "sha256": "661ff19ba75534b774ea8da309238957210f2ffd2dc12cf5e1400d2bf9c2fd9f"
+      "sha256": "9912d1c95ba9e0952491e6bbc436aa5c719833333ce9797b5bf78c4d9588602b"
     },
     {
       "repo": "BE",
@@ -1762,7 +1762,7 @@
     {
       "repo": "BE",
       "path": "src/modules/auth/signupService.js",
-      "sha256": "75d23af83b967274598a56663d8860ab91d837e44a900d325b69129e399a2001"
+      "sha256": "a3ec0392f18ceea9f8bf8c3080c573466c087f1119dee1834cbf8af854e342e1"
     },
     {
       "repo": "BE",
@@ -1787,7 +1787,7 @@
     {
       "repo": "BE",
       "path": "src/modules/auth/verificationService.js",
-      "sha256": "0271b91fba614a2277dc66bc7ecf713a7d3daf9bf65755a988c175dbc0b94522"
+      "sha256": "af43e46e7f85605c9915393274b84454e59b92389b53b307ef44585ce83f257e"
     },
     {
       "repo": "BE",
@@ -1912,7 +1912,7 @@
     {
       "repo": "BE",
       "path": "src/modules/carbon/repository.js",
-      "sha256": "359c7c7f48360aee82a1cf5841a6aa97e5197e779b3b51f2630c07ac65513264"
+      "sha256": "024ae755ec18f8b406d1a0bf6e0d3fdc5430622ee4b3e793ba5387deedca7494"
     },
     {
       "repo": "BE",
@@ -1932,7 +1932,7 @@
     {
       "repo": "BE",
       "path": "src/modules/evidence/aiExtractor.js",
-      "sha256": "5c56776c1371ad22b0d0b32549baa0973dcff22da7bddae90442bd26c64fae7b"
+      "sha256": "d03093fa9899b1a789bd841c673a47faf7d74a903c09756c5388d842f9ace540"
     },
     {
       "repo": "BE",
@@ -1967,7 +1967,7 @@
     {
       "repo": "BE",
       "path": "src/modules/evidence/service.js",
-      "sha256": "6914db2eb80efd4e0d77beaaa3d203a0e458442df3629421eccd6d0dc17c6348"
+      "sha256": "37b389dbf198bf6facbbe206330fe36a4efd551abd775db98614acdf82334f9d"
     },
     {
       "repo": "BE",
@@ -2022,7 +2022,7 @@
     {
       "repo": "BE",
       "path": "src/modules/products/service.js",
-      "sha256": "6d5280115b32ccb280fa7941cc309399dd13a1a2b8fa7e41991c402d0bb1b320"
+      "sha256": "88bf55e3804b0c6c4678593da04be50cb1ccfa22193519a502442d34a1f52e9b"
     },
     {
       "repo": "BE",
@@ -2102,7 +2102,7 @@
     {
       "repo": "BE",
       "path": "src/modules/reports/pdfService.js",
-      "sha256": "aed210c386d9560de0cf452b46031963507bb44d64d1f71b3f8dd988b3c74772"
+      "sha256": "ddc6f8fc7681e411e920db0b9c6bddc9f75e4c7fdc854f3166120d936d8e1678"
     },
     {
       "repo": "BE",
@@ -2112,7 +2112,7 @@
     {
       "repo": "BE",
       "path": "src/modules/reports/service.js",
-      "sha256": "1c38121d8cf7569a052a0d6d9dbe83463810453d8e45aa89ecd59bf380132b2e"
+      "sha256": "d3c0e4beaf169cd7f3e78346a09fca3d4d8616ae4b9a91b09f2176e4b05262a9"
     },
     {
       "repo": "BE",
@@ -2522,12 +2522,12 @@
     {
       "repo": "BE",
       "path": "src/server.js",
-      "sha256": "243852ad4176da0e5306c40ac559d7df18e789a19e6d2959323962a48f6bf2e3"
+      "sha256": "0df5aa1212a6cdde79edb58387d359fa3e5291d8e3e84ed6425df70c22e72424"
     },
     {
       "repo": "BE",
       "path": "src/services/accountService.js",
-      "sha256": "46889722ef0948601ee03d0a24725440af435c74efa627c7645e31dbf0d1dcf5"
+      "sha256": "2d6079fa341f0fb858401cddcf6505664057817b37da7ba2f5a4476378c77305"
     },
     {
       "repo": "BE",
@@ -2577,7 +2577,7 @@
     {
       "repo": "BE",
       "path": "src/services/chatService.js",
-      "sha256": "a3736da47ac68f974bcd7be37b7ad5748800774ab87e9a6d34e2891256663bba"
+      "sha256": "032e7020cffe29105f84e63332a9e2295d96b1c1630ecac7777946add2cda600"
     },
     {
       "repo": "BE",
@@ -2607,7 +2607,7 @@
     {
       "repo": "BE",
       "path": "src/services/corporateGhgInventoryService.js",
-      "sha256": "083500632fd7685372b95a50dab85e8b4c21c13db2bf36377c82f5870ce9fc8b"
+      "sha256": "103bafdfa046762e5a66224651409a97aa4e3d031bad4cccdc8e1407cf4b0287"
     },
     {
       "repo": "BE",
@@ -2632,7 +2632,7 @@
     {
       "repo": "BE",
       "path": "src/services/domesticComplianceService.js",
-      "sha256": "e5503e98add0da9b3cd5c49bb24066b8e0c9c2553e7db5112a8b71afdac7ef77"
+      "sha256": "44ca5bdf99968823bea00b4d6cf089ab0f20b805e03b8971fbe3aa7ef2880767"
     },
     {
       "repo": "BE",
@@ -2707,7 +2707,7 @@
     {
       "repo": "BE",
       "path": "src/services/exportMarketsService.js",
-      "sha256": "8c85df445cd113e00438cc7e8a4e98c50a02f3cbdd036226546fced6280ab2cb"
+      "sha256": "de5d66e9a79511fd88d8208ad5c3c4a7f6490205cf9e0a85ad105e73991faf7e"
     },
     {
       "repo": "BE",
@@ -2717,7 +2717,7 @@
     {
       "repo": "BE",
       "path": "src/services/exportShipmentService.js",
-      "sha256": "7153b10d6da6f7246d6efc2fac9a6852a0894e698bd5a83ac22f81a720c3130b"
+      "sha256": "55f4fc9341395314955afcdcd09e8145316c20469b73b81e5ed30ba9909412f4"
     },
     {
       "repo": "BE",
@@ -3510,6 +3510,239 @@
         "src/services/mitigationOperationsService.js"
       ],
       "filesRemoved": []
+    },
+    {
+      "date": "2026-12-22",
+      "reason": "User approved 32 reconciled files (12 FE, 20 BE). Includes 18 pre-existing BE differences at 3e341ea, React lifecycle and preview fixes, and native fuel units in the inventory, CBAM and PDF outputs. The existing PDF file is in both sets.",
+      "filesUpdated": [
+        "app/(dashboard)/audit-trail/page.tsx",
+        "components/dashboard/PricingModal.tsx",
+        "components/dashboard/assessment/steps/Step3Content.tsx",
+        "components/dashboard/cbam/CbamReportSection.tsx",
+        "components/dashboard/product-details/ProductEvidenceList.tsx",
+        "components/evidence/EvidenceUploader.tsx",
+        "components/ui/TransportMap.tsx",
+        "contexts/AuthContext.tsx",
+        "contexts/ProductContext.tsx",
+        "hooks/useCalculationHistory.ts",
+        "hooks/useSubscriptionLock.ts",
+        "lib/reports/cbamTemplate.ts",
+        "src/config/databaseOptions.js",
+        "src/config/runtime.js",
+        "src/modules/assessments/batchesRoutes.js",
+        "src/modules/assessments/batchesService.js",
+        "src/modules/assessments/batchesValidators.js",
+        "src/modules/auth/signupService.js",
+        "src/modules/auth/verificationService.js",
+        "src/modules/carbon/repository.js",
+        "src/modules/evidence/aiExtractor.js",
+        "src/modules/evidence/service.js",
+        "src/modules/products/service.js",
+        "src/modules/reports/pdfService.js",
+        "src/modules/reports/service.js",
+        "src/server.js",
+        "src/services/accountService.js",
+        "src/services/chatService.js",
+        "src/services/corporateGhgInventoryService.js",
+        "src/services/domesticComplianceService.js",
+        "src/services/exportMarketsService.js",
+        "src/services/exportShipmentService.js"
+      ],
+      "filesRemoved": [],
+      "hashChanges": [
+        {
+          "repo": "FE",
+          "path": "app/(dashboard)/audit-trail/page.tsx",
+          "previousSha256": "27263b43cfb6df0e16a11b3add550d14255d645d078fb87323f4368ae2be90a3",
+          "sha256": "ee0d95f2a8fdef148deae770f8b32d4cd5bdbe4096f0c57beea370ce000bdcbe"
+        },
+        {
+          "repo": "FE",
+          "path": "components/dashboard/PricingModal.tsx",
+          "previousSha256": "8f6f23dc3af4cfb32e31fabcf45b01506a1ef85c2d8a5816e9161646abe7a9e0",
+          "sha256": "0e7667a00404289c8fc1ba3f3696ff72a1a673be80b8a82e418d3a1dcadee8ca"
+        },
+        {
+          "repo": "FE",
+          "path": "components/dashboard/assessment/steps/Step3Content.tsx",
+          "previousSha256": "04cfc8e65394f8f5827da3090e943f32405aa487660dfaa00500257a4f6f61ab",
+          "sha256": "73402b4c12bd897a916128aaa16ec9ce18da73c56d70f4fb8542d7900b094a62"
+        },
+        {
+          "repo": "FE",
+          "path": "components/dashboard/cbam/CbamReportSection.tsx",
+          "previousSha256": "94968c51c959da3717251ca6f5a857e9672e550af21a36a71f8a60c00754f863",
+          "sha256": "995fe6dd8a7246802b06c2f3f3934cb22194fcfeb44e21a3916f94ddacf47f5b"
+        },
+        {
+          "repo": "FE",
+          "path": "components/dashboard/product-details/ProductEvidenceList.tsx",
+          "previousSha256": "89c702c5bcf23d7bce117624acd8a856abaf7719614d97194a7341d70a3701e0",
+          "sha256": "54c4fd568511bcbac7d2c9a736b70d763d96f947bb06389cedcd772390cb7fd9"
+        },
+        {
+          "repo": "FE",
+          "path": "components/evidence/EvidenceUploader.tsx",
+          "previousSha256": "7992ec796a819af59bfb54043d321d365165adabc17f973a934a519ab16d4b6b",
+          "sha256": "7e2fe162203a133aa02fd485e82b31fc7b2c3e50a5774fe6b64f06ab25f3c5c8"
+        },
+        {
+          "repo": "FE",
+          "path": "components/ui/TransportMap.tsx",
+          "previousSha256": "33d3a828bed37e9e60806710a13fe9feecf58c72659917d05d8b1757bf628571",
+          "sha256": "ae916051b4e6ba54bf10c6fd819c1681baaf313bf35c17bef5206b2b13fe97c2"
+        },
+        {
+          "repo": "FE",
+          "path": "contexts/AuthContext.tsx",
+          "previousSha256": "b4161ceb31a4d475d880c481fb07b6ea384c929aadb14baed8ffcd649428f502",
+          "sha256": "58aef0c4bf86399003ebe59e2e67333c061c30ac90e3e8061f409a7be34c5ee7"
+        },
+        {
+          "repo": "FE",
+          "path": "contexts/ProductContext.tsx",
+          "previousSha256": "4b4437bc1ddfb642953550cdfc1fdc3db671e09af1334c4a82ed7d0e4525b9bc",
+          "sha256": "2839af1b7d1963c11859d191a8d6953f61d6d23fe4d52a804e3ded0ba85c3d29"
+        },
+        {
+          "repo": "FE",
+          "path": "hooks/useCalculationHistory.ts",
+          "previousSha256": "b87549d6709374eebd1467282f9263c6d7478c1ab05dd21eaabb32e2853af7e1",
+          "sha256": "c2d3fef1996915b02e1348e909371a9075942cceb54989fe033c7af85bdede94"
+        },
+        {
+          "repo": "FE",
+          "path": "hooks/useSubscriptionLock.ts",
+          "previousSha256": "01c4b00a0a5959cc90a03840e7a0c9d90a72ac8a7ac89fb342a4e9fa5d4d8190",
+          "sha256": "75b89e32a9218615a27bacd774dbe6b55964784dd296d6fa0fcfd74baf5733f9"
+        },
+        {
+          "repo": "FE",
+          "path": "lib/reports/cbamTemplate.ts",
+          "previousSha256": "5a3fa6b3452bd3db97ae836e1478ae5ba69b02cfbe85f40271dab2795baeaf78",
+          "sha256": "99eb01b779e80b4b168c7931597bba7f69e9b7bd245a8a51371108175757af6d"
+        },
+        {
+          "repo": "BE",
+          "path": "src/config/databaseOptions.js",
+          "previousSha256": "6db3bb9a14b37a6428d7801a37cfd588716b0a7351ce5a0428f79e7f512ae0e5",
+          "sha256": "63e5b61f8b723aa73e9d6308264e89f049374e1d34dcf54c00ffa81a6f41656e"
+        },
+        {
+          "repo": "BE",
+          "path": "src/config/runtime.js",
+          "previousSha256": "dd78d0fb907c01c0b0cfb7939441d9f3a53bfceb27b216d0e9b284f410c0dd01",
+          "sha256": "139c569f8db649df791ff422ebe05baae7ad09428093e4aa5515fc3434d5e365"
+        },
+        {
+          "repo": "BE",
+          "path": "src/modules/assessments/batchesRoutes.js",
+          "previousSha256": "878de7d62e1e4a4add1f2c43ba54919816271c8e38669114de2416dd65f23108",
+          "sha256": "35b78616790a926b81ec5571bd71f206b2ac51b9305dc1aa79075f66db7adeb2"
+        },
+        {
+          "repo": "BE",
+          "path": "src/modules/assessments/batchesService.js",
+          "previousSha256": "3aa2d49cc802e94bbcffbed9a441d1fe9f0353943193c64488ced405d50eda05",
+          "sha256": "5f53368b8c89e3be0a3bd7594dbad2933b240ff435c050db395f3cd9187e72ff"
+        },
+        {
+          "repo": "BE",
+          "path": "src/modules/assessments/batchesValidators.js",
+          "previousSha256": "661ff19ba75534b774ea8da309238957210f2ffd2dc12cf5e1400d2bf9c2fd9f",
+          "sha256": "9912d1c95ba9e0952491e6bbc436aa5c719833333ce9797b5bf78c4d9588602b"
+        },
+        {
+          "repo": "BE",
+          "path": "src/modules/auth/signupService.js",
+          "previousSha256": "75d23af83b967274598a56663d8860ab91d837e44a900d325b69129e399a2001",
+          "sha256": "a3ec0392f18ceea9f8bf8c3080c573466c087f1119dee1834cbf8af854e342e1"
+        },
+        {
+          "repo": "BE",
+          "path": "src/modules/auth/verificationService.js",
+          "previousSha256": "0271b91fba614a2277dc66bc7ecf713a7d3daf9bf65755a988c175dbc0b94522",
+          "sha256": "af43e46e7f85605c9915393274b84454e59b92389b53b307ef44585ce83f257e"
+        },
+        {
+          "repo": "BE",
+          "path": "src/modules/carbon/repository.js",
+          "previousSha256": "359c7c7f48360aee82a1cf5841a6aa97e5197e779b3b51f2630c07ac65513264",
+          "sha256": "024ae755ec18f8b406d1a0bf6e0d3fdc5430622ee4b3e793ba5387deedca7494"
+        },
+        {
+          "repo": "BE",
+          "path": "src/modules/evidence/aiExtractor.js",
+          "previousSha256": "5c56776c1371ad22b0d0b32549baa0973dcff22da7bddae90442bd26c64fae7b",
+          "sha256": "d03093fa9899b1a789bd841c673a47faf7d74a903c09756c5388d842f9ace540"
+        },
+        {
+          "repo": "BE",
+          "path": "src/modules/evidence/service.js",
+          "previousSha256": "6914db2eb80efd4e0d77beaaa3d203a0e458442df3629421eccd6d0dc17c6348",
+          "sha256": "37b389dbf198bf6facbbe206330fe36a4efd551abd775db98614acdf82334f9d"
+        },
+        {
+          "repo": "BE",
+          "path": "src/modules/products/service.js",
+          "previousSha256": "6d5280115b32ccb280fa7941cc309399dd13a1a2b8fa7e41991c402d0bb1b320",
+          "sha256": "88bf55e3804b0c6c4678593da04be50cb1ccfa22193519a502442d34a1f52e9b"
+        },
+        {
+          "repo": "BE",
+          "path": "src/modules/reports/pdfService.js",
+          "previousSha256": "aed210c386d9560de0cf452b46031963507bb44d64d1f71b3f8dd988b3c74772",
+          "sha256": "ddc6f8fc7681e411e920db0b9c6bddc9f75e4c7fdc854f3166120d936d8e1678"
+        },
+        {
+          "repo": "BE",
+          "path": "src/modules/reports/service.js",
+          "previousSha256": "1c38121d8cf7569a052a0d6d9dbe83463810453d8e45aa89ecd59bf380132b2e",
+          "sha256": "d3c0e4beaf169cd7f3e78346a09fca3d4d8616ae4b9a91b09f2176e4b05262a9"
+        },
+        {
+          "repo": "BE",
+          "path": "src/server.js",
+          "previousSha256": "243852ad4176da0e5306c40ac559d7df18e789a19e6d2959323962a48f6bf2e3",
+          "sha256": "0df5aa1212a6cdde79edb58387d359fa3e5291d8e3e84ed6425df70c22e72424"
+        },
+        {
+          "repo": "BE",
+          "path": "src/services/accountService.js",
+          "previousSha256": "46889722ef0948601ee03d0a24725440af435c74efa627c7645e31dbf0d1dcf5",
+          "sha256": "2d6079fa341f0fb858401cddcf6505664057817b37da7ba2f5a4476378c77305"
+        },
+        {
+          "repo": "BE",
+          "path": "src/services/chatService.js",
+          "previousSha256": "a3736da47ac68f974bcd7be37b7ad5748800774ab87e9a6d34e2891256663bba",
+          "sha256": "032e7020cffe29105f84e63332a9e2295d96b1c1630ecac7777946add2cda600"
+        },
+        {
+          "repo": "BE",
+          "path": "src/services/corporateGhgInventoryService.js",
+          "previousSha256": "083500632fd7685372b95a50dab85e8b4c21c13db2bf36377c82f5870ce9fc8b",
+          "sha256": "103bafdfa046762e5a66224651409a97aa4e3d031bad4cccdc8e1407cf4b0287"
+        },
+        {
+          "repo": "BE",
+          "path": "src/services/domesticComplianceService.js",
+          "previousSha256": "e5503e98add0da9b3cd5c49bb24066b8e0c9c2553e7db5112a8b71afdac7ef77",
+          "sha256": "44ca5bdf99968823bea00b4d6cf089ab0f20b805e03b8971fbe3aa7ef2880767"
+        },
+        {
+          "repo": "BE",
+          "path": "src/services/exportMarketsService.js",
+          "previousSha256": "8c85df445cd113e00438cc7e8a4e98c50a02f3cbdd036226546fced6280ab2cb",
+          "sha256": "de5d66e9a79511fd88d8208ad5c3c4a7f6490205cf9e0a85ad105e73991faf7e"
+        },
+        {
+          "repo": "BE",
+          "path": "src/services/exportShipmentService.js",
+          "previousSha256": "7153b10d6da6f7246d6efc2fac9a6852a0894e698bd5a83ac22f81a720c3130b",
+          "sha256": "55f4fc9341395314955afcdcd09e8145316c20469b73b81e5ed30ba9909412f4"
+        }
+      ]
     }
   ],
   "userChanges": [

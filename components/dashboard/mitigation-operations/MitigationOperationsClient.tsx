@@ -209,7 +209,12 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
     }
   }, [demo, t]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    const refresh = () => { void load(); };
+    window.addEventListener("mitigation:scenario-saved", refresh);
+    return () => window.removeEventListener("mitigation:scenario-saved", refresh);
+  }, [load]);
 
   const runAction = async (action: () => Promise<unknown>) => {
     if (demo || saving) return;

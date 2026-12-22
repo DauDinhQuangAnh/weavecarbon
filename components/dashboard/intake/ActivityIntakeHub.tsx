@@ -1,5 +1,7 @@
 "use client";
 
+import { usePermissions } from "@/hooks/usePermissions";
+import { useAuth } from "@/contexts/AuthContext";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -59,7 +61,7 @@ const DOMAIN_OPTIONS: Array<{ value: SmartImportDomain; label: string; sampleCsv
   {
     value: "shipments",
     label: "Lô hàng vận chuyển",
-    sampleCsv: "shipment_code,departure_date,transport_mode,distance_km,weight_kg\nSHP-2026-088,15/11/2026,sea,16800,12400",
+    sampleCsv: "shipment_code,departure_date,origin_country,destination_country,transport_mode,distance_km,weight_kg\nSHP-2026-088,15/11/2026,VN,DE,sea,16800,12400",
   },
 ];
 
@@ -71,6 +73,10 @@ interface ActivityIntakeHubProps {
 }
 
 export default function ActivityIntakeHub({ demo = false }: ActivityIntakeHubProps) {
+  const { isRoot, canMutate } = usePermissions();
+  const { isDemoSession } = useAuth();
+  const writable = isRoot && canMutate && !demo && !isDemoSession;
+  const [shipment, setShipment] = useState("");
   const [mode, setMode] = useState<"ocr" | "smart_import">("ocr");
 
   // OCR State
@@ -88,7 +94,7 @@ export default function ActivityIntakeHub({ demo = false }: ActivityIntakeHubPro
 
   // Smart Import State
   const [domain, setDomain] = useState<SmartImportDomain>("electricity_invoices");
-  const [csvText, setCsvText] = useState(DOMAIN_OPTIONS[0].sampleCsv);
+  const [csvText, setCsvText] = useState(demo ? DOMAIN_OPTIONS[0].sampleCsv : DOMAIN_OPTIONS[0].sampleCsv.split("\n")[0]);
   const [activeJob, setActiveJob] = useState<SmartImportJob | null>(null);
   const [importBusy, setImportBusy] = useState(false);
   const [importMsg, setImportMsg] = useState<string | null>(null);
@@ -109,7 +115,8 @@ export default function ActivityIntakeHub({ demo = false }: ActivityIntakeHubPro
   const selectForReview = (draft: OcrIntakeDraft) => {
     setSelectedDraft(draft);
     setEditMonth(String(draft.extractedFields.billingMonth ?? ""));
-    setEditQty(String(draft.extractedFields.quantity ?? ""));
+    setEditQty(String(draft.extractedFields.quantity ?? draft.extractedFields.netWeightKg ?? ""));
+    setShipment(String(draft.extractedFields.shipmentReference ?? ""));
     setOcrErr(null);
     setOcrMsg(null);
   };
@@ -152,7 +159,9 @@ export default function ActivityIntakeHub({ demo = false }: ActivityIntakeHubPro
       const updated = await intakeApi.confirmPromote(selectedDraft.id, reviewerName.trim(), {
         ...selectedDraft.extractedFields,
         billingMonth: editMonth || selectedDraft.extractedFields.billingMonth,
-        quantity: editQty ? Number(editQty) : selectedDraft.extractedFields.quantity,
+        ...(selectedDraft.documentType === "packing_list"
+          ? { netWeightKg: Number(editQty), shipmentReference: shipment.trim() }
+          : { quantity: Number(editQty) }),
       });
       setOcrMsg(`Đã xác nhận và ghi vào bảng ${updated.promotedTargetTable}.`);
       setSelectedDraft(updated);
@@ -278,7 +287,7 @@ export default function ActivityIntakeHub({ demo = false }: ActivityIntakeHubPro
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="submit" size="sm" disabled={ocrBusy} data-demo-target="activity-ocr-extract-btn">
+              <Button type="submit" size="sm" disabled={!writable || ocrBusy} data-demo-target="activity-ocr-extract-btn">
                 {ocrBusy ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <FileUp className="mr-1.5 h-3.5 w-3.5" />}
                 Bóc tách bản nháp (chưa ghi sổ)
               </Button>
@@ -328,12 +337,19 @@ export default function ActivityIntakeHub({ demo = false }: ActivityIntakeHubPro
                 )}
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   <div className="space-y-1">
+                    {selectedDraft.documentType === "packing_list" ? (
+                      <label>Mã lô hàng
+                        <Input value={shipment} onChange={(e) => setShipment(e.target.value)} />
+                      </label>
+                    ) : <>
                     <label htmlFor="ocr-edit-month" className="font-medium">Kỳ hóa đơn (YYYY-MM)</label>
                     <Input id="ocr-edit-month" value={editMonth} onChange={(e) => setEditMonth(e.target.value)} />
+                    </>}
                   </div>
                   <div className="space-y-1">
                     <label htmlFor="ocr-edit-qty" className="font-medium">
-                      Sản lượng ({String(selectedDraft.extractedFields.unit ?? "")})
+                      {selectedDraft.documentType === "packing_list" ? "Khối lượng (kg)" :
+                        "Sản lượng (" + String(selectedDraft.extractedFields.unit ?? "") + ")"}
                     </label>
                     <Input id="ocr-edit-qty" type="number" value={editQty} onChange={(e) => setEditQty(e.target.value)} />
                   </div>
@@ -347,10 +363,10 @@ export default function ActivityIntakeHub({ demo = false }: ActivityIntakeHubPro
                       onChange={(e) => setReviewerName(e.target.value)}
                       className="h-8 max-w-xs text-xs"
                     />
-                    <Button size="sm" disabled={ocrBusy} onClick={() => void confirmPromote()}>
+                    <Button size="sm" disabled={!writable || ocrBusy} onClick={() => void confirmPromote()}>
                       <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Xác nhận & Ghi sổ
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => void discardDraft(selectedDraft.id)}>
+                    <Button size="sm" disabled={!writable || ocrBusy} variant="ghost" onClick={() => void discardDraft(selectedDraft.id)}>
                       <Trash2 className="h-3.5 w-3.5 text-destructive" />
                     </Button>
                   </div>
@@ -382,14 +398,14 @@ export default function ActivityIntakeHub({ demo = false }: ActivityIntakeHubPro
             <div className="space-y-1 sm:col-span-2">
               <label htmlFor="si-domain" className="text-xs font-medium">1. Chọn nhóm dữ liệu nhập</label>
               <select
-                id="si-domain"
+                id="si-domain" disabled={!writable || importBusy}
                 className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm"
                 value={domain}
                 onChange={(e) => {
                   const next = e.target.value as SmartImportDomain;
                   setDomain(next);
                   const found = DOMAIN_OPTIONS.find((o) => o.value === next);
-                  if (found) setCsvText(found.sampleCsv);
+                  if (found) setCsvText(demo ? found.sampleCsv : found.sampleCsv.split("\n")[0]);
                   setActiveJob(null);
                 }}
               >
@@ -408,18 +424,47 @@ export default function ActivityIntakeHub({ demo = false }: ActivityIntakeHubPro
           </div>
 
           <div className="space-y-1">
+            <label className="block text-xs font-medium">
+              Chọn tệp Excel theo mẫu hoặc CSV
+              <input type="file" accept=".xlsx,.csv" disabled={!writable || importBusy} className="block my-2"
+                onChange={async (event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (!file) return;
+                  setActiveJob(null);
+                  setImportMsg(null);
+                  setImportErr(null);
+                  setImportBusy(true);
+                  try {
+                    if (file.size > 10 * 1024 * 1024) throw new Error();
+                    const xlsx = await import("@e965/xlsx");
+                    const workbook = xlsx.read(await file.arrayBuffer(), { type: "array", raw: true, cellDates: true, sheetRows: 2003 });
+                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const data = xlsx.utils.sheet_to_json<string[]>(sheet, { header: 1, raw: false, dateNF: "yyyy-mm-dd", blankrows: false });
+                    if (data[1]?.[0] && /^(Kỳ hóa đơn|Ngày hoạt động|Tên nhà cung cấp|Mã lô hàng)/.test(data[1][0])) data.splice(1, 1);
+                    if (data.length < 2 || data.length > 2001) throw new Error();
+                    setCsvText(xlsx.utils.sheet_to_csv(xlsx.utils.aoa_to_sheet(data)));
+                  } catch {
+                    setCsvText("");
+                    setImportErr("Kiểm tra định dạng tệp, kích thước tối đa 10 MB và số dòng từ 1 đến 2.000.");
+                  } finally {
+                    setImportBusy(false);
+                  }
+                }} />
+            </label>
             <label htmlFor="si-csv" className="text-xs font-medium">2. Dán dữ liệu CSV để chạy kiểm tra Dry-Run (hỗ trợ ngày DD/MM/YYYY giờ VN)</label>
             <textarea
               id="si-csv"
               rows={4}
               value={csvText}
-              onChange={(e) => setCsvText(e.target.value)}
+              disabled={!writable || importBusy}
+              onChange={(e) => { setActiveJob(null); setImportMsg(null); setCsvText(e.target.value); }}
               className="w-full rounded-md border border-input bg-background p-2.5 font-mono text-xs"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" disabled={importBusy} onClick={() => void validateCsv()}>
+            <Button size="sm" disabled={!writable || importBusy} onClick={() => void validateCsv()}>
               {importBusy ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
               Kiểm tra thử (Dry-Run)
             </Button>
@@ -429,7 +474,7 @@ export default function ActivityIntakeHub({ demo = false }: ActivityIntakeHubPro
               </Button>
             )}
             {activeJob && activeJob.validRows > 0 && activeJob.status === "validated" && (
-              <Button size="sm" disabled={importBusy} onClick={() => void commitJob()}>
+              <Button size="sm" disabled={!writable || importBusy} onClick={() => void commitJob()}>
                 <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" /> 3. Ghi {activeJob.validRows} dòng hợp lệ
               </Button>
             )}

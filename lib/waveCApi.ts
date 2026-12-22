@@ -214,6 +214,6 @@ export const simulationsApi = {
   runWhatIf: (input: { name?: string; save?: boolean; levers: WhatIfLevers; baseline?: Record<string, number> }) =>
     api.post<WhatIfSimulationResult>("/ai-reports/workspace/simulations/what-if", input),
   list: () => api.get<Array<{ id: string; name: string; savedScenarioId: string | null; createdAt: string; projected: WhatIfSimulationResult["projected"] }>>("/ai-reports/workspace/simulations", fresh),
-  saveAsScenario: (simId: string) =>
-    api.post<{ scenarioReference: string }>(`/ai-reports/workspace/simulations/${encodeURIComponent(simId)}/save-as-scenario`),
+  saveAsScenario: (simId: string, initiativeId: string) =>
+    api.post<{ scenarioReference: string }>(`/ai-reports/workspace/simulations/${encodeURIComponent(simId)}/save-as-scenario`, { initiativeId }),
 };

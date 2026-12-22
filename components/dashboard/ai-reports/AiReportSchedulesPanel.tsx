@@ -25,6 +25,7 @@ export default function AiReportSchedulesPanel({ definitions, onTriggered }: AiR
   const [locale, setLocale] = useState<AiReportLocale>("vi");
   const [frequency, setFrequency] = useState<"monthly" | "quarterly">("monthly");
   const [dayOfMonth, setDayOfMonth] = useState("5");
+  const [cnCode, setCnCode] = useState("");
   const [recipients, setRecipients] = useState("");
   const [busy, setBusy] = useState(false);
   const [runningDue, setRunningDue] = useState(false);
@@ -53,6 +54,7 @@ export default function AiReportSchedulesPanel({ definitions, onTriggered }: AiR
         code,
         locale,
         frequency,
+        params: code === "BC-08" ? { cnCode: cnCode.trim() } : undefined,
         dayOfMonth: Number(dayOfMonth) || 5,
         recipients: recipients
           .split(",")
@@ -95,6 +97,7 @@ export default function AiReportSchedulesPanel({ definitions, onTriggered }: AiR
       const res = await aiReportSchedulesApi.runDue();
       setNotice(`Đã kiểm tra ${res.checked} lịch đến hạn, khởi tạo ${res.triggered.length} báo cáo.`);
       await load();
+      if (res.failures?.length) setError(res.failures.map(f => f.reason).join(" · "));
       onTriggered?.();
     } catch (err) {
       setError(isApiError(err) ? err.message : "Không chạy được lịch đến hạn.");
@@ -165,6 +168,10 @@ export default function AiReportSchedulesPanel({ definitions, onTriggered }: AiR
           </Button>
         </div>
         <div className="space-y-1 sm:col-span-2 lg:col-span-5">
+          {code === "BC-08" && <label className="block text-xs font-medium">
+            Mã CN của hàng
+            <Input required value={cnCode} onChange={e => setCnCode(e.target.value)} placeholder="7208 51 00" />
+          </label>}
           <label htmlFor="sched-recipients" className="text-xs font-medium">Email nhận thông báo (phân cách dấu phẩy, tùy chọn)</label>
           <Input id="sched-recipients" placeholder="esg@company.vn, director@company.vn" value={recipients} onChange={(e) => setRecipients(e.target.value)} />
         </div>
@@ -184,6 +191,7 @@ export default function AiReportSchedulesPanel({ definitions, onTriggered }: AiR
                     <span className="font-mono text-primary">{s.code}</span> · {s.frequency === "monthly" ? "Hàng tháng" : "Hàng quý"} (ngày {s.dayOfMonth}) ·{" "}
                     <span className="uppercase">{s.locale}</span>
                   </p>
+                  {s.lastError && <p className="text-destructive" role="alert">{s.lastError}</p>}
                   <p className="text-muted-foreground">
                     Kỳ chạy tiếp theo: {new Date(s.nextRunAt).toLocaleString("vi-VN")}
                     {s.recipients.length > 0 ? ` · ${s.recipients.join(", ")}` : ""}

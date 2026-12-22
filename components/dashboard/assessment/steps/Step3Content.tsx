@@ -151,7 +151,7 @@ const Step3ProductionEnergy: React.FC<Step3ProductionEnergyProps> = ({
     }
 
     const newSource: EnergySourceInput = {
-      id: `energy-${Date.now()}`,
+      id: `energy-${sourceValue}`,
       source: sourceValue,
       percentage: 0
     };

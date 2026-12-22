@@ -403,8 +403,8 @@ refresh_ghcr_login
 compose config >/dev/null
 if [[ "${DEPLOY_MODE}" == "full" ]]; then
   cleanup_legacy_containers
+  cleanup_docker_disk
 fi
-cleanup_docker_disk
 ensure_proxy_ports_available
 
 if [[ "${DEPLOY_MODE}" == "frontend-only" ]]; then
@@ -415,16 +415,16 @@ if [[ "${DEPLOY_MODE}" == "frontend-only" ]]; then
 elif [[ "${DEPLOY_MODE}" == "backend-only" ]]; then
   echo "Deploy mode: backend-only"
   pull_images be
-  pull_images db
-  retry_command 3 20 compose up -d --no-deps db
+  # Keep the existing PostgreSQL instance during a service-only deployment.
+  retry_command 3 20 compose up -d --no-deps --no-recreate db
   wait_for_service_health db 180
   prepare_backend_runtime_volume
   retry_command 3 20 compose up -d --no-deps be
   wait_for_service_health be 180
 elif [[ "${DEPLOY_MODE}" == "rag-only" ]]; then
   echo "Deploy mode: rag-only"
-  pull_images db
-  retry_command 3 20 compose up -d --no-deps db
+  # Keep the existing PostgreSQL instance during a service-only deployment.
+  retry_command 3 20 compose up -d --no-deps --no-recreate db
   wait_for_service_health db 180
   prepare_rag_runtime_volumes
   retry_command 3 20 compose up -d --no-build --no-deps rag
@@ -448,5 +448,7 @@ echo "Refreshing reverse proxy upstreams..."
 retry_command 3 20 compose up -d --no-deps --force-recreate proxy
 wait_for_service_health proxy 60
 
-cleanup_docker_disk
+if [[ "${DEPLOY_MODE}" == "full" ]]; then
+  cleanup_docker_disk
+fi
 compose ps

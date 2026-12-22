@@ -83,6 +83,9 @@ interface FuelInvoice {
   billing_period: string;
   fuel_type: string;
   quantity_liters: number;
+  source_quantity?: number | null;
+  source_unit?: string | null;
+  source_factor?: number | null;
   emission_factor_kg_per_liter: number | null;
   scope1_co2e_kg: number | null;
   status: string;
@@ -690,8 +693,8 @@ function CbamReportSectionContent() {
                   <TableRow>
                     <TableHead>Kỳ</TableHead>
                     <TableHead>Loại NL</TableHead>
-                    <TableHead>Lượng (L)</TableHead>
-                    <TableHead>EF (kg/L)</TableHead>
+                    <TableHead>Lượng</TableHead>
+                    <TableHead>EF (kg/đơn vị)</TableHead>
                     <TableHead>CO₂e (kg)</TableHead>
                     <TableHead>Chứng từ</TableHead>
                     <TableHead className="w-20"></TableHead>
@@ -709,8 +712,8 @@ function CbamReportSectionContent() {
                     <TableRow key={f.id}>
                       <TableCell className="text-xs font-medium">{f.billing_period ?? '—'}</TableCell>
                       <TableCell className="text-xs">{f.fuel_type ?? '—'}</TableCell>
-                      <TableCell className="font-mono text-xs">{Number(f.quantity_liters).toLocaleString()} L</TableCell>
-                      <TableCell className="font-mono text-xs">{f.emission_factor_kg_per_liter ?? '—'}</TableCell>
+                      <TableCell className="font-mono text-xs">{Number(f.source_quantity ?? f.quantity_liters).toLocaleString()} {f.source_unit || "L"}</TableCell>
+                      <TableCell className="font-mono text-xs">{f.source_factor ?? f.emission_factor_kg_per_liter ?? '—'}</TableCell>
                       <TableCell className="font-mono text-xs font-semibold">{(Number(f.scope1_co2e_kg) || 0).toFixed(2)}</TableCell>
                       <TableCell>
                         {f.evidence_document_id ? (
@@ -723,7 +726,7 @@ function CbamReportSectionContent() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1">
-                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditFuel(f)}>
+                          <Button variant="ghost" size="icon" className="h-7 w-7" disabled={Boolean(f.source_unit)} title={f.source_unit ? "Chỉ sửa trực tiếp hóa đơn theo lít" : undefined} onClick={() => openEditFuel(f)}>
                             <Pencil className="w-3 h-3" />
                           </Button>
                           <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500 hover:text-red-600 hover:bg-red-50" onClick={() => handleDeleteFuel(f.id)}>

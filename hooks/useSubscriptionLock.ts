@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 import {
   readSubscriptionLockState,
   isSubscriptionLocked,
@@ -32,63 +32,34 @@ const readSnapshot = (): SubscriptionLockSnapshot => {
   };
 };
 
+const getSnapshot = () => JSON.stringify(readSnapshot());
+const serverSnapshot = () => "";
+const subscribe = (refresh: () => void) => {
+  const storage = (event: StorageEvent) => {
+    if (event.key === null || event.key === SUBSCRIPTION_LOCK_STATE_KEY) refresh();
+  };
+  const visibility = () => {
+    if (document.visibilityState === "visible") refresh();
+  };
+  window.addEventListener("storage", storage);
+  window.addEventListener("focus", refresh);
+  window.addEventListener(SUBSCRIPTION_LOCK_STATE_CHANGED_EVENT, refresh);
+  document.addEventListener("visibilitychange", visibility);
+  return () => {
+    window.removeEventListener("storage", storage);
+    window.removeEventListener("focus", refresh);
+    window.removeEventListener(SUBSCRIPTION_LOCK_STATE_CHANGED_EVENT, refresh);
+    document.removeEventListener("visibilitychange", visibility);
+  };
+};
+
 export const useSubscriptionLock = () => {
-  const [snapshot, setSnapshot] = useState<SubscriptionLockSnapshot>(
-    EMPTY_SNAPSHOT
-  );
-  const [hasHydrated, setHasHydrated] = useState(false);
-
+  const serialized = useSyncExternalStore(subscribe, getSnapshot, serverSnapshot);
   const refresh = useCallback(() => {
-    setSnapshot(readSnapshot());
+    window.dispatchEvent(new Event(SUBSCRIPTION_LOCK_STATE_CHANGED_EVENT));
   }, []);
-
-  useEffect(() => {
-    refresh();
-    setHasHydrated(true);
-
-    if (typeof window === "undefined") return;
-
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key === null || event.key === SUBSCRIPTION_LOCK_STATE_KEY) {
-        refresh();
-      }
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        refresh();
-      }
-    };
-
-    const handleCustomEvent = () => {
-      refresh();
-    };
-
-    window.addEventListener("storage", handleStorage);
-    window.addEventListener("focus", refresh);
-    window.addEventListener(
-      SUBSCRIPTION_LOCK_STATE_CHANGED_EVENT,
-      handleCustomEvent
-    );
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    return () => {
-      window.removeEventListener("storage", handleStorage);
-      window.removeEventListener("focus", refresh);
-      window.removeEventListener(
-        SUBSCRIPTION_LOCK_STATE_CHANGED_EVENT,
-        handleCustomEvent
-      );
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, [refresh]);
-
-  return useMemo(
-    () => ({
-      ...snapshot,
-      hasHydrated,
-      refresh
-    }),
-    [hasHydrated, refresh, snapshot]
-  );
+  return useMemo(() => {
+    const snapshot: SubscriptionLockSnapshot = serialized ? JSON.parse(serialized) : EMPTY_SNAPSHOT;
+    return { ...snapshot, hasHydrated: Boolean(serialized), refresh };
+  }, [refresh, serialized]);
 };

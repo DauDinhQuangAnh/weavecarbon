@@ -11,16 +11,18 @@ export default function ProactiveAlertsPanel() {
   const [items, setItems] = useState<ProactiveAlert[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [scanning, setScanning] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const data = await proactiveAlertsApi.list(false);
+      setError(null);
       setItems(data.items);
       setUnreadCount(data.unreadCount);
     } catch {
-      setItems([]);
+      setError("Không tải được cảnh báo. Hãy thử lại.");
     } finally {
       setLoading(false);
     }
@@ -35,6 +37,8 @@ export default function ProactiveAlertsPanel() {
     try {
       await proactiveAlertsApi.scan();
       await load();
+    } catch {
+      setError("Quét cảnh báo thất bại. Hãy thử lại hoặc kiểm tra quyền quản trị.");
     } finally {
       setScanning(false);
     }
@@ -68,7 +72,7 @@ export default function ProactiveAlertsPanel() {
         </div>
       }
     >
-      {loading ? (
+      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : loading ? (
         <p className="text-xs text-muted-foreground">Đang tải cảnh báo…</p>
       ) : items.length === 0 ? (
         <div className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/20 p-4 text-xs text-muted-foreground">

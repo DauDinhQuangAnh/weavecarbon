@@ -201,6 +201,13 @@ const TransportMap: React.FC<TransportMapProps> = ({
     [legs, resolvedRoadMetricsById]
   );
 
+  const [previousLegs, setPreviousLegs] = useState(displayLegs);
+  if (previousLegs !== displayLegs) {
+    setPreviousLegs(displayLegs);
+    setSelectedLeg(null);
+    setIsAnimating(false);
+  }
+
   const getModeIcon = (mode: string) => {
     switch (mode) {
       case "ship":
@@ -558,9 +565,6 @@ const TransportMap: React.FC<TransportMapProps> = ({
       animationMarkerRef.current.remove();
       animationMarkerRef.current = null;
     }
-
-    setSelectedLeg(null);
-    setIsAnimating(false);
   }, [displayLegs]);
 
   useEffect(() => {

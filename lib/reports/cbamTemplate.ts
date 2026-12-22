@@ -33,6 +33,9 @@ export interface CbamFuelRow {
   billing_period: string;
   fuel_type: string;
   quantity_liters: number;
+  source_quantity?: number | null;
+  source_unit?: string | null;
+  source_factor?: number | null;
   emission_factor_kg_per_liter: number | null;
   scope1_co2e_kg: number | null;
   status: string;
@@ -172,11 +175,14 @@ export async function buildCbamWorkbook(data: CbamReportData): Promise<Workbook>
   {
     const s = addWorksheet(wb, "C. Nhiên liệu (Scope 1)");
     const r = addTitleBlock(s, "C. Hóa đơn nhiên liệu — Scope 1", "Hệ số DEFRA 2024 / IPCC 2006", 6);
+    const mixedUnits = data.fuels.some((f) => f.source_unit);
     const cols: TemplateColumn<CbamFuelRow>[] = [
       { header: "Kỳ", width: 12, value: (f) => f.billing_period },
       { header: "Loại nhiên liệu", width: 18, value: (f) => f.fuel_type },
-      { header: "Lượng (L)", width: 14, align: "right", numFmt: "#,##0.0", total: true, value: (f) => Number(f.quantity_liters) || 0 },
-      { header: "EF (kg/L)", width: 12, align: "right", numFmt: NUM4, value: (f) => (f.emission_factor_kg_per_liter == null ? null : Number(f.emission_factor_kg_per_liter)) },
+      { header: mixedUnits ? "Lượng" : "Lượng (L)", width: 16, align: "right", numFmt: "#,##0.0", total: !mixedUnits,
+        value: (f) => mixedUnits ? String(f.source_quantity ?? f.quantity_liters) + " " + (f.source_unit || "L") : Number(f.quantity_liters) || 0 },
+      { header: mixedUnits ? "EF (kg/đơn vị)" : "EF (kg/L)", width: 16, align: "right", numFmt: NUM4,
+        value: (f) => f.source_factor != null ? Number(f.source_factor) : (f.emission_factor_kg_per_liter == null ? null : Number(f.emission_factor_kg_per_liter)) },
       { header: "CO₂e (kg)", width: 14, align: "right", numFmt: NUM2, total: true, value: (f) => Number(f.scope1_co2e_kg) || 0 },
       { header: "Trạng thái", width: 14, value: (f) => f.status },
     ];

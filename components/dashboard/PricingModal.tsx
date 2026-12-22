@@ -139,12 +139,14 @@ const PricingModal: React.FC<PricingModalProps> = ({
   const normalizedCurrentPlan = normalizeSubscriptionPlan(currentPlan, "free");
   const currentPlanFamily = getSubscriptionPlanFamily(normalizedCurrentPlan);
 
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) {
       setSelectionStep("plans");
       setEnterpriseContactOpen(false);
     }
-  }, [open]);
+  }
 
   useEffect(() => {
     if (typeof window === "undefined") return;

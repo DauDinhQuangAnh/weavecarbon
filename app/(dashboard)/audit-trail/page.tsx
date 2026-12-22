@@ -111,7 +111,8 @@ export default function AuditTrailPage() {
   const { user } = useAuth();
   const companyId = user?.company_id ?? null;
   const [rows, setRows] = useState<TrailEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadedCompany, setLoadedCompany] = useState<string | null>(null);
+  const loading = !companyId || companyId !== loadedCompany;
   const [search, setSearch] = useState('');
   const [actionFilter, setActionFilter] = useState<string>('all');
 
@@ -121,7 +122,7 @@ export default function AuditTrailPage() {
   // Load audit trail + member names in parallel
   useEffect(() => {
     if (!companyId) return;
-    setLoading(true);
+    let active = true;
 
     const trailPromise = apiRequest<TrailEntry[] | AuditTrailResponse>(
       `/audit-trail?companyId=${companyId}&limit=500`
@@ -132,13 +133,14 @@ export default function AuditTrailPage() {
       members.forEach((m) => {
         if (m.userId && m.fullName) map.set(m.userId, m.fullName);
       });
-      setNameMap(map);
+      if (active) setNameMap(map);
     }).catch(() => {
-      // Fail silently — name resolution is non-critical
+      if (active) setNameMap(new Map());
     });
 
     Promise.all([trailPromise, membersPromise])
       .then(([data]) => {
+        if (!active) return;
         if (Array.isArray(data)) {
           setRows(data);
           return;
@@ -146,10 +148,13 @@ export default function AuditTrailPage() {
 
         setRows(Array.isArray(data?.data) ? data.data : []);
       })
-      .catch((e: Error) =>
-        toast.error(e.message || 'Không tải được dữ liệu audit.')
-      )
-      .finally(() => setLoading(false));
+      .catch((e: Error) => {
+        if (!active) return;
+        setRows([]);
+        toast.error(e.message || 'Không tải được dữ liệu audit.');
+      })
+      .finally(() => { if (active) setLoadedCompany(companyId); });
+    return () => { active = false; };
   }, [companyId]);
 
   // Resolve actor: full_name > uid prefix > 'System'

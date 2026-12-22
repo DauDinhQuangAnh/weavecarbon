@@ -1,11 +1,14 @@
 "use client";
 
+import { usePermissions } from "@/hooks/usePermissions";
+import { useAuth } from "@/contexts/AuthContext";
 import React, { useCallback, useEffect, useState } from "react";
 import { BookmarkPlus, Info, Loader2, RotateCcw, Sliders } from "lucide-react";
 import SectionCard from "@/components/app/SectionCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { isApiError } from "@/lib/apiClient";
+import { mitigationOperationsApi, type MitigationInitiative } from "@/lib/mitigationOperationsApi";
 import { simulationsApi, type WhatIfLevers, type WhatIfSimulationResult } from "@/lib/waveCApi";
 
 const INITIAL_LEVERS: WhatIfLevers = {
@@ -23,6 +26,23 @@ const SLIDERS: Array<{ key: keyof WhatIfLevers; label: string; help: string }> =
 ];
 
 export default function WhatIfSimulatorPanel() {
+  const { isRoot, canMutate } = usePermissions();
+  const { isDemoSession } = useAuth();
+  const writable = isRoot && canMutate && !isDemoSession;
+  const [initiatives, setInitiatives] = useState<MitigationInitiative[]>([]);
+  const [initiativeId, setInitiativeId] = useState("");
+  const loadInitiatives = useCallback(async () => {
+    if (!writable) return;
+    try {
+      const rows = await mitigationOperationsApi.initiatives();
+      const latest = new Map<string, MitigationInitiative>();
+      for (const row of rows) {
+        if ((latest.get(row.initiativeReference)?.revision ?? 0) < row.revision) latest.set(row.initiativeReference, row);
+      }
+      setInitiatives([...latest.values()].filter(i => !["completed", "cancelled"].includes(i.lifecycleStatus)));
+    } catch { setError("Không tải được sáng kiến giảm phát thải."); }
+  }, [writable]);
+  useEffect(() => { void loadInitiatives(); }, [loadInitiatives]);
   const [levers, setLevers] = useState<WhatIfLevers>(INITIAL_LEVERS);
   const [name, setName] = useState("Kịch bản giảm phát thải 2027");
   const [result, setResult] = useState<WhatIfSimulationResult | null>(null);
@@ -52,13 +72,15 @@ export default function WhatIfSimulatorPanel() {
   }, [levers, run]);
 
   const saveScenario = async () => {
+    if (!writable || !initiativeId) return;
     setSaving(true);
     setError(null);
     try {
       const saved = await simulationsApi.runWhatIf({ name: name.trim() || "Kịch bản What-If", save: true, levers });
       setResult(saved);
       if (saved.saved?.id) {
-        const promoted = await simulationsApi.saveAsScenario(saved.saved.id);
+        const promoted = await simulationsApi.saveAsScenario(saved.saved.id, initiativeId);
+        window.dispatchEvent(new Event("mitigation:scenario-saved"));
         setScenarioRef(promoted.scenarioReference);
       }
     } catch (e) {
@@ -107,7 +129,11 @@ export default function WhatIfSimulatorPanel() {
                 max={100}
                 step={5}
                 value={levers[s.key]}
-                onChange={(e) => setLevers((prev) => ({ ...prev, [s.key]: Number(e.target.value) }))}
+                onChange={(e) => {
+                  const value = Number(e.target.value);
+                  setScenarioRef(null);
+                  setLevers((prev) => ({ ...prev, [s.key]: value }));
+                }}
                 className="w-full accent-[var(--primary)]"
               />
               <p className="text-[11px] text-muted-foreground">{s.help}</p>
@@ -166,13 +192,21 @@ export default function WhatIfSimulatorPanel() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3">
+                <p className="w-full text-xs">Mô phỏng dùng số liệu cơ sở mẫu. Kịch bản kế thừa kỳ kế hoạch và chứng từ đã khóa của sáng kiến.</p>
+                <select aria-label="Sáng kiến giảm phát thải" className="w-full rounded border bg-background p-2 text-xs"
+                  value={initiativeId} disabled={!writable || saving}
+                  onChange={(e) => { setInitiativeId(e.target.value); setScenarioRef(null); }}>
+                  <option value="">Chọn sáng kiến giảm phát thải</option>
+                  {initiatives.map(i => <option key={i.id} value={i.id}>{i.initiativeReference} · {i.title}</option>)}
+                </select>
+                <Button size="sm" variant="outline" disabled={!writable || saving} onClick={() => void loadInitiatives()}>Tải lại sáng kiến</Button>
                 <Input
                   aria-label="Tên kịch bản giả định"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => { setName(e.target.value); setScenarioRef(null); }}
                   className="h-8 flex-1 text-xs"
                 />
-                <Button size="sm" disabled={saving} onClick={() => void saveScenario()}>
+                <Button size="sm" disabled={!writable || !initiativeId || saving || loading || !!scenarioRef} onClick={() => void saveScenario()}>
                   {saving ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <BookmarkPlus className="mr-1.5 h-3.5 w-3.5" />}
                   Lưu kịch bản (KB)
                 </Button>

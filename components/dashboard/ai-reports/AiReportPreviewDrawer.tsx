@@ -29,23 +29,24 @@ interface AiReportPreviewDrawerProps {
   onDownload: (report: AiReport, kind: AiReportFileKind) => void;
 }
 
-export default function AiReportPreviewDrawer({ report, onClose, onDownload }: AiReportPreviewDrawerProps) {
+export default function AiReportPreviewDrawer(props: AiReportPreviewDrawerProps) {
+  return props.report ? <PreviewContent key={props.report.id} {...props} /> : null;
+}
+
+function PreviewContent({ report, onClose, onDownload }: AiReportPreviewDrawerProps) {
   const [tab, setTab] = useState<TabKey>("overview");
   const [preview, setPreview] = useState<AiReportPreview | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [pdfLoading, setPdfLoading] = useState(false);
 
+  const reportId = report?.id;
   useEffect(() => {
-    if (!report) return;
+    if (!reportId) return;
     let alive = true;
-    setTab("overview");
-    setPreview(null);
-    setError(null);
-    setLoading(true);
     aiReportsApi
-      .preview(report.id)
+      .preview(reportId)
       .then((data) => {
         if (alive) setPreview(data);
       })
@@ -58,13 +59,12 @@ export default function AiReportPreviewDrawer({ report, onClose, onDownload }: A
     return () => {
       alive = false;
     };
-  }, [report]);
+  }, [reportId]);
 
   useEffect(() => {
     if (!report || tab !== "pdf" || !report.hasPdf) return;
     let alive = true;
     let createdUrl: string | null = null;
-    setPdfLoading(true);
     aiReportsApi
       .download(report.id, "pdf")
       .then((blob) => {
@@ -142,7 +142,7 @@ export default function AiReportPreviewDrawer({ report, onClose, onDownload }: A
             <button
               key={key}
               type="button"
-              onClick={() => setTab(key)}
+              onClick={() => { if (key !== tab) { setPdfLoading(key === "pdf"); setTab(key); } }}
               className={`border-b-2 px-3 py-2 text-xs font-medium transition-colors ${
                 tab === key
                   ? "border-primary text-primary"

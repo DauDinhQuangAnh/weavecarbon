@@ -77,7 +77,7 @@ export const useCalculationHistory = () => {
     } finally {
       setIsLoaded(true);
     }
-  }, []);
+  }, [fallbackUser]);
 
   useEffect(() => {
     fetchBackendCalculations();

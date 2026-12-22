@@ -140,7 +140,9 @@ const EvidenceUploader: React.FC<Props> = ({
   const [dragOver, setDragOver] = useState(false);
 
   // Sync if initialDocument updates from outside (e.g. step navigation or draft restored)
-  useEffect(() => {
+  const [previousDocument, setPreviousDocument] = useState(initialDocument);
+  if (initialDocument !== previousDocument) {
+    setPreviousDocument(initialDocument);
     if (initialDocument) {
       setLatest(initialDocument);
       setApplied(true);
@@ -148,7 +150,7 @@ const EvidenceUploader: React.FC<Props> = ({
         setKind(initialDocument.kind as EvidenceKind);
       }
     }
-  }, [initialDocument]);
+  }
 
   // If initialDocument was not cached in memory, but lookupCode exists, load it from backend
   useEffect(() => {
