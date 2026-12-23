@@ -72,8 +72,8 @@ export const PRICING_PLANS: Record<PricingPlanKey, PricingPlan> = {
     audience: { vi: "Doanh nghiệp đang mở rộng", en: "Growing businesses" },
     priceLabel: { vi: formatVnd(8_000_000, "vi"), en: formatVnd(8_000_000, "en") },
     features: {
-      vi: ["Đa quy trình / đa SKU", "Quy trình carbon sản phẩm", "Liên kết nhà cung ứng (supplier mapping)", "Báo cáo xuất khẩu / buyer", "Lớp rủi ro khí hậu cơ bản"],
-      en: ["Multi-process / multi-SKU", "Product carbon workflow", "Supplier mapping", "Export / buyer reporting", "Basic climate risk layer"]
+      vi: ["Đa quy trình / đa SKU", "Quy trình carbon sản phẩm (PCF)", "Cổng Magic-Link nhà cung ứng Scope 3", "Báo cáo AI song ngữ VI/EN & hồ sơ xuất khẩu", "Mô phỏng giảm phát thải What-If"],
+      en: ["Multi-process / multi-SKU", "Product carbon workflow (PCF)", "Supplier Magic-Link portal (Scope 3)", "Bilingual VI/EN AI reports & export dossier", "What-If decarbonization simulator"]
     }
   },
   enterprise: {
@@ -85,8 +85,8 @@ export const PRICING_PLANS: Record<PricingPlanKey, PricingPlan> = {
     audience: { vi: "Đa cơ sở / triển khai sâu", en: "Multi-facility / deep deployment" },
     priceLabel: { vi: "Liên hệ", en: "Contact us" },
     features: {
-      vi: ["Quản lý đa cơ sở", "Tích hợp API", "Industry Pack", "Audit trail & phân bổ", "Sẵn sàng kết nối WeaveNode", "Hỗ trợ chuyên trách"],
-      en: ["Multi-facility management", "API integration", "Industry pack", "Audit trail & allocation", "WeaveNode-ready", "Dedicated support"]
+      vi: ["Quản lý đa cơ sở & phân bổ đa cấp", "Audit Pack ZIP & bảo mật MFA/SSO nâng cao", "Mở khóa thí điểm Industry Pack & Hạn ngạch", "Chương trình thí điểm WeaveNode IoT & Rủi ro khí hậu", "Hỗ trợ triển khai chuyên trách"],
+      en: ["Multi-facility management & dynamic allocation", "Audit Pack ZIP & advanced MFA/SSO security", "Pilot access: Industry Packs & Quota operations", "Pilot program: WeaveNode IoT & Climate Risk", "Dedicated onboarding support"]
     }
   }
 };

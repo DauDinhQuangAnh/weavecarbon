@@ -22,7 +22,7 @@
     {
       "repo": "FE",
       "path": "app/(dashboard)/audit-trail/page.tsx",
-      "sha256": "ee0d95f2a8fdef148deae770f8b32d4cd5bdbe4096f0c57beea370ce000bdcbe"
+      "sha256": "0c16281e015b7060e8f09c615fca1f5d3d10d6f28f6c72cf38d159a9393826ea"
     },
     {
       "repo": "FE",
@@ -197,7 +197,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/DashboardLayoutContent.tsx",
-      "sha256": "4e66c4e7e2a08181321aa1c5f857d8d5f2036d40c55a6c5af57832d2aab61b02"
+      "sha256": "b340a71c33577751ce9664ded2b90e0b9368c1b0000e443699a9c4a422af7844"
     },
     {
       "repo": "FE",
@@ -452,7 +452,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/export/ShipmentExportPortal.tsx",
-      "sha256": "5c16e448fb474a23f791d332bcceea5faedd1220ec3518d33b5c686716d16d17"
+      "sha256": "33a9eb6453c492331300a43801d92ec9e2a22bd1a3f8e04dca69b0bdd53d1e0c"
     },
     {
       "repo": "FE",
@@ -507,7 +507,7 @@
     {
       "repo": "FE",
       "path": "components/dashboard/overview/OverviewPageClient.tsx",
-      "sha256": "14f8fda6d36373cb11092f71f4fd2d76bfb3f490622c3a5515cd29efc20dce46"
+      "sha256": "20f16b593548d11ac1bfea5160d3afb72268241d97d055c9454b7a97da454297"
     },
     {
       "repo": "FE",
@@ -862,7 +862,7 @@
     {
       "repo": "FE",
       "path": "contexts/AuthContext.tsx",
-      "sha256": "58aef0c4bf86399003ebe59e2e67333c061c30ac90e3e8061f409a7be34c5ee7"
+      "sha256": "0f02b57165efe42f1df5bb68400f7d1839ab650f9c872455960caf7711559839"
     },
     {
       "repo": "FE",
@@ -3752,5 +3752,7 @@
       "filesUpdated": 4,
       "filesRemoved": []
     }
-  ]
+  ],
+  "updatedAt": "2026-12-22",
+  "lastApprovedUnlock": "docs/operations/UX_CONSOLIDATION_2026-12-22.md"
 }

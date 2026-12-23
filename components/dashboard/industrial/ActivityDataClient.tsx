@@ -419,9 +419,9 @@ export default function ActivityDataClient({ demo = false }: { demo?: boolean })
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-foreground">Trợ lý AI Quản trị Dữ liệu Hoạt động</h2>
+            <h2 className="text-sm font-semibold text-foreground">Kiểm tra & Nhập liệu Hoạt động</h2>
             <p className="text-xs text-muted-foreground">
-              Tự động trích xuất hóa đơn EVN / biên bản giao nhận và phát hiện đột biến tiêu thụ bất thường.
+              Quét OCR hóa đơn EVN / biên bản giao nhận và rà soát đột biến tiêu thụ bằng kiểm tra thống kê.
             </p>
           </div>
         </div>
@@ -473,7 +473,7 @@ export default function ActivityDataClient({ demo = false }: { demo?: boolean })
                   <CheckCircle2 className="h-5 w-5 text-emerald-600" />
                 )}
                 <CardTitle className="text-sm font-bold text-foreground">
-                  Kết quả phân tích dị thường AI ({anomalyResult.outliers.length} cảnh báo)
+                  Kết quả kiểm tra dị thường thống kê ({anomalyResult.outliers.length} cảnh báo)
                 </CardTitle>
                 <Badge variant="outline" className="text-xs font-mono">
                   Độ sẵn sàng: {anomalyResult.auditReadinessTier}

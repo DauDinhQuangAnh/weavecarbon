@@ -1,34 +1,52 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useAppRoutes } from "@/lib/demo/routes";
 import { workspaceApi, type GlobalSearchItem } from "@/lib/aiReportsApi";
+import {
+  isMenuPathVisibleForProfile,
+  type WorkspaceProfile,
+} from "@/lib/workspace/workspaceProfile";
 
 const FALLBACK_ITEMS: GlobalSearchItem[] = [
   { id: "p:/overview", type: "page", title: "Tổng quan (Overview)", subtitle: "/overview", href: "/overview" },
   { id: "p:/report-builder", type: "page", title: "Báo cáo AI (BC-01..BC-15)", subtitle: "/report-builder", href: "/report-builder" },
-  { id: "p:/activity-data", type: "page", title: "Dữ liệu hoạt động, OCR & Nhập Excel", subtitle: "/activity-data", href: "/activity-data" },
-  { id: "p:/emissions", type: "page", title: "Kiểm kê KNK (Scope 1, 2, 3)", subtitle: "/emissions", href: "/emissions" },
+  { id: "p:/facilities", type: "page", title: "Cơ sở & Quy trình sản xuất", subtitle: "/facilities", href: "/facilities" },
   { id: "p:/products", type: "page", title: "Sản phẩm & PCF", subtitle: "/products", href: "/products" },
+  { id: "p:/activity-data", type: "page", title: "Dữ liệu hoạt động, OCR & Nhập Excel", subtitle: "/activity-data", href: "/activity-data" },
+  { id: "p:/evidence", type: "page", title: "Kho chứng từ (Evidence)", subtitle: "/evidence", href: "/evidence" },
   { id: "p:/suppliers", type: "page", title: "Nhà cung cấp & Magic-Link", subtitle: "/suppliers", href: "/suppliers" },
-  { id: "p:/mitigation-operations", type: "page", title: "Lộ trình giảm phát thải & What-If", subtitle: "/mitigation-operations", href: "/mitigation-operations" },
-  { id: "p:/vn-mrv", type: "page", title: "Kiểm kê Việt Nam & Mẫu 06", subtitle: "/vn-mrv", href: "/vn-mrv" },
-  { id: "p:/inbox", type: "page", title: "Hộp thư cảnh báo (Inbox)", subtitle: "/inbox", href: "/inbox" },
+  { id: "p:/logistics", type: "page", title: "Logistics & Vận chuyển", subtitle: "/logistics", href: "/logistics" },
+  { id: "p:/emissions", type: "page", title: "Phát thải & Điểm nóng (Scope 1–2–3)", subtitle: "/emissions", href: "/emissions" },
+  { id: "p:/mitigation-operations", type: "page", title: "Giảm phát thải & What-If", subtitle: "/mitigation-operations", href: "/mitigation-operations" },
+  { id: "p:/vietnam-carbon", type: "page", title: "Carbon Việt Nam & Mẫu 06 (VN MRV)", subtitle: "/vietnam-carbon", href: "/vietnam-carbon" },
+  { id: "p:/export", type: "page", title: "Xuất khẩu & Tuân thủ thị trường", subtitle: "/export", href: "/export" },
+  { id: "p:/verification", type: "page", title: "Kiểm toán, Xác minh & Nhật ký", subtitle: "/verification", href: "/verification" },
+  { id: "p:/inbox", type: "page", title: "Cảnh báo tuân thủ (Inbox)", subtitle: "/inbox", href: "/inbox" },
+  { id: "p:/settings", type: "page", title: "Cài đặt, Chế độ vận hành & Pilot", subtitle: "/settings", href: "/settings" },
 ];
 
 interface CommandPaletteProps {
   open: boolean;
   onClose: () => void;
+  workspaceProfile?: WorkspaceProfile;
 }
 
-export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
+export default function CommandPalette({ open, onClose, workspaceProfile }: CommandPaletteProps) {
   const router = useRouter();
   const appRoutes = useAppRoutes();
   const [query, setQuery] = useState("");
-  const [items, setItems] = useState<GlobalSearchItem[]>(FALLBACK_ITEMS);
+  const visibleFallback = useMemo(
+    () =>
+      workspaceProfile
+        ? FALLBACK_ITEMS.filter((item) => isMenuPathVisibleForProfile(item.href, workspaceProfile))
+        : FALLBACK_ITEMS,
+    [workspaceProfile]
+  );
+  const [items, setItems] = useState<GlobalSearchItem[]>(visibleFallback);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -39,15 +57,20 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
       workspaceApi
         .search(query)
         .then((res) => {
-          if (alive) setItems(res.items.length ? res.items : FALLBACK_ITEMS);
+          if (!alive) return;
+          const filtered = (res.items || []).filter((item) => {
+            if (!workspaceProfile || item.type !== "page") return true;
+            return isMenuPathVisibleForProfile(item.href, workspaceProfile);
+          });
+          setItems(filtered.length ? filtered : visibleFallback);
         })
         .catch(() => {
           if (!alive) return;
           const q = query.trim().toLowerCase();
           setItems(
             q
-              ? FALLBACK_ITEMS.filter((i) => i.title.toLowerCase().includes(q) || i.href.includes(q))
-              : FALLBACK_ITEMS
+              ? visibleFallback.filter((i) => i.title.toLowerCase().includes(q) || i.href.includes(q))
+              : visibleFallback
           );
         })
         .finally(() => {
@@ -58,7 +81,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
       alive = false;
       window.clearTimeout(timer);
     };
-  }, [open, query]);
+  }, [open, query, visibleFallback, workspaceProfile]);
 
   if (!open) return null;
 

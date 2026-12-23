@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useOptionalAuth } from '@/contexts/AuthContext';
+import { useWorkspaceProfile } from '@/hooks/useWorkspaceProfile';
+import { useAppRoutes } from '@/lib/demo/routes';
 import {
   ExternalLink,
   FileCheck2,
@@ -83,6 +87,20 @@ export interface ShipmentExportPortalProps {
 }
 
 export default function ShipmentExportPortal({ documentManagerSlot }: ShipmentExportPortalProps) {
+  const auth = useOptionalAuth();
+  const user = auth?.user ?? null;
+  const isDemoSession = auth?.isDemoSession ?? false;
+  const routes = useAppRoutes();
+  const { profile: workspaceProfile } = useWorkspaceProfile(
+    user?.company_id ? { id: user.company_id } : null,
+    isDemoSession
+  );
+  const [showExtendedPilot, setShowExtendedPilot] = useState(false);
+  const extendedEnabled = workspaceProfile.pilots.extendedExportDocs || showExtendedPilot;
+  const visibleRItems = useMemo(
+    () => (extendedEnabled ? R_ITEMS : R_ITEMS.filter((item) => item.code === 'R12' || item.code === 'R13')),
+    [extendedEnabled]
+  );
   const [shipments, setShipments] = useState<LogisticsShipmentSummary[]>([]);
   const [shipmentId, setShipmentId] = useState('');
   const [bundle, setBundle] = useState<ShipmentExportBundle | null>(null);
@@ -404,20 +422,48 @@ export default function ShipmentExportPortal({ documentManagerSlot }: ShipmentEx
         </CardContent>
       </Card>
 
-      {/* DANH SÁCH CÁC R THU GỌN — CHỈ HIỂN THỊ TIÊU ĐỀ (TITLE ONLY) */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between px-1">
+      {/* DANH SÁCH HỒ SƠ XUẤT KHẨU (MẶC ĐỊNH TẬP TRUNG CARBON & SÀNG LỌC; R01–R11 NẰM SAU CỜ THÍ ĐIỂM) */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
             <Layers className="h-4 w-4 text-emerald-800" />
-            Danh mục Hồ sơ Quy chuẩn Xuất khẩu (R01 — R13)
+            {extendedEnabled
+              ? 'Danh mục Hồ sơ Quy chuẩn Xuất khẩu (R01 — R13)'
+              : 'Hồ sơ Carbon Xuất khẩu & Sàng lọc Quy chuẩn (Cốt lõi)'}
           </h2>
-          <span className="text-xs text-slate-500">
-            Bấm vào từng mục R để mở Popup nhập tay hoặc Import file
-          </span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span>Bấm vào từng mục để mở Popup nhập tay hoặc Import file</span>
+            {!workspaceProfile.pilots.extendedExportDocs && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 text-xs"
+                onClick={() => setShowExtendedPilot((v) => !v)}
+              >
+                {showExtendedPilot ? 'Thu gọn bộ XNK thí điểm (R01–R11)' : 'Xem thêm bộ XNK thí điểm (R01–R11)'}
+              </Button>
+            )}
+          </div>
         </div>
 
+        {!extendedEnabled && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/80 bg-amber-50/60 px-4 py-2.5 text-xs text-amber-950">
+            <span>
+              <strong>Chế độ gọn đang bật:</strong> Các bộ chứng từ thương mại &amp; hải quan thí điểm (R01–R11: Invoice, Packing List, VNACCS, EUCDM, ICS2, EVFTA, GPSR, REACH…) được ẩn mặc định để tránh rối.
+            </span>
+            <Link
+              href={routes.toAppPath('/settings')}
+              prefetch={false}
+              className="font-semibold text-primary hover:underline shrink-0"
+            >
+              Bật cố định trong Cài đặt →
+            </Link>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {R_ITEMS.map((r) => {
+          {visibleRItems.map((r) => {
             const Icon = r.icon;
             return (
               <div

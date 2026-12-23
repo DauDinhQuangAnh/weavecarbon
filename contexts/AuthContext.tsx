@@ -809,6 +809,10 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({
 
 };
 
+export const useOptionalAuth = (): AuthContextType | undefined => {
+  return useContext(AuthContext);
+};
+
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (!context) {

@@ -79,7 +79,13 @@ const LIFECYCLE_NEXT: Record<string, Array<"approved_internal" | "in_progress" |
   cancelled: []
 };
 
-export default function MitigationOperationsClient({ demo = false }: { demo?: boolean }) {
+export default function MitigationOperationsClient({
+  demo = false,
+  showQuotaSections = true,
+}: {
+  demo?: boolean;
+  showQuotaSections?: boolean;
+}) {
   const t = useTranslations("mitigationOperations");
   const { user } = useAuth();
   const isCompanyAdmin = user?.company_role === "root" || user?.is_root === true;
@@ -752,7 +758,9 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
           </CardContent>
         </Card>
 
-        {/* Allocation Card */}
+        {/* Allocation Card & Position Card (gated when VN ETS Quota pilot is hidden) */}
+        {showQuotaSections && (
+          <>
         <Card className="border shadow-xs">
           <CardHeader className="border-b border-slate-100 pb-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -913,6 +921,8 @@ export default function MitigationOperationsClient({ demo = false }: { demo?: bo
             </div>
           </CardContent>
         </Card>
+          </>
+        )}
       </section>
 
       <Card className="border bg-slate-50/50">

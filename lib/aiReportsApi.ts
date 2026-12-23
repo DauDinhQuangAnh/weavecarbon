@@ -398,6 +398,19 @@ export const proactiveAlertsApi = {
 };
 
 // ── Wave B: Guided Goal Workflows & Global Search ───────────────────
+export interface GuidedWorkspaceProfilePayload {
+  mode?: "product_export" | "industrial_mrv" | "hybrid";
+  industry?: string;
+  pilots?: {
+    weavenode?: boolean;
+    climateRisk?: boolean;
+    industryPacks?: boolean;
+    extendedExportDocs?: boolean;
+    quotaAllowances?: boolean;
+  };
+  configured?: boolean;
+}
+
 export interface GuidedGoalState {
   activeGoal: "mau06" | "pcf_buyer" | "export_dossier" | "weavenode_mrv";
   focusedMode: boolean;
@@ -405,6 +418,7 @@ export interface GuidedGoalState {
   recommendedRoutes: string[];
   steps: Array<{ id: string; label: string; href: string; completed: boolean }>;
   availableGoals: Array<{ id: string; title: string; description: string; recommendedRoutes: string[] }>;
+  workspaceProfile?: GuidedWorkspaceProfilePayload | null;
 }
 
 export interface GlobalSearchItem {
@@ -417,8 +431,14 @@ export interface GlobalSearchItem {
 
 export const workspaceApi = {
   getGuided: () => api.get<GuidedGoalState>("/ai-reports/workspace/guided", fresh),
-  updateGuided: (patch: Partial<{ activeGoal: string; focusedMode: boolean; completedSteps: string[] }>) =>
-    api.put<GuidedGoalState>("/ai-reports/workspace/guided", patch),
+  updateGuided: (
+    patch: Partial<{
+      activeGoal: string;
+      focusedMode: boolean;
+      completedSteps: string[];
+      workspaceProfile: GuidedWorkspaceProfilePayload;
+    }>
+  ) => api.put<GuidedGoalState>("/ai-reports/workspace/guided", patch),
   search: (q: string) =>
     api.get<{ query: string; items: GlobalSearchItem[] }>(`/ai-reports/workspace/search?q=${encodeURIComponent(q)}`, fresh),
 };

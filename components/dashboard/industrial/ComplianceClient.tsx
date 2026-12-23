@@ -407,9 +407,9 @@ export default function ComplianceClient({ demo = false }: { demo?: boolean }) {
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-foreground">AI Compliance Auditor & Copilot</h3>
+            <h3 className="text-sm font-semibold text-foreground">Rà soát ma trận tuân thủ theo dữ liệu hiện có</h3>
             <p className="text-xs text-muted-foreground">
-              Tự động đối soát dữ liệu cơ sở, hoạt động phát thải và chứng từ với quy chuẩn {selectedDef.code}.
+              Đối soát dữ liệu cơ sở, hoạt động phát thải và chứng từ hiện có với quy chuẩn {selectedDef.code}.
             </p>
           </div>
         </div>
@@ -441,7 +441,7 @@ export default function ComplianceClient({ demo = false }: { demo?: boolean }) {
             className="text-xs font-medium gap-1.5 bg-primary text-primary-foreground shadow-xs hover:bg-primary/90"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isAnalyzing ? "animate-spin" : ""}`} />
-            {isAnalyzing ? "Đang quét..." : "Chạy AI Rà soát"}
+            {isAnalyzing ? "Đang đối soát..." : "Rà soát lại"}
           </Button>
         </div>
       </div>
@@ -557,7 +557,7 @@ export default function ComplianceClient({ demo = false }: { demo?: boolean }) {
             <CardHeader className="pb-3 border-b border-border/40">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <ClipboardCheck className="h-4 w-4 text-primary" />
-                Lộ trình Khắc phục Sai lệch (AI Roadmap)
+                Lộ trình khắc phục đề xuất
               </CardTitle>
               <CardDescription className="text-xs">
                 Các bước tối ưu hóa hồ sơ kiểm toán theo chuẩn {selectedDef.code}
@@ -608,21 +608,26 @@ export default function ComplianceClient({ demo = false }: { demo?: boolean }) {
         </div>
       </div>
 
-      {/* 5. Capability Data Model Registry */}
+      {/* 5. Capability Data Model Registry (collapsed by default for real accounts; expanded in demo) */}
       {query.data?.capabilities && (
-        <section className="rounded-xl border border-border/70 bg-card p-5 mb-4 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
+        <details
+          open={Boolean(demo)}
+          className="rounded-xl border border-border/70 bg-card p-5 mb-4 shadow-sm"
+        >
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
                 <Layers className="h-4 w-4 text-primary" />
-                Độ phủ Mô hình Dữ liệu & Lớp Hệ thống (Capability Registry)
+                Thông tin kỹ thuật hệ thống (Capability Registry · {query.data.capabilities.platformVersion})
               </h2>
               <p className="text-xs text-muted-foreground">
                 Phiên bản Registry: {query.data.capabilities.platformVersion} · Cập nhật: {query.data.capabilities.updatedOn}
               </p>
             </div>
-          </div>
+            <span className="text-xs font-medium text-primary">Mở rộng / Thu gọn</span>
+          </summary>
 
+          <div className="mt-4 space-y-4">
           <div>
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
               Các thực thể nghiệp vụ (Entities)
@@ -683,7 +688,8 @@ export default function ComplianceClient({ demo = false }: { demo?: boolean }) {
               ))}
             </div>
           </div>
-        </section>
+          </div>
+        </details>
       )}
 
       {/* AI Legal & Regulatory Document Ingestion Modal */}

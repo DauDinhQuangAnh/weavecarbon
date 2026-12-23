@@ -500,7 +500,7 @@ const AuthForm: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className={userType === "b2c" ? "grid gap-3 sm:grid-cols-2" : "grid gap-3"}>
               <Button
                 type="button"
                 variant="outline"
@@ -511,17 +511,19 @@ const AuthForm: React.FC = () => {
                 {demoLoading === "b2b" ? t("loading") : tUserType("demoB2B")}
                 {demoLoading !== "b2b" && <ArrowRight className="h-4 w-4" />}
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="h-11 w-full border-primary/20 bg-background/90 hover:bg-background"
-                disabled={isLoading}
-                onClick={handleB2CDemoLogin}
-              >
-                <User className="h-4 w-4" />
-                <span>{demoLoading === "b2c" ? t("loading") : openDemoB2CLabel}</span>
-                {demoLoading !== "b2c" && <ArrowRight className="h-4 w-4" />}
-              </Button>
+              {userType === "b2c" ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 w-full border-primary/20 bg-background/90 hover:bg-background"
+                  disabled={isLoading}
+                  onClick={handleB2CDemoLogin}
+                >
+                  <User className="h-4 w-4" />
+                  <span>{demoLoading === "b2c" ? t("loading") : openDemoB2CLabel}</span>
+                  {demoLoading !== "b2c" && <ArrowRight className="h-4 w-4" />}
+                </Button>
+              ) : null}
             </div>
           </div>
         </div>

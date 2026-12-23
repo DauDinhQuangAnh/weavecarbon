@@ -37,19 +37,28 @@ import {
   ShieldCheck,
   ChevronDown,
   Search,
+  SlidersHorizontal,
 } from "lucide-react";
 import CommandPalette from "@/components/dashboard/CommandPalette";
-import GuidedGoalWidget from "@/components/dashboard/GuidedGoalWidget";
-import { proactiveAlertsApi, workspaceApi, type GuidedGoalState } from "@/lib/aiReportsApi";
+import { proactiveAlertsApi } from "@/lib/aiReportsApi";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/contexts/AuthContext";
 import { authTokenStore } from "@/lib/apiClient";
 import { useAppRoutes } from "@/lib/demo/routes";
 import { usePermissions } from "@/hooks/usePermissions";
+import { useWorkspaceProfile } from "@/hooks/useWorkspaceProfile";
 import { Button } from "@/components/ui/button";
 import { getSubscriptionPlanFamily } from "@/lib/subscriptionPlans";
 import { Company, Profile } from "@/types/app.type";
-import { ROOT_MENU_ITEMS, SIDEBAR_GROUPS, TAIL_MENU_ITEMS, canShowNavigation } from "@/lib/dashboard/navigation";
+import {
+  ROOT_MENU_ITEMS,
+  SIDEBAR_GROUPS,
+  TAIL_MENU_ITEMS,
+  canShowNavigation,
+  isNavigationEntryActive,
+  type NavigationEntry,
+} from "@/lib/dashboard/navigation";
+import { WORKSPACE_MODE_META, type WorkspaceMode } from "@/lib/workspace/workspaceProfile";
 
 interface DashboardSidebarProps {
   company: Company | null;
@@ -61,16 +70,42 @@ interface DashboardSidebarProps {
   onToggleSidebar: () => void;
 }
 
-const icons = { AlertCircle, BarChart3, CalculatorIcon, CreditCard, Factory, DatabaseZap,
-  ClipboardCheck, CloudSun, Scale, Layers3, FileCheck, FileText, History, Package,
-  Settings, TrendingUp, Truck, Users, RadioTower, Activity, GitBranch, Inbox, Workflow, Flame, ShieldCheck, Sparkles };
-type NavigationItem = { path: string; icon: keyof typeof icons; labelKey?: string; label?: string };
+const icons = {
+  AlertCircle,
+  BarChart3,
+  CalculatorIcon,
+  CreditCard,
+  Factory,
+  DatabaseZap,
+  ClipboardCheck,
+  CloudSun,
+  Scale,
+  Layers3,
+  FileCheck,
+  FileText,
+  History,
+  Package,
+  Settings,
+  TrendingUp,
+  Truck,
+  Users,
+  RadioTower,
+  Activity,
+  GitBranch,
+  Inbox,
+  Workflow,
+  Flame,
+  ShieldCheck,
+  Sparkles,
+};
+type NavigationItem = NavigationEntry & { icon: keyof typeof icons };
 
-// Biểu tượng xoay nhỏ trên mục đang chuyển trang (chỉ hiện khi trang mới chưa sẵn sàng).
 function NavPendingSpinner() {
   const { pending } = useLinkStatus();
   return pending ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-primary" aria-hidden /> : null;
 }
+
+const DEFAULT_EXPANDED_GROUPS = ["catalog", "supply-chain", "analytics-compliance"];
 
 const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   company,
@@ -88,25 +123,35 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   const appRoutes = useAppRoutes();
   const router = useRouter();
   const pathname = usePathname();
-  // Mục vừa bấm được tô sáng ngay (không chờ trang mới tải xong); xóa khi URL đã đổi.
+  const { profile: workspaceProfile, updateProfile: updateWorkspaceProfile } =
+    useWorkspaceProfile(company, isDemoSession);
+
   const [pendingPath, setPendingPath] = useState<string | null>(null);
   useEffect(() => {
     setPendingPath(null);
   }, [pathname]);
   useEffect(() => {
     if (!pendingPath) return;
-    // Phòng khi điều hướng bị hủy/lỗi: không giữ tô sáng sai chỗ quá lâu.
     const timer = window.setTimeout(() => setPendingPath(null), 10_000);
     return () => window.clearTimeout(timer);
   }, [pendingPath]);
-  const [expandedGroups, setExpandedGroups] = useState<string[]>(["carbon"]);
+
+  const [expandedGroups, setExpandedGroups] = useState<string[]>(DEFAULT_EXPANDED_GROUPS);
   useEffect(() => {
-    const group = SIDEBAR_GROUPS.find((entry) => entry.items.some((item) => pathname === appRoutes.toAppPath(item.path) || pathname.startsWith(`${appRoutes.toAppPath(item.path)}/`)));
-    if (group) setExpandedGroups((previous) => previous.includes(group.id) ? previous : [...previous, group.id]);
+    const group = SIDEBAR_GROUPS.find((entry) =>
+      entry.items.some((item) =>
+        isNavigationEntryActive(pathname || "", item as NavigationItem, appRoutes.toAppPath)
+      )
+    );
+    if (group) {
+      setExpandedGroups((previous) =>
+        previous.includes(group.id) ? previous : [...previous, group.id]
+      );
+    }
   }, [pathname, appRoutes]);
+
   const [isLeavingDemo, setIsLeavingDemo] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
-  const [guided, setGuided] = useState<GuidedGoalState | null>(null);
   const [unreadAlerts, setUnreadAlerts] = useState(0);
 
   useEffect(() => {
@@ -125,24 +170,15 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   useEffect(() => {
     if (!company?.id || isDemoSession) return;
     let alive = true;
-    workspaceApi.getGuided().then((g) => alive && setGuided(g)).catch(() => undefined);
-    proactiveAlertsApi.list(true).then((d) => alive && setUnreadAlerts(d.unreadCount)).catch(() => undefined);
+    proactiveAlertsApi
+      .list(true)
+      .then((d) => alive && setUnreadAlerts(d.unreadCount))
+      .catch(() => undefined);
     return () => {
       alive = false;
     };
   }, [company?.id, isDemoSession]);
 
-  const handleGoalChange = (goalId: string) => {
-    workspaceApi.updateGuided({ activeGoal: goalId }).then(setGuided).catch(() => undefined);
-  };
-  const handleToggleFocused = (focused: boolean) => {
-    workspaceApi.updateGuided({ focusedMode: focused }).then(setGuided).catch(() => undefined);
-  };
-  const isRouteVisibleInFocus = (path: string) => {
-    if (!guided?.focusedMode) return true;
-    if (path === "/overview" || path === "/report-builder" || path === "/inbox" || path === "/settings") return true;
-    return guided.recommendedRoutes.includes(path);
-  };
   const hasSession = Boolean(
     user?.id || profile?.id || authTokenStore.getAccessToken()
   );
@@ -163,10 +199,7 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   };
 
   const handleExitDemo = async () => {
-    if (isLeavingDemo) {
-      return;
-    }
-
+    if (isLeavingDemo) return;
     setIsLeavingDemo(true);
     try {
       await exitDemoSession();
@@ -176,11 +209,9 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     }
   };
 
-  const isActive = (path: string) => {
-    if (pendingPath) return pendingPath === path;
-    const targetPath = appRoutes.toAppPath(path);
-    if (path === "/reports" && pathname === appRoutes.toAppPath("/report-builder")) return true;
-    return pathname === targetPath || pathname.startsWith(`${targetPath}/`);
+  const isActive = (item: NavigationItem) => {
+    if (pendingPath) return pendingPath === item.path;
+    return isNavigationEntryActive(pathname || "", item, appRoutes.toAppPath);
   };
 
   const menuPlan = currentPlan || company?.current_plan || null;
@@ -189,36 +220,61 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
     getSubscriptionPlanFamily(menuPlan) === "trial";
 
   const access = { isDemo: isDemoSession, isTrial: isTrialPlan, canAccessSettings };
-  const visibleRootItems = ROOT_MENU_ITEMS.filter((item) => canShowNavigation(item.path, access)) as NavigationItem[];
-  const visibleTailItems = TAIL_MENU_ITEMS.filter((item) => canShowNavigation(item.path, access)) as NavigationItem[];
+  const visibleRootItems = ROOT_MENU_ITEMS.filter((item) =>
+    canShowNavigation(item.path, access, workspaceProfile)
+  ) as NavigationItem[];
+  const visibleTailItems = TAIL_MENU_ITEMS.filter((item) =>
+    canShowNavigation(item.path, access, workspaceProfile)
+  ) as NavigationItem[];
+
   const renderMenuItem = (item: NavigationItem, nested = false) => {
-    const active = isActive(item.path);
+    const active = isActive(item);
     const Icon = icons[item.icon];
     const href = appRoutes.toAppPath(item.path);
-    // Không prefetch hàng loạt ~30 mục khi sidebar hiện ra; tải trước khi người dùng rê chuột /
-    // focus / chạm vào mục — đủ sớm để lúc bấm trang đã sẵn.
     const prefetchOnIntent = () => router.prefetch(href);
-    return <Link key={item.path} href={href} prefetch={false}
-      title={sidebarOpen ? undefined : item.labelKey ? t(item.labelKey) : item.label}
-      aria-current={active ? "page" : undefined}
-      onMouseEnter={prefetchOnIntent}
-      onFocus={prefetchOnIntent}
-      onTouchStart={prefetchOnIntent}
-      onClick={(event) => {
-        if (active) { event.preventDefault(); return; }
-        if (!(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) setPendingPath(item.path);
-        handleSidebarNavigate();
-      }}
-      className={`group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors duration-150 ${nested && sidebarOpen ? "pl-9" : ""} ${active ? "bg-secondary font-medium text-secondary-foreground shadow-[0_1px_0_hsl(0_0%_100%/0.8)_inset]" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
-      <Icon className={`h-4 w-4 shrink-0 transition-colors ${active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"}`} />
-      {sidebarOpen && <span className="flex-1 truncate">{item.labelKey ? t(item.labelKey) : item.label}</span>}
-      {sidebarOpen && item.path === "/inbox" && unreadAlerts > 0 && (
-        <span className="rounded-full bg-destructive px-1.5 py-0.5 text-[10px] font-semibold text-white">
-          {unreadAlerts > 9 ? "9+" : unreadAlerts}
-        </span>
-      )}
-      <NavPendingSpinner />
-    </Link>;
+    const labelText = item.labelKey ? t(item.labelKey) : item.label;
+    return (
+      <Link
+        key={item.path}
+        href={href}
+        prefetch={false}
+        title={sidebarOpen ? undefined : labelText}
+        aria-current={active ? "page" : undefined}
+        onMouseEnter={prefetchOnIntent}
+        onFocus={prefetchOnIntent}
+        onTouchStart={prefetchOnIntent}
+        onClick={(event) => {
+          if (active) {
+            event.preventDefault();
+            return;
+          }
+          if (!(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) {
+            setPendingPath(item.path);
+          }
+          handleSidebarNavigate();
+        }}
+        className={`group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors duration-150 ${
+          nested && sidebarOpen ? "pl-8" : ""
+        } ${
+          active
+            ? "bg-secondary font-medium text-secondary-foreground shadow-[0_1px_0_hsl(0_0%_100%/0.8)_inset]"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+        }`}
+      >
+        <Icon
+          className={`h-4 w-4 shrink-0 transition-colors ${
+            active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+          }`}
+        />
+        {sidebarOpen && <span className="flex-1 truncate">{labelText}</span>}
+        {sidebarOpen && item.path === "/inbox" && unreadAlerts > 0 && (
+          <span className="rounded-full bg-destructive px-1.5 py-0.5 text-[10px] font-semibold text-white">
+            {unreadAlerts > 9 ? "9+" : unreadAlerts}
+          </span>
+        )}
+        <NavPendingSpinner />
+      </Link>
+    );
   };
 
   return (
@@ -247,7 +303,9 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                 <span className="block font-display text-sm font-semibold leading-tight text-foreground">
                   Weave<span className="text-primary">Carbon</span>
                 </span>
-                <span className="block text-[10px] leading-tight text-muted-foreground">Carbon công nghiệp</span>
+                <span className="block truncate text-[10px] leading-tight text-muted-foreground">
+                  {WORKSPACE_MODE_META[workspaceProfile.mode].shortLabel}
+                </span>
               </span>
             )}
           </Link>
@@ -255,7 +313,7 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
         </div>
 
         {sidebarOpen && (
-          <div className="px-3 pt-2.5">
+          <div className="space-y-2 px-3 pt-2.5">
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
@@ -266,41 +324,81 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
               </span>
               <kbd className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px]">Ctrl+K</kbd>
             </button>
+
+            {isDemoSession ? (
+              <div className="flex items-center gap-1.5 rounded-lg border border-border/70 bg-muted/30 px-2 py-1">
+                <SlidersHorizontal className="h-3 w-3 shrink-0 text-primary" />
+                <select
+                  aria-label="Chế độ không gian làm việc"
+                  value={workspaceProfile.mode}
+                  onChange={(e) =>
+                    updateWorkspaceProfile((cur) => ({
+                      ...cur,
+                      mode: e.target.value as WorkspaceMode,
+                    }))
+                  }
+                  className="h-6 w-full bg-transparent text-[11px] font-medium text-foreground focus:outline-none"
+                >
+                  <option value="hybrid">Chế độ: Kết hợp (A + B)</option>
+                  <option value="product_export">Chế độ: Sản phẩm &amp; Xuất khẩu</option>
+                  <option value="industrial_mrv">Chế độ: Nhà máy &amp; VN MRV</option>
+                </select>
+              </div>
+            ) : null}
           </div>
         )}
 
         <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 py-3">
           {visibleRootItems.map((item) => renderMenuItem(item))}
           {SIDEBAR_GROUPS.map((group) => {
-            const visibleItems = (group.items as readonly NavigationItem[]).filter(
-              (item) => canShowNavigation(item.path, access) && isRouteVisibleInFocus(item.path)
+            const visibleItems = (group.items as readonly NavigationItem[]).filter((item) =>
+              canShowNavigation(item.path, access, workspaceProfile)
             );
-            if (guided?.focusedMode && visibleItems.length === 0) return null;
-            const open = expandedGroups.includes(group.id) || Boolean(guided?.focusedMode);
+            if (visibleItems.length === 0) return null;
+            const open = expandedGroups.includes(group.id);
             const Icon = icons[group.icon];
-            const groupActive = visibleItems.some((item) => isActive(item.path));
-            return <div key={group.id} className="w-full">
-              {sidebarOpen && <button type="button" aria-expanded={open} aria-controls={`navigation-${group.id}`}
-                className={`mt-2 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide transition-colors ${groupActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                onClick={() => setExpandedGroups((previous) => open ? previous.filter((id) => id !== group.id) : [...previous, group.id])}>
-                <Icon className="h-4 w-4 shrink-0" /><span className="flex-1">{group.label}</span><ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
-              </button>}
-              {(!sidebarOpen || open) && <div id={`navigation-${group.id}`} className="animate-fade-in space-y-0.5">{visibleItems.map((item) => renderMenuItem(item, true))}</div>}
-            </div>;
+            const groupActive = visibleItems.some((item) => isActive(item));
+            return (
+              <div key={group.id} className="w-full">
+                {sidebarOpen && (
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={`navigation-${group.id}`}
+                    className={`mt-2 flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wide transition-colors ${
+                      groupActive
+                        ? "text-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                    onClick={() =>
+                      setExpandedGroups((previous) =>
+                        open ? previous.filter((id) => id !== group.id) : [...previous, group.id]
+                      )
+                    }
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="flex-1">{group.label}</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                        open ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                )}
+                {(!sidebarOpen || open) && (
+                  <div id={`navigation-${group.id}`} className="animate-fade-in space-y-0.5">
+                    {visibleItems.map((item) => renderMenuItem(item, true))}
+                  </div>
+                )}
+              </div>
+            );
           })}
           <div className="mt-2 w-full space-y-0.5 border-t border-border pt-2">
             {visibleTailItems.map((item) => renderMenuItem(item))}
-            {canShowNavigation("/settings", access) && renderMenuItem({ path: "/settings", icon: "Settings", labelKey: "settings" })}
+            {canShowNavigation("/settings", access, workspaceProfile) &&
+              renderMenuItem({ path: "/settings", icon: "Settings", labelKey: "settings" })}
           </div>
         </nav>
-
-        {sidebarOpen && guided && (
-          <GuidedGoalWidget
-            state={guided}
-            onChangeGoal={handleGoalChange}
-            onToggleFocused={handleToggleFocused}
-          />
-        )}
 
         <div className="border-t border-border px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:p-3">
           {sidebarOpen && (
@@ -315,13 +413,13 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           )}
 
           {isDemoSession ? (
-            <div className={sidebarOpen ? "space-y-3" : "flex justify-center"}>
+            <div className={sidebarOpen ? "space-y-2.5" : "flex justify-center"}>
               {sidebarOpen && (
-                <div className="rounded-xl border border-warning/30 bg-warning/10 p-3">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-warning">
+                <div className="rounded-xl border border-warning/30 bg-warning/10 p-2.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-warning">
                     Demo mode
                   </p>
-                  <p className="mt-1 text-sm font-medium text-foreground">
+                  <p className="mt-0.5 text-xs font-medium text-foreground">
                     Thoát khỏi chế độ demo
                   </p>
                 </div>
@@ -333,8 +431,8 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                 disabled={isLeavingDemo}
                 className={
                   sidebarOpen
-                    ? "h-10 w-full justify-center gap-2 disabled:opacity-100"
-                    : "h-10 w-10 rounded-full p-0"
+                    ? "h-9 w-full justify-center gap-2 disabled:opacity-100"
+                    : "h-9 w-9 rounded-full p-0"
                 }
                 onClick={() => {
                   void handleExitDemo();
@@ -369,7 +467,11 @@ const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           )}
         </div>
       </aside>
-      <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        workspaceProfile={workspaceProfile}
+      />
     </>
   );
 };

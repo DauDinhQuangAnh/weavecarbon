@@ -293,7 +293,7 @@ export default function DataGovernanceClient({ demo = false }: { demo?: boolean 
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-emerald-950 flex items-center gap-1.5">
                       <Sparkles className="h-4 w-4 text-emerald-600" />
-                      Kết quả AI Pedigree Matrix ({aiAssessment.dqlLevel} · {aiAssessment.overallScore}/5)
+                      Gợi ý chấm Pedigree Matrix theo quy tắc GHG Protocol ({aiAssessment.dqlLevel} · {aiAssessment.overallScore}/5)
                     </span>
                     <Badge variant="outline" className="bg-white text-emerald-800 border-emerald-300 font-mono">
                       Hoàn thiện: {aiAssessment.completenessPercent}%

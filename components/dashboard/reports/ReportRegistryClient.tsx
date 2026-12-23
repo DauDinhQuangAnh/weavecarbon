@@ -148,10 +148,10 @@ const ReportRegistryClient: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={vi ? 'Trung tâm báo cáo pháp lý & thị trường' : 'Legal & Market Reporting Center'}
+        title={vi ? 'Thư viện Pháp lý & Thị trường (Tra cứu)' : 'Legal & Market Reference Library'}
         description={vi
-          ? 'Chọn ngành và thị trường để dựng đúng cấu trúc hồ sơ. Phần tiêu chuẩn/pháp lý dùng nguồn chính thức.'
-          : 'Select an industry and market to build the correct report structure. Legal/standard requirements use authoritative sources.'}
+          ? 'Tra cứu khung pháp lý, tiêu chuẩn và danh mục dữ liệu bắt buộc theo ngành và thị trường. Để xuất báo cáo bằng số liệu doanh nghiệp, mở tab Báo cáo AI.'
+          : 'Browse regulatory frameworks, standards and required data groups by industry and market. Use the AI Reports tab to generate company reports.'}
         meta={<span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Database className="h-3.5 w-3.5" />{note}</span>}
       />
 
@@ -304,11 +304,11 @@ const ReportRegistryClient: React.FC = () => {
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" onClick={() => navigate(selectedProfile.reportProfileCode === 'EU_CBAM_2026' ? '/reports?tab=cbam' : '/reports')}>
-                <ExternalLink className="mr-2 h-4 w-4" />{vi ? 'Mở trang Báo cáo' : 'Open Reports'}
+              <Button size="sm" onClick={() => navigate('/report-builder')}>
+                <ExternalLink className="mr-2 h-4 w-4" />{vi ? 'Tạo Báo cáo AI (BC-01..15)' : 'Open AI Reports'}
               </Button>
-              <Button size="sm" variant="outline" onClick={() => router.push('/demo/reports/registry')}>
-                <FlaskConical className="mr-2 h-4 w-4" />{vi ? 'Xem hồ sơ mẫu trong bản demo' : 'See the sample in the demo'}
+              <Button size="sm" variant="outline" onClick={() => navigate(selectedProfile.reportProfileCode === 'EU_CBAM_2026' ? '/reports?tab=cbam' : '/reports')}>
+                <ExternalLink className="mr-2 h-4 w-4" />{vi ? 'Xuất dữ liệu thô' : 'Raw data export'}
               </Button>
             </div>
           </div>

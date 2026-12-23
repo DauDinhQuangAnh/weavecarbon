@@ -16,6 +16,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { apiRequest } from '@/lib/apiClient';
 import { listCompanyMembers } from '@/lib/api/companyMembers';
 import { toast } from 'sonner';
+import VerificationSectionTabs from '@/components/dashboard/industrial/VerificationSectionTabs';
 
 interface TrailEntry {
   id: string;
@@ -182,6 +183,7 @@ export default function AuditTrailPage() {
 
   return (
     <div className="flex-1 space-y-6 p-4 md:p-6">
+      <VerificationSectionTabs />
       <div>
         <div className="flex items-center gap-2 mb-1.5">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 border border-slate-200">

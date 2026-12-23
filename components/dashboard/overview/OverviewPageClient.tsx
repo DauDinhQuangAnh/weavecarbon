@@ -48,6 +48,9 @@ import { useAppRoutes } from "@/lib/demo/routes";
 import { useDashboardTitle } from "@/contexts/DashboardContext";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useSubscriptionLock } from "@/hooks/useSubscriptionLock";
+import { useWorkspaceProfile } from "@/hooks/useWorkspaceProfile";
+import { WORKSPACE_MODE_META } from "@/lib/workspace/workspaceProfile";
+import { Factory, Package } from "lucide-react";
 import {
   MARKET_READINESS_PREVIEW_LIMIT,
   OVERVIEW_STAT_ACCENT_VALUE_CLASS,
@@ -79,7 +82,12 @@ const OverviewPage: React.FC = () => {
   const displayLocale = "vi-VN";
   const { canMutate } = usePermissions();
   const { currentPlan } = useSubscriptionLock();
-  const { user, loading: authLoading, authStatus } = useAuth();
+  const { user, loading: authLoading, authStatus, isDemoSession } = useAuth();
+  const { profile: workspaceProfile } = useWorkspaceProfile(
+    user?.company_id ? { id: user.company_id } : null,
+    isDemoSession
+  );
+  const [hybridView, setHybridView] = useState<"product" | "industrial">("product");
   const {
     products,
     status: productHydrationStatus,
@@ -386,22 +394,73 @@ const OverviewPage: React.FC = () => {
     };
   }, [authStatus, isAuthHydrating, user]);
 
+  const activeOverviewView: "product" | "industrial" =
+    workspaceProfile.mode === "industrial_mrv"
+      ? "industrial"
+      : workspaceProfile.mode === "product_export"
+        ? "product"
+        : hybridView;
+
   return (
     <div className="space-y-4 md:space-y-6">
-      {/* Cùng một bố cục cho demo và tài khoản thật; chỉ khác nguồn dữ liệu. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-card/70 px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary font-semibold">
+            {WORKSPACE_MODE_META[workspaceProfile.mode].shortLabel}
+          </Badge>
+          <span>
+            {activeOverviewView === "industrial"
+              ? "Đang xem tổng quan kiểm kê nhà máy (Scope 1–2–3 & cơ sở)"
+              : "Đang xem tổng quan danh mục sản phẩm (PCF & thị trường)"}
+          </span>
+        </div>
+
+        {workspaceProfile.mode === "hybrid" ? (
+          <div className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-1 text-xs">
+            <button
+              type="button"
+              onClick={() => setHybridView("product")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition-colors ${
+                activeOverviewView === "product"
+                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Package className="h-3.5 w-3.5" />
+              Sản phẩm &amp; Xuất khẩu
+            </button>
+            <button
+              type="button"
+              onClick={() => setHybridView("industrial")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition-colors ${
+                activeOverviewView === "industrial"
+                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Factory className="h-3.5 w-3.5" />
+              Nhà máy &amp; Kiểm kê KNK
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      {activeOverviewView === "industrial" ? (
+        <DeferUntilVisible minHeight={600} rootMargin="200px">
+          <IndustrialPortfolioSection />
+        </DeferUntilVisible>
+      ) : (
+        <>
       <OverviewCharts
         productEmissions={productEmissions}
         productMonthlyEmissions={overviewProductMonthly}
         emissionBreakdown={emissionBreakdown}
         isLoading={insightsLoading}
         hideBreakdown />
-      <DeferUntilVisible minHeight={1600} rootMargin="200px">
-        <IndustrialPortfolioSection />
-      </DeferUntilVisible>
-      <div className="border-t border-border/70 pt-6">
+      <div className="pt-2">
         <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">Danh mục sản phẩm (SKU)</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Hồ sơ carbon cấp sản phẩm, mức sẵn sàng theo thị trường và gợi ý giảm phát thải.
+          Hồ sơ carbon cấp sản phẩm, mức độ chuẩn bị theo thị trường và gợi ý giảm phát thải.
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
@@ -830,6 +889,8 @@ const OverviewPage: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+        </>
+      )}
 
       <Dialog
         open={showMarketReadinessDialog}

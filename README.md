@@ -48,9 +48,18 @@ vs `proxy` classification in `engine.ts`.
 
 ## Product surfaces
 
-Assessment wizard → dashboard & analytics → logistics / shipment tracking →
-export & compliance docs → product-carbon report → evidence & audit trail → Digital
-Product Passport. A separate **B2C** flow covers circular/donation.
+WeaveCarbon operates on one shared evidence-backed ledger with **2 selectable Workspace Modes** (configured at Onboarding & Settings):
+- **Mode A — Product & Export (`product_export`):** SKU/PCF assessment → Logistics → Supplier Magic-Link → Export Carbon Compliance → AI Reports (`BC-01..15`) → Audit Pack & QR Passport.
+- **Mode B — Factory & VN MRV (`industrial_mrv`):** Facilities & Processes → Activity Data (OCR / Smart Import / Ledger) & Evidence → Scope 1–2–3 Emissions & Hotspots → What-If Mitigation → VN MRV (Mẫu 06) → AI Reports.
+- **Mode AB — Hybrid (`hybrid`):** Unified workflow for Vietnamese manufacturers that also export directly.
+
+Pilot / Enterprise modules (`WeaveNode IoT`, `Climate Risk GIS`, `Industry Packs`, extended customs handoffs `R01–R11`, and `Quota/ETS`) are **hidden behind feature flags by default**. Legacy `/b2c/*` routes are decoupled from the B2B onboarding/auth entry points.
+
+### Master product & business documentation
+- [docs/product/01_PRODUCT_SCOPE_AND_MODES.md](docs/product/01_PRODUCT_SCOPE_AND_MODES.md) — Dual-mode product scope, 3-tier feature structure, and pricing alignment.
+- [docs/product/02_FUNCTIONAL_SPEC_CATALOG.md](docs/product/02_FUNCTIONAL_SPEC_CATALOG.md) — Module-by-module functional specification.
+- [docs/product/03_FEATURE_MATURITY_MATRIX.md](docs/product/03_FEATURE_MATURITY_MATRIX.md) — Production Ready vs Internal Only vs Pilot Only vs Blocked maturity matrix.
+- [docs/product/04_UX_CONSOLIDATION_AND_CLEANUP_PLAN.md](docs/product/04_UX_CONSOLIDATION_AND_CLEANUP_PLAN.md) — UX consolidation map and cleanup architecture.
 
 ## Architecture
 

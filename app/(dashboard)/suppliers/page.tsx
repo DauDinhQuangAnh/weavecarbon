@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Dialog,
   DialogContent,
@@ -352,6 +353,19 @@ export default function SuppliersPage() {
         </div>
       </div>
 
+      {/* Organized 3-tab Suppliers workspace */}
+      <Tabs defaultValue={demo ? 'requests' : 'portal'} className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="portal">Cổng Magic-Link Scope 3</TabsTrigger>
+          <TabsTrigger value="requests">Yêu cầu &amp; Danh sách NCC ({rows.length})</TabsTrigger>
+          <TabsTrigger value="network">Mạng lưới &amp; Trọng yếu</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="portal" className="space-y-4">
+          <SupplierPortalManager demo={demo} />
+        </TabsContent>
+
+        <TabsContent value="requests" className="space-y-6">
       {/* Quick summary stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border shadow-xs">
@@ -656,12 +670,12 @@ export default function SuppliersPage() {
         contextKey="supplier"
         onApply={handleAiExtractedSupplier}
       />
+        </TabsContent>
 
-      {/* Wave C: Supplier Magic-Link Portal */}
-      <SupplierPortalManager demo={demo} />
-
-      {/* Deep Supplier Network Panel */}
-      <SupplierNetworkPanel demo={demo} />
+        <TabsContent value="network" className="space-y-4">
+          <SupplierNetworkPanel demo={demo} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

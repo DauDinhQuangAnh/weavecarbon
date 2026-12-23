@@ -116,7 +116,7 @@ export default function CarbonInsightsClient({
   // No invented default: intensity is shown only after the user enters output.
   const [productionVolume, setProductionVolume] = useState<number>(0);
   const [productionUnit, setProductionUnit] = useState<string>("tấn thành phẩm");
-  const [showAiAdvisor, setShowAiAdvisor] = useState(true);
+  const [showAiAdvisor, setShowAiAdvisor] = useState(false);
 
   // Hotspot Analysis & MACC Simulator States
   const [carbonPriceUsd, setCarbonPriceUsd] = useState<number>(25);
@@ -810,7 +810,7 @@ export default function CarbonInsightsClient({
                     onClick={() => setShowAiAdvisor(!showAiAdvisor)}
                   >
                     <Sparkles className="h-3.5 w-3.5 text-primary" />
-                    {showAiAdvisor ? "Ẩn khuyến nghị" : "Hiện khuyến nghị"}
+                    {showAiAdvisor ? "Ẩn gợi ý BAT" : "Gợi ý BAT tham khảo"}
                   </Button>
                 </div>
               </div>
@@ -1129,12 +1129,20 @@ export default function CarbonInsightsClient({
                     <span>
                       📌 Gợi ý tham khảo theo kỹ thuật tốt nhất hiện có (BAT). Mức giảm và thời gian hoàn vốn là khoảng điển hình, không phải kết quả tính cho cơ sở của bạn.
                     </span>
-                    <Link
-                      href={routes.toAppPath("/carbon-operations")}
-                      className="font-medium text-primary hover:underline inline-flex items-center gap-1"
-                    >
-                      Mô phỏng sáng kiến trong Vận hành carbon <ArrowRight className="h-3 w-3" />
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Link
+                        href={routes.toAppPath("/report-builder")}
+                        className="font-medium text-primary hover:underline inline-flex items-center gap-1"
+                      >
+                        Phân tích AI từ dữ liệu thật <ArrowRight className="h-3 w-3" />
+                      </Link>
+                      <Link
+                        href={routes.toAppPath("/mitigation-operations")}
+                        className="font-medium text-primary hover:underline inline-flex items-center gap-1"
+                      >
+                        Mô phỏng sáng kiến trong Giảm phát thải <ArrowRight className="h-3 w-3" />
+                      </Link>
+                    </div>
                   </div>
                 </section>
               )}

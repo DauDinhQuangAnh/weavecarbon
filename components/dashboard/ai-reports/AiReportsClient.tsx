@@ -24,6 +24,12 @@ import {
   type AiReportStatus,
 } from "@/lib/aiReportsApi";
 import { cn } from "@/lib/utils";
+import { useOptionalAuth } from "@/contexts/AuthContext";
+import { useWorkspaceProfile } from "@/hooks/useWorkspaceProfile";
+import {
+  WORKSPACE_MODE_META,
+  isAiReportRecommendedForProfile,
+} from "@/lib/workspace/workspaceProfile";
 import { aiReportGroupLabel } from "@/lib/aiReportGroups";
 import { saveBlob } from "@/lib/aiReportPreviewFiles";
 import AiReportScanDialog from "./AiReportScanDialog";
@@ -190,6 +196,16 @@ function ReviewControl({ report, onSaved }: { report: AiReport; onSaved: (report
 export default function AiReportsClient() {
   const pathname = usePathname() ?? "";
   const demo = isDemoPath(pathname);
+  const auth = useOptionalAuth();
+  const user = auth?.user ?? null;
+  const isDemoSession = auth?.isDemoSession ?? false;
+  const { profile: workspaceProfile } = useWorkspaceProfile(
+    user?.company_id ? { id: user.company_id } : null,
+    demo || isDemoSession
+  );
+  const [showAllDefinitions, setShowAllDefinitions] = useState(
+    () => !workspaceProfile.configured
+  );
   const [definitions, setDefinitions] = useState<AiReportDefinition[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selected, setSelected] = useState<AiReportCode>("BC-01");
@@ -221,7 +237,18 @@ export default function AiReportsClient() {
     return false;
   }, [reports]);
 
-  const definition = useMemo(() => definitions.find((d) => d.code === selected) ?? definitions[0], [definitions, selected]);
+  const recommendedDefinitions = useMemo(
+    () => definitions.filter((d) => isAiReportRecommendedForProfile(d.code, workspaceProfile)),
+    [definitions, workspaceProfile]
+  );
+  const visibleDefinitions = useMemo(
+    () => (showAllDefinitions || recommendedDefinitions.length === 0 ? definitions : recommendedDefinitions),
+    [definitions, recommendedDefinitions, showAllDefinitions]
+  );
+  const definition = useMemo(
+    () => visibleDefinitions.find((d) => d.code === selected) ?? visibleDefinitions[0] ?? definitions[0],
+    [definitions, visibleDefinitions, selected]
+  );
 
   const refresh = useCallback(async () => {
     try {
@@ -349,8 +376,46 @@ export default function AiReportsClient() {
         </p>
       )}
 
+      {definitions.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-card/60 px-3.5 py-2 text-xs">
+          <span className="text-muted-foreground">
+            Chế độ hiện tại:{" "}
+            <strong className="text-foreground">
+              {WORKSPACE_MODE_META[workspaceProfile.mode].shortLabel}
+            </strong>{" "}
+            · Đang hiển thị <strong>{visibleDefinitions.length}</strong> / {definitions.length} mẫu báo cáo
+          </span>
+          <div className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5">
+            <button
+              type="button"
+              onClick={() => setShowAllDefinitions(false)}
+              className={cn(
+                "rounded-md px-2.5 py-1 font-medium transition-colors",
+                !showAllDefinitions
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              Phù hợp chế độ ({recommendedDefinitions.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowAllDefinitions(true)}
+              className={cn(
+                "rounded-md px-2.5 py-1 font-medium transition-colors",
+                showAllDefinitions
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              Tất cả ({definitions.length})
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {definitions.map((d) => {
+        {visibleDefinitions.map((d) => {
           const active = d.code === definition?.code;
           return (
             <button

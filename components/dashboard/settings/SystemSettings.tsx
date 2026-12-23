@@ -52,6 +52,7 @@ import {
 "@/components/ui/dialog";
 import { Building2, Clock, Save, X, Zap, User, KeyRound } from "lucide-react";
 import { PRICING_PLANS } from '@/lib/pricing/plans';
+import WorkspaceProfileCard from "./WorkspaceProfileCard";
 import { toast } from "sonner";interface CompanyData {
   id: string;
   name: string;
@@ -784,6 +785,8 @@ const SystemSettings: React.FC = () => {
           </div>
         </CardContent>
       </Card>
+
+      <WorkspaceProfileCard company={company} isDemo={isDemoSession} />
 
       <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
         <DialogContent className="border border-slate-200 bg-white">

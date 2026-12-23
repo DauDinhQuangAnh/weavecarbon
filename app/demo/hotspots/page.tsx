@@ -1,4 +1,11 @@
 import Client from "@/components/dashboard/industrial/CarbonInsightsClient";
+import EmissionsSectionTabs from "@/components/dashboard/industrial/EmissionsSectionTabs";
+
 export default function Page() {
-  return <Client mode="hotspots" demo />;
+  return (
+    <div>
+      <EmissionsSectionTabs />
+      <Client mode="hotspots" demo />
+    </div>
+  );
 }

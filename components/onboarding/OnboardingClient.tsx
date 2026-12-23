@@ -4,8 +4,18 @@ import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/useToast";
-import { api } from "@/lib/apiClient";import { clearSubscriptionLockStateCache } from "@/lib/subscriptionLockState";
+import { api } from "@/lib/apiClient";
+import { workspaceApi } from "@/lib/aiReportsApi";
+import { clearSubscriptionLockStateCache } from "@/lib/subscriptionLockState";
 import { resolveDomesticMarketCode } from "@/lib/targetMarkets";
+import {
+  DEFAULT_PILOT_FLAGS,
+  WORKSPACE_MODE_META,
+  suggestWorkspaceModeForBusinessType,
+  writeWorkspaceProfile,
+  type WorkspaceIndustry,
+  type WorkspaceMode,
+} from "@/lib/workspace/workspaceProfile";
 import OnboardingHeader from "./OnboardingHeader";
 import OnboardingForm from "./OnboardingForm";
 import { useTranslations } from "next-intl";
@@ -29,7 +39,22 @@ const OnboardingClient: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [companyName, setCompanyName] = useState("");
   const [businessType, setBusinessType] = useState<string>("");
+  const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("hybrid");
+  const [modeManuallyPicked, setModeManuallyPicked] = useState(false);
+  const [industry, setIndustry] = useState<WorkspaceIndustry>("general");
   const [domesticMarket, setDomesticMarket] = useState<string>(defaultDomesticMarket);
+
+  const handleBusinessTypeChange = (nextType: string) => {
+    setBusinessType(nextType);
+    if (!modeManuallyPicked) {
+      setWorkspaceMode(suggestWorkspaceModeForBusinessType(nextType));
+    }
+  };
+
+  const handleWorkspaceModeChange = (nextMode: WorkspaceMode) => {
+    setModeManuallyPicked(true);
+    setWorkspaceMode(nextMode);
+  };
 
   useEffect(() => {
     if (!domesticMarket) {
@@ -116,6 +141,22 @@ const OnboardingClient: React.FC = () => {
       clearSubscriptionLockStateCache();
 
       const nextCompanyId = company?.id || user.company_id || null;
+      const savedProfile = writeWorkspaceProfile(
+        {
+          mode: workspaceMode,
+          industry,
+          pilots: { ...DEFAULT_PILOT_FLAGS },
+          configured: true,
+        },
+        nextCompanyId,
+        false
+      );
+      void workspaceApi
+        .updateGuided({
+          activeGoal: WORKSPACE_MODE_META[workspaceMode].defaultGoal,
+          workspaceProfile: savedProfile,
+        })
+        .catch(() => undefined);
 
       if (!nextCompanyId) {
         await refreshUser();
@@ -161,7 +202,11 @@ const OnboardingClient: React.FC = () => {
           companyName={companyName}
           setCompanyName={setCompanyName}
           businessType={businessType}
-          setBusinessType={setBusinessType}
+          setBusinessType={handleBusinessTypeChange}
+          workspaceMode={workspaceMode}
+          setWorkspaceMode={handleWorkspaceModeChange}
+          industry={industry}
+          setIndustry={setIndustry}
           domesticMarket={domesticMarket}
           setDomesticMarket={setDomesticMarket}
           defaultDomesticMarket={defaultDomesticMarket}
